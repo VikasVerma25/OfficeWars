@@ -10,7 +10,7 @@ var failures := 0
 
 
 func _init() -> void:
-	for test: Callable in [_data, _advantage, _combo, _guard, _chain, _highlow, _throws, _deadline, _trap, _rounds, _walls, _determinism, _mirror, _no_infinites]:
+	for test: Callable in [_data, _advantage, _combo, _guard, _chain, _highlow, _throws, _deadline, _trap, _meter, _ultimate, _rounds, _walls, _determinism, _mirror, _no_infinites]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -43,7 +43,7 @@ func run(sim: CombatSim, steps: int, a := 0, b := 0) -> Array[StringName]:
 
 func _data() -> void:
 	for c: CharacterData in [pm, dev]:
-		for id: StringName in [&"light", &"heavy", &"low", &"rising", &"air", &"throw", &"special"]:
+		for id: StringName in [&"light", &"heavy", &"low", &"rising", &"air", &"throw", &"special", &"ultimate"]:
 			check(c.attacks.has(id) and c.attacks[id].id == id, "%s lacks %s" % [c.id, id])
 		for a: AttackData in c.attacks.values():
 			check(a.startup > 0 and a.active > 0 and a.recovery > 0, "%s/%s has empty phases" % [c.id, a.id])
@@ -178,6 +178,69 @@ func _trap() -> void:
 	check(sim.projectiles.size() == 1, "trap should wait on the floor")
 	check(&"hit" in run(sim, 60, F.RIGHT), "walking onto the trap should hurt")
 	check(sim.projectiles.is_empty(), "trap should be used up")
+
+
+func _meter() -> void:
+	var sim := fight()
+	sim.step(F.HEAVY, 0)
+	run(sim, 20)
+	check(sim.fighters[0].meter == 180 and sim.fighters[1].meter == 90, "hit gave %d and %d power" % [sim.fighters[0].meter, sim.fighters[1].meter])
+	sim = fight()
+	sim.step(F.HEAVY, F.RIGHT)
+	run(sim, 20, 0, F.RIGHT)
+	check(sim.fighters[0].meter == 40 and sim.fighters[1].meter == 40, "a blocked hit should give both 40")
+	sim.fighters[0].gain(9999)
+	check(sim.fighters[0].meter == F.METER_MAX, "power should stop at three bars")
+
+
+## Fighter 0 performs an ultimate against fighter 1, who holds `defence`.
+func ultimate(who: CharacterData, gap: int, defence := 0, power := F.METER_MAX) -> CombatSim:
+	var sim := fight(gap, who)
+	sim.fighters[0].meter = power
+	sim.step(F.ULTIMATE, defence)
+	return sim
+
+
+func _ultimate() -> void:
+	check(ultimate(dev, 1500, 0, F.METER_MAX - 1).fighters[0].attack == null, "needs all three bars")
+	var sim := ultimate(dev, 2500)
+	check(sim.fighters[0].meter == 0 and sim.hitstop == 45, "should spend the meter and freeze the fight")
+	var clock := sim.clock
+	var seen := run(sim, 300)
+	check(seen.count(&"ultimate_beat") == 5 and &"ultimate_end" in seen, "scene didn't play out: %s" % [seen])
+	check(sim.fighters[1].health == 700, "ultimate should cost 300, left %d" % sim.fighters[1].health)
+	check(clock - sim.clock < 120, "the clock should wait during the scene")
+	check(sim.fighters[0].meter == 0, "an ultimate shouldn't refill its own meter")
+	sim = ultimate(dev, 2500, F.RIGHT)
+	seen = run(sim, 100, 0, F.RIGHT)
+	check(&"block" in seen and sim.fighters[1].health == 1000, "guarding should stop it")
+	sim = ultimate(dev, 2500)
+	run(sim, 44)
+	check(not &"ultimate_hit" in run(sim, 40, 0, F.UP), "jumping should avoid it")
+	sim = ultimate(dev, 2500)
+	sim.fighters[1].health = 60
+	seen = run(sim, 260)
+	check(seen.count(&"ultimate_beat") == 5 and &"round_end" in seen, "only the last blow should win the round")
+	sim = ultimate(pm, 1000)
+	sim.fighters[1].status = pm.attacks[&"special"].projectile.hit.status
+	sim.fighters[1].status_left = 200
+	seen = run(sim, 280)
+	check(&"status_expired" in seen and sim.fighters[1].health == 1000 - 310 - 120, "the review should set off the deadline")
+	# Confirmed from a heavy hit, the main way to land it.
+	sim = fight(1000, dev)
+	sim.fighters[0].meter = F.METER_MAX
+	sim.step(F.HEAVY, 0)
+	run(sim, 14)
+	sim.step(F.ULTIMATE, 0)
+	seen = run(sim, 90, 0, F.RIGHT)
+	check(&"ultimate_hit" in seen, "heavy into ultimate should be a true combo")
+	# Both at once: neither side may be favoured.
+	sim = fight(1500, dev)
+	for f in sim.fighters:
+		f.meter = F.METER_MAX
+	sim.step(F.ULTIMATE, F.ULTIMATE)
+	run(sim, 300)
+	check(sim.fighters[0].health == sim.fighters[1].health, "simultaneous ultimates should be even")
 
 
 func _rounds() -> void:

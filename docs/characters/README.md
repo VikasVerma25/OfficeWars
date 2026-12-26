@@ -1,6 +1,6 @@
 # Character pack
 
-Everything needed to generate each fighter: nature, attributes, moves, expressions, and ready-to-paste prompts for images, 3D models and voices.
+Everything needed to generate each fighter: nature, body language, moves, expressions, and ready-to-paste prompts for images and voices.
 
 | Fighter | Role | Plays as | Height | Main colours |
 |---|---|---|---|---|
@@ -11,40 +11,54 @@ Everything needed to generate each fighter: nature, attributes, moves, expressio
 | [Rex Structure](rex.md) | CEO | Slow, armoured, huge damage | 2.05 m | charcoal #24242B, gold #E8B23A |
 | [Toby Hired](toby.md) | Intern | Fast, visible randomness | 1.70 m | orange #FF7A2F, sky blue #8CC8F0 |
 
+## Every character is one of a kind
+
+Nobody may be a repaint of somebody else. Each fighter needs their own stance, walk, dash, reaction, fall, way of getting up, power, ultimate and attitude. The test: **you should recognise them from a black silhouette, and from how they move with the sound off.** (Night-Shift Devin is the one deliberate exception: a second version of the same person.)
+
+| | Morgan | Devin | Polly | Regina | Rex | Toby |
+|---|---|---|---|---|---|---|
+| **Walk** | Even heel-to-toe strides, no bob | Low prowl, stepping through the guard | Glides at one speed | Uneven: creeps, stops, creeps | Heavy sway, the floor shakes with each step | Trips every few steps and recovers |
+| **Dash / back-dash** | Glides without moving the legs / one polite step with a raised finger | Diving lunge / tucked hop | Ushering slide / side-step that lets the attack pass | Instant lunge / hop while taking notes | Shoulder charge / smug lean back | Stumbling sprint / panicked backpedal |
+| **Getting hit** | Leans only 3 to 6 degrees and snaps back upright, where Devin whips back | Whips far backwards | Turns the cheek, barely moves | Small sharp recoil, eyes never leave the opponent | Light hits don't move him at all | Spins right round |
+| **Fall** | Stiff as a plank, one heavy thud, no bounce, papers settle afterwards | Tumbles, bounces, lands face down on the laptop | Slow graceful faint | Spins sideways | Topples like a tree, the whole screen shakes | Cartwheels and bounces twice |
+| **Getting up** | Straightens the tie first | One hand on the floor, springs up | Rises like a lift, already composed | Puts her glasses on, then stands | Slow, but can't be stopped | Kips up by accident |
+| **After-image** | Trail of gold calendar pages, not a coloured ghost | Teal ghost, or red for Night-Shift Devin | Royal blue ribbon | Green scan line | Black marble shards | Orange blur with coffee drops |
+| **Impact** | Gold clock-face burst | White and gold star, flying keycaps | Gold wax seal stamp | Small precise target ring | Shower of gold coins | Coffee splash |
+| **Power** | The deadline countdown: every move should threaten or shorten it | Bugs on the floor and a deployment that stalls at 99% | Punishes repetition: the more a move is used, the more she has on file | Files moves she has seen; filed moves are weaker against her | Spends and steals power bars like money | A visible list of random tasks |
+| **Attitude** | Smiles wider as health drops | Tired until it gets dangerous, then delighted | Politer the angrier she gets | More delighted the more goes wrong | Laughs at damage until he is losing | Happier the worse it goes |
+
 ## Order of work
 
-Devin's drawings are in the game. **Morgan is next:** steps 1 to 3.
+Devin is in the game and approved. **Morgan is next.**
 
 1. **Master figure (4.1).** Regenerate until the face, outfit and hands are right.
-2. **Pose sheets (4.4).** Put them in `art_source/<name>/`.
-3. **Expression sheet (4.3).** These become the live portraits next to the health bar.
-4. **Props and voice.** Any time after step 1.
-5. **3D model (section 5).** Not needed: the game uses the drawings.
+2. **`move`, `react`, `strikes_1` and `strikes_2`** (4.2). With these four I can put the fighter in the game.
+3. **`specials`, `ultimate`, `effects` and `story`** (4.2).
+4. **Expression sheet (4.3).** These become the live portraits.
+5. **Voice (section 5).** Any time.
 
-## Check every picture before using it
+Put everything in `art_source/<name>/`, for example `art_source/morgan/morgan_move.png`.
 
-- Five fingers per hand, separated, and nothing held.
-- Arms clear of the body. Touching parts fuse together in 3D.
-- Both feet fully visible.
-- Master: exact front view, not three-quarter.
-- Pose sheets: everyone faces right, with clear space between poses.
-- Laptops and other props are plain. AI tools like to add real brand logos, which can't be published.
-- Eye colour, earrings and other small details match the master.
-- Same outfit details as the master.
-- No writing anywhere. The game adds text itself.
+## What we learned from Devin
+
+Each of these went wrong once, and the prompts now ask for it. Check every sheet before you accept it.
+
+| Check | Because |
+|---|---|
+| **The head is the same size in every drawing**, on every sheet | Devin grew and shrank between moves; some heads were 30% bigger |
+| **Flat background in a colour the clothes don't have**, never dark, no gradient | Devin's black T-shirt vanished with the dark background |
+| **No glow or energy on the body.** Effects go on their own sheet | Glow is cut out as half see-through and can't be moved separately |
+| **At the moment of contact, the fist or foot is furthest right** and the eyes look at it | Devin's heavy attack faced away from the opponent |
+| **Wind-up, contact and follow-through** for each attack | One drawing per move makes the motion snap |
+| **Falling and lying: head left, feet right** | Fighters fall away from the opponent; the other way round flips mid-fall |
+| **Same eye colour, earrings and wristbands** as the master | Devin's eyes were brown on one sheet and teal on another |
+| **No brand marks.** Plain laptops, watches and cups | An Apple logo had to be painted out |
+| Five fingers per hand, both feet visible, no writing | The game adds all text itself |
 
 ## Tips
 
 - Always attach the master image. Text alone gives a different person each time.
-- If one expression is wrong, attach the sheet and ask to change that face only.
-- If a tool ignores "no text", crop or repaint the writing. It ends up in the texture otherwise.
+- If one drawing is wrong, attach the sheet and ask to change that drawing only.
+- If a tool can't manage 8 or 9 good drawings at once, ask for one row at a time, always with the master attached.
 - Don't add "Street Fighter" or an artist's name to a prompt. It pulls the design towards someone else's characters.
 - Use a plan that allows commercial use, and keep a note of the tool, plan and date for each file.
-
-## Where files go
-
-`art_source/<name>/`, for example `art_source/morgan/morgan_master.png`. Godot ignores that folder; I move finished assets into the game.
-
-## How expressions reach the game
-
-The portraits beside the health bars change with the fight: neutral, smug when well ahead, angry on heavy attacks or low health, hurt when hit, shocked when launched, and triumphant after a win. The two personal expressions are kept for taunts, banter and close-ups.

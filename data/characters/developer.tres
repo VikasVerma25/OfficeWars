@@ -40,7 +40,7 @@ recovery = 20
 box = Rect2i(250, 700, 1050, 900)
 hit = SubResource("Resource_bom78")
 lunge = 70
-cancel_into = Array[StringName]([&"special"])
+cancel_into = Array[StringName]([&"ultimate", &"special"])
 cancel_to = 20
 
 [sub_resource type="Resource" id="Resource_hfp1l"]
@@ -144,6 +144,29 @@ recovery = 24
 box = Rect2i(200, 600, 700, 800)
 hit = SubResource("Resource_fp2bf")
 
+[sub_resource type="Resource" id="Resource_ulthit"]
+script = ExtResource("2_wpt2n")
+damage = 200
+hitstun = 40
+blockstun = 30
+hitstop = 16
+knockback = Vector2i(110, 200)
+launches = true
+
+[sub_resource type="Resource" id="Resource_ult"]
+script = ExtResource("1_8p2py")
+id = &"ultimate"
+startup = 14
+active = 10
+recovery = 42
+box = Rect2i(200, 0, 3000, 1300)
+hit = SubResource("Resource_ulthit")
+title = "PRODUCTION DEPLOYMENT"
+cost = 3000
+freeze = 45
+cinematic = 165
+beats = Array[Vector2i]([Vector2i(18, 20), Vector2i(34, 20), Vector2i(50, 20), Vector2i(66, 20), Vector2i(82, 20)])
+
 [resource]
 script = ExtResource("4_2pn4u")
 id = &"developer"
@@ -163,5 +186,6 @@ attacks = Dictionary[StringName, ExtResource("1_8p2py")]({
 &"low": SubResource("Resource_6mnqm"),
 &"rising": SubResource("Resource_qq8ys"),
 &"special": SubResource("Resource_o4isj"),
-&"throw": SubResource("Resource_d0jdp")
+&"throw": SubResource("Resource_d0jdp"),
+&"ultimate": SubResource("Resource_ult")
 })

@@ -11,8 +11,12 @@ const CONTROLS := """MOVE   A D or arrows          JUMP   W          CROUCH   S
 GUARD   hold away from your opponent, add S against low attacks
 DASH   double-tap a direction, or Shift
 LIGHT   J or Z          HEAVY   K or X          SPECIAL   L or C          THROW   J+K
-Combo: light, light, heavy, special.     S + heavy launches.     Throws beat guarding.
-GAMEPAD   X light   Y heavy   B special   A jump   RB dash   LB throw"""
+ULTIMATE   U or V, when all three POWER bars are full. Hitting, blocking and getting hit fill them.
+Combo: light, light, heavy, special or ultimate.     S + heavy launches.     Throws beat guarding.
+GAMEPAD   X light   Y heavy   B special   A jump   RB dash   LB throw   RT ultimate"""
+
+## What the last blow of each ultimate announces.
+const ENDINGS := {&"developer": "DEPLOYED TO PRODUCTION", &"project_manager": "MEETS NO EXPECTATIONS"}
 
 enum Screen { TITLE, FIGHT, PAUSED }
 
@@ -169,12 +173,15 @@ func _physics_process(_delta: float) -> void:
 		_skip = 0
 	var opponent := _dummy_bits() if training else _cpu.think(sim)
 	sim.step(_controls.read(), opponent)
+	if training:
+		for f in sim.fighters:
+			f.meter = F.METER_MAX  # always ready to practise with
 	for v in _views:
 		v.after_step()
 	for e in sim.events:
 		_on_event(e)
 	for f in sim.fighters:
-		if f.status and f.status_left <= 180 and f.status_left % 30 == 0 and sim.hitstop == 0:
+		if f.status and f.status_left <= 180 and f.status_left % 30 == 0 and sim.hitstop == 0 and sim.cinematic_by < 0:
 			_stage.play(&"tick", 1.0 + (180 - f.status_left) / 300.0)
 
 
@@ -190,7 +197,9 @@ func _process(delta: float) -> void:
 		alpha = (_skip + alpha) / 3.0
 	for v in _views:
 		v.introducing = screen == Screen.FIGHT and sim.phase == CombatSim.Phase.INTRO and sim.phase_timer > 25
-		v.draw(delta, alpha, sim.hitstop > 0)
+		var star := sim.ultimate_by()
+		# Whoever is unleashing an ultimate keeps moving while the fight holds still.
+		v.draw(delta, alpha, sim.hitstop > 0 and not (star >= 0 and v.fighter == sim.fighters[star]))
 	_stage.draw(delta, _views, sim)
 	_hud.draw(delta, sim)
 
@@ -218,6 +227,25 @@ func _on_event(e: Dictionary) -> void:
 			_stage.play(&"round")
 		&"fight":
 			_hud.announce("GET TO WORK!", 0.8, Color(1, 0.85, 0.3))
+		&"attack" when e.id == &"ultimate":
+			_stage.play(&"ult_start")
+		&"ultimate_hit":
+			_stage.play(&"ult_beam")
+		&"ultimate_beat":
+			_views[i].flash()
+			_stage.play(&"ult_beam", randf_range(0.95, 1.1))
+			_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]), 1.1)
+			_stage.shake(0.2)
+			var star := sim.fighters[1 - i]
+			if star.data.id == &"developer" and sim.cinematic_frame == star.attack.beats[-1].x:
+				_stage.play(&"ult_stuck")
+		&"ultimate_end":
+			_hud.whiteout()
+			_stage.play(&"ult_end")
+			_stage.shake(0.6)
+			_hud.announce(ENDINGS[sim.fighters[i].data.id], 1.3, Hud.energy(sim.fighters[i]))
+		&"meter_full":
+			_stage.play(&"meter_full")
 		&"attack", &"jump", &"dash":
 			_stage.play(&"whoosh", randf_range(0.9, 1.2))
 		&"land":

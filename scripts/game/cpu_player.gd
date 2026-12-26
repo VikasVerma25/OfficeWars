@@ -43,7 +43,7 @@ func think(sim: CombatSim) -> int:
 	var gap := absi(foe.pos.x - me.pos.x)
 	var free := me.state in [S.IDLE, S.WALK, S.CROUCH, S.BLOCK]
 
-	_follow_up(me)
+	_follow_up(me, foe)
 	_defend(sim, me, foe, gap, free)
 	if me.state == S.AIRBORNE and me.vel.y < 0 and gap < 1300 and me.pos.y < 1100:
 		_press = F.HEAVY
@@ -75,7 +75,7 @@ func _move(bits: int, frames: int) -> void:
 	_hold_left = frames
 
 
-func _follow_up(me: FighterState) -> void:
+func _follow_up(me: FighterState, foe: FighterState) -> void:
 	if me.attack == null or not me.contact:
 		_followed = false
 	elif not _followed:
@@ -83,7 +83,7 @@ func _follow_up(me: FighterState) -> void:
 		if me.attack.cancel_into.is_empty() or not _chance(_level.combo):
 			return
 		if me.attack.id == &"heavy":
-			_press = F.SPECIAL
+			_press = F.ULTIMATE if me.meter >= F.METER_MAX and foe.state == S.HITSTUN else F.SPECIAL
 		elif me.chain < 2 and _chance(0.5):
 			_press = F.LIGHT
 			_followed = false
@@ -127,6 +127,10 @@ func _defend(sim: CombatSim, me: FighterState, foe: FighterState, gap: int, free
 func _decide(sim: CombatSim, me: FighterState, foe: FighterState, gap: int) -> void:
 	var urgent := me.status != null  # a deadline can only be cleared by attacking
 	var has_shot := sim.projectiles.any(func(p: CombatSim.Projectile) -> bool: return p.owner == _me)
+	if me.meter >= F.METER_MAX and gap < me.data.attacks[&"ultimate"].box.end.x - 200 and foe.pos.y == 0 \
+			and _chance(_level.attack if foe.state in [S.ATTACK, S.DASH] else 0.04):
+		_press = F.ULTIMATE
+		return
 	if not has_shot and not urgent and gap > 1500 and _chance(_level.special * (2.0 if gap > 2800 else 1.0)):
 		_press = F.SPECIAL
 		return

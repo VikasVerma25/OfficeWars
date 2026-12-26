@@ -36,6 +36,8 @@ const POSES: Dictionary[StringName, Array] = {
 	&"throw_hit": [26, 112, 10, 112, 10, 40, -35, -35, -8],
 	&"special_wind": [-10, 150, 60, 20, 90, 15, -20, -20, -20],
 	&"special_hit": [22, 112, 0, 10, 80, 38, -35, -32, -8],
+	&"ultimate_wind": [-6, 130, 60, 130, 60, 20, -20, -20, -20],
+	&"ultimate_hit": [-10, 165, 5, 165, 5, 18, -10, -22, -8],
 }
 
 var fighter: FighterState
@@ -67,6 +69,11 @@ func snap() -> void:
 func after_step() -> void:
 	previous = target
 	target = Vector2(fighter.pos) / 1000.0
+
+
+func corrupt(amount: float) -> void:
+	if _sprite:
+		_sprite.corrupt(amount)
 
 
 func flash() -> void:

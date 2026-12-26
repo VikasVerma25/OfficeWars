@@ -27,6 +27,10 @@ const MAX_JUGGLE := 3
 const MAX_LIGHTS := 3
 const GUARD_MARGIN := 700  ## holding back guards instead of walking when an attack is this close to reaching
 
+# Power meter. A whole round of fighting fills roughly two of the three bars.
+const METER_DEALT := 2  ## per point of damage
+const METER_BLOCK := 40
+
 const INTRO_FRAMES := 100
 const ROUND_END_FRAMES := 200
 const ROUND_FRAMES := 60 * 60
@@ -54,6 +58,8 @@ var clock := 0
 var round_number := 0
 var winner := -1  ## of the last round, -1 for a draw
 var hitstop := 0
+var cinematic_by := -1  ## who is playing out an ultimate, or -1
+var cinematic_frame := 0
 var threatened: Array[bool] = [false, false]
 
 
@@ -73,6 +79,17 @@ func step(input_a: int, input_b: int) -> void:
 	if frozen:
 		hitstop -= 1
 		return
+	if cinematic_by >= 0:
+		_step_cinematic()
+		return
+	var before := [fighters[0].meter, fighters[1].meter]
+	_step_fight()
+	for i in 2:
+		if fighters[i].meter == FighterState.METER_MAX and before[i] < FighterState.METER_MAX:
+			_emit(&"meter_full", i)
+
+
+func _step_fight() -> void:
 	if phase == Phase.MATCH_END:
 		return
 	if phase == Phase.INTRO:
@@ -107,7 +124,7 @@ func step(input_a: int, input_b: int) -> void:
 
 
 func state_hash() -> int:
-	var all: Array = [phase, phase_timer, clock, round_number, winner, hitstop]
+	var all: Array = [phase, phase_timer, clock, round_number, winner, hitstop, cinematic_by, cinematic_frame]
 	for f in fighters:
 		all.append(f.snapshot())
 	for p in projectiles:
@@ -193,7 +210,7 @@ func _act(i: int) -> void:
 	if phase != Phase.FIGHT:
 		return
 
-	for id: StringName in [&"throw", &"special", &"rising", &"heavy", &"low", &"light"]:
+	for id: StringName in [&"ultimate", &"throw", &"special", &"rising", &"heavy", &"low", &"light"]:
 		if _wants(f, id):
 			_start_attack(i, id)
 			return
@@ -222,6 +239,7 @@ func _act(i: int) -> void:
 func _wants(f: FighterState, id: StringName) -> bool:
 	var down := f.held & FighterState.DOWN != 0
 	match id:
+		&"ultimate": return f.buffered(FighterState.ULTIMATE) and f.data.attacks.has(id) and f.meter >= f.data.attacks[id].cost
 		&"throw": return f.pressed_both(THROW_INPUT) and (f.buffered(FighterState.LIGHT) or f.buffered(FighterState.HEAVY))
 		&"special": return f.buffered(FighterState.SPECIAL)
 		&"heavy": return f.buffered(FighterState.HEAVY) and not down
@@ -241,7 +259,12 @@ func _start_attack(i: int, id: StringName, cancelling := false) -> void:
 	f.chain = f.chain + 1 if cancelling else 1
 	if f.pos.y == 0:
 		f.vel = Vector2i(f.facing * f.attack.lunge, 0)
-	if id == &"special":
+	if id == &"ultimate":
+		f.used[FighterState.ULTIMATE] = true
+		f.meter -= f.attack.cost
+		f.invulnerable = f.attack.startup + f.attack.active
+		hitstop = maxi(hitstop, f.attack.freeze)
+	elif id == &"special":
 		f.used[FighterState.SPECIAL] = true
 	else:
 		f.used[FighterState.LIGHT] = true
@@ -260,7 +283,7 @@ func _advance_attack(i: int) -> void:
 				return
 	# Two buttons rarely land on the same frame, so a fresh strike can still become a throw.
 	if f.pos.y == 0 and not f.contact and f.frame < THROW_INPUT and not f.attack.is_throw() \
-			and f.attack.id != &"special" and f.pressed_both(THROW_INPUT):
+			and not f.attack.id in [&"special", &"ultimate"] and f.pressed_both(THROW_INPUT):
 		_start_attack(i, &"throw")
 		return
 	f.frame += 1
@@ -406,6 +429,8 @@ func _resolve_contacts() -> void:
 func _apply_hit(i: int, hit: HitData, dir: int, melee: bool, blocked: bool) -> void:
 	var f := fighters[i]
 	var foe := fighters[1 - i]
+	if cinematic_by >= 0:
+		return
 	hitstop = maxi(hitstop, hit.hitstop)
 	if melee and absi(foe.pos.x) == WALL and f.pos.y == 0:
 		f.vel.x = -dir * hit.knockback.x
@@ -413,7 +438,12 @@ func _apply_hit(i: int, hit: HitData, dir: int, melee: bool, blocked: bool) -> v
 		foe.state = S.BLOCKSTUN
 		foe.timer = hit.blockstun
 		foe.vel = Vector2i(dir * hit.knockback.x, 0)
+		foe.gain(METER_BLOCK)
+		f.gain(METER_BLOCK)
 		_emit(&"block", 1 - i, {pos = _impact_point(foe, dir)})
+		return
+	if melee and f.attack and f.attack.cinematic and phase == Phase.FIGHT:
+		_start_cinematic(i)
 		return
 	_hurt(1 - i, hit, dir, true)
 	_landed_hit(i)
@@ -433,10 +463,12 @@ func _landed_hit(i: int) -> void:
 
 func _hurt(i: int, hit: HitData, dir: int, scaled: bool) -> void:
 	var f := fighters[i]
-	var percent := maxi(100 - 10 * f.combo, 30) if scaled else 100
-	@warning_ignore("integer_division")
-	var damage := hit.damage * percent / 100
+	var damage := _scaled(f, hit.damage) if scaled else hit.damage
 	f.health = maxi(f.health - damage, 0)
+	f.gain(damage)
+	var foe := fighters[1 - i]
+	if not (foe.attack and foe.attack.id == &"ultimate"):
+		foe.gain(damage * METER_DEALT)
 	f.combo += 1
 	f.attack = null
 	if hit.launches or f.pos.y > 0 or f.health == 0:
@@ -448,6 +480,12 @@ func _hurt(i: int, hit: HitData, dir: int, scaled: bool) -> void:
 		f.timer = maxi(hit.hitstun - maxi(f.combo - 6, 0), 1)
 		f.vel = Vector2i(dir * hit.knockback.x, 0)
 	_emit(&"hit", i, {damage = damage, combo = f.combo, heavy = hit.hitstop >= 10, pos = _impact_point(f, dir)})
+
+
+## Each hit of a combo does 10% less, down to 30%.
+func _scaled(f: FighterState, damage: int) -> int:
+	@warning_ignore("integer_division")
+	return damage * maxi(100 - 10 * f.combo, 30) / 100
 
 
 func _impact_point(f: FighterState, dir: int) -> Vector2i:
@@ -469,6 +507,50 @@ func _break_throw() -> void:
 		f.timer = 16
 		f.vel = Vector2i(-f.facing * 80, 0)
 	_emit(&"throw_break", -1)
+
+
+# --- Ultimates --------------------------------------------------------------
+
+## Index of the fighter performing an ultimate, or -1.
+func ultimate_by() -> int:
+	for i in 2:
+		if fighters[i].attack and fighters[i].attack.id == &"ultimate":
+			return i
+	return -1
+
+
+func _start_cinematic(i: int) -> void:
+	var foe := fighters[1 - i]
+	cinematic_by = i
+	cinematic_frame = 0
+	foe.state = S.THROWN
+	foe.attack = null
+	foe.vel = Vector2i.ZERO
+	_landed_hit(i)
+	_emit(&"ultimate_hit", i)
+
+
+## Plays out a landed ultimate. Everything else, including the clock, waits.
+func _step_cinematic() -> void:
+	var i := cinematic_by
+	var f := fighters[i]
+	var foe := fighters[1 - i]
+	cinematic_frame += 1
+	for beat in f.attack.beats:
+		if beat.x == cinematic_frame:
+			foe.health = maxi(foe.health - _scaled(foe, beat.y), 1)  # only the last blow can win
+			_emit(&"ultimate_beat", 1 - i, {pos = _impact_point(foe, f.facing)})
+	if cinematic_frame < f.attack.cinematic:
+		return
+	cinematic_by = -1
+	if foe.status:
+		foe.health = maxi(foe.health - foe.status.on_expire.damage, 1)
+		_emit(&"status_expired", 1 - i, {id = foe.status.id})
+		foe.status = null
+		foe.status_left = 0
+	_hurt(1 - i, f.attack.hit, f.facing, true)
+	hitstop = maxi(hitstop, f.attack.hit.hitstop)
+	_emit(&"ultimate_end", i)
 
 
 # --- Statuses and rounds ----------------------------------------------------

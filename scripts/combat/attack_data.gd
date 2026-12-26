@@ -9,6 +9,11 @@ class_name AttackData extends Resource
 @export var projectile: ProjectileData  ## spawned on the first active frame
 @export var lunge: int  ## initial forward speed, slowed by friction
 @export var cancel_into: Array[StringName]
+@export var title: String  ## announced on screen, for ultimates
+@export var cost: int  ## power meter spent
+@export var freeze: int  ## both fighters hold still this long at the start
+@export var cinematic: int  ## a clean hit plays a scene this long, and `hit` lands at its end
+@export var beats: Array[Vector2i]  ## (frame, damage) during the scene
 @export var cancel_to: int  ## last frame a cancel is allowed; cancels also need contact
 
 

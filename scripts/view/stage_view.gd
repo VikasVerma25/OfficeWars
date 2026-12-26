@@ -2,10 +2,30 @@ class_name StageView extends Node3D
 ## Arena, camera, projectiles, sparks and sounds. Reacts to the simulation and never changes it.
 
 const SOUNDS: Array[StringName] = [&"hit_light", &"hit_heavy", &"block", &"whoosh", &"grab", &"tick",
-	&"attach", &"cleared", &"explode", &"place", &"round", &"ko"]
+	&"attach", &"cleared", &"explode", &"place", &"round", &"ko",
+	&"meter_full", &"ult_start", &"ult_beam", &"ult_stuck", &"ult_end"]
 
 ## Wide enough to fill the view at the furthest zoom and camera position.
 const BACKDROP_WIDTH := 17.0
+
+const BACKDROP := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled;
+uniform sampler2D art : source_color, filter_linear_mipmap;
+uniform float dark = 0.0;
+uniform float corruption = 0.0;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
+void fragment() {
+	vec2 uv = UV;
+	uv.x += (hash(vec2(floor(UV.y * 36.0), floor(TIME * 2.0))) - 0.5) * 0.08 * corruption;
+	vec3 c = texture(art, uv).rgb * vec3(0.8, 0.8, 0.86);
+	// Blocks of the office lose their texture. Changes slowly: fast full-screen flicker is unsafe.
+	if (hash(floor(UV * vec2(32.0, 18.0)) + floor(TIME * 1.5)) < corruption * 0.4) {
+		c = mod(floor(UV.x * 128.0) + floor(UV.y * 72.0), 2.0) < 1.0 ? vec3(0.02) : vec3(0.5, 0.0, 0.45);
+	}
+	ALBEDO = c * mix(1.0, 0.28, dark);
+}
+"""
 
 var show_boxes := false
 
@@ -21,11 +41,15 @@ var _next_player := 0
 var _shots: Array[Node3D] = []
 var _boxes: MeshInstance3D
 var _backdrop: MeshInstance3D
+var _backdrop_paint := ShaderMaterial.new()
+var _ultimate := UltimateView.new()
+var _mood := Vector2.ZERO  ## how dark and how corrupted the office looks
 var _shadows: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
 	_build_arena()
+	add_child(_ultimate)
 	_camera = Camera3D.new()
 	_camera.fov = 40
 	add_child(_camera)
@@ -134,6 +158,11 @@ func draw(delta: float, views: Array[FighterView], sim: CombatSim) -> void:
 	# Holds still at normal range, so fighters keep their size. Pulls back only when they'd leave the screen.
 	var distance := maxf(5.2, (absf(a.x - b.x) + 1.4) / 1.29)
 	var focus := Vector2(clampf((a.x + b.x) / 2, -4.2, 4.2), 1.3 + maxf(a.y, b.y) * 0.35 + (distance - 5.2) * 0.12 + 0.06)
+	var star := sim.ultimate_by()
+	if star >= 0 and sim.fighters[star].frame < sim.fighters[star].attack.startup:
+		# Push in on whoever is about to unleash it.
+		distance = 4.1
+		focus = Vector2(views[star].position.x + sim.fighters[star].facing * 0.4, 1.5)
 	var weight := 1.0 - exp(-9.0 * delta)
 	_look = _look.lerp(focus, weight)
 	_distance = lerpf(_distance, distance, weight)
@@ -142,7 +171,11 @@ func draw(delta: float, views: Array[FighterView], sim: CombatSim) -> void:
 	_camera.position = Vector3(_look.x + jolt.x, _look.y + jolt.y, _distance)
 	# Follows the camera most of the way, which reads as a distant wall.
 	_backdrop.position.x = _look.x * 0.72
+	_mood = _mood.lerp(_ultimate.draw(sim, views), 1.0 - exp(-12.0 * delta))
+	_backdrop_paint.set_shader_parameter(&"dark", _mood.x)
+	_backdrop_paint.set_shader_parameter(&"corruption", _mood.y)
 	for i in 2:
+		views[i].corrupt(_mood.y if star == 1 - i else 0.0)
 		_shadows[i].position = Vector3(views[i].position.x, 0.0, 0)
 		_shadows[i].scale = Vector3.ONE * (1.0 / (1.0 + views[i].position.y * 0.6))
 	_draw_projectiles(delta, sim)
@@ -249,9 +282,10 @@ func _build_arena() -> void:
 	_backdrop = MeshInstance3D.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2(BACKDROP_WIDTH, BACKDROP_WIDTH * 941.0 / 1672.0)
-	var art := _flat(Color(0.8, 0.8, 0.86), true)
-	art.albedo_texture = load("res://assets/art/arena.jpg")
-	quad.material = art
+	_backdrop_paint.shader = Shader.new()
+	_backdrop_paint.shader.code = BACKDROP
+	_backdrop_paint.set_shader_parameter(&"art", load("res://assets/art/arena.jpg"))
+	quad.material = _backdrop_paint
 	_backdrop.mesh = quad
 	# The painted floor meets its wall 69% of the way down: put that line at floor height.
 	_backdrop.position = Vector3(0, quad.size.y * 0.19, -3)

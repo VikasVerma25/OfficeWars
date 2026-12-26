@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement,
-			_impact, _camera, _blue_and_red, _portraits]:
+			_impact, _camera, _blue_and_red, _portraits, _power_meter, _ultimate]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -248,6 +248,52 @@ func _blue_and_red() -> void:
 			var paint: ShaderMaterial = parts[part]
 			check(paint.get_shader_parameter(&"alternate") == (i == 1), "%s Devin's %s has the wrong colours" % [["blue", "red"][i], part])
 			check(paint.shader.code.contains(SpriteFigure.RECOLOUR), "%s doesn't use the shared colours" % part)
+
+
+func _power_meter() -> void:
+	fight()
+	game.training = false
+	for i in 2:
+		game.sim.fighters[i].meter = 1500
+	play(1)
+	for i in 2:
+		var widths: Array = game._hud._powers[i].map(func(r: ColorRect) -> float: return r.offset_right - r.offset_left)
+		check(widths == [92.0, 46.0, 0.0], "half-full power shows as %s" % [widths])
+		check(game._hud._power_labels[i].text == "POWER", "says ready too early")
+	game.sim.fighters[0].meter = F.METER_MAX
+	play(1)
+	check("ULTIMATE" in game._hud._power_labels[0].text, "doesn't say when the ultimate is ready")
+
+
+## Devin's scene: float and type, wave, corrupted world, stall at 99%, then the blow.
+func _ultimate() -> void:
+	for by in 2:
+		fight(2400)
+		game.sim._start_attack(by, &"ultimate")
+		var seen := {}
+		for t in 300:
+			play(1)
+			var sim: CombatSim = game.sim
+			var text: String = game._hud._scene_text.text
+			var wave: MeshInstance3D = game._stage._ultimate._wave
+			if figure(by)._picture == &"ultimate" and figure(by).position.y > 0.05:
+				seen.floats = true
+			if sim.hitstop > 0 and sim.cinematic_by < 0 and game._stage._mood.x > 0.8:
+				seen.darkens = true
+			if wave.visible:
+				var tint: Color = wave.material_override.get_shader_parameter(&"tint")
+				seen.wave = (tint.r > tint.b) == (by == 1)
+			if sim.cinematic_by == by:
+				if game._stage._mood.y > 0.9 and figure(1 - by)._shader.get_shader_parameter(&"glitch") > 0.9:
+					seen.corrupts = true
+				if "99%" in text and game._hud._scene.visible:
+					seen.stalls = seen.get("stalls", 0) + 1
+			elif seen.has("stalls") and game._hud._white.color.a > 0.3:
+				seen.flash = true
+		for part: String in ["floats", "darkens", "wave", "corrupts", "flash"]:
+			check(seen.get(part, false), "%s Devin's ultimate: '%s' is missing or wrong" % [["blue", "red"][by], part])
+		check(seen.get("stalls", 0) > 50, "the bar doesn't stick at 99%")
+		check(game._stage._mood.length() < 0.05 and not game._hud._scene.visible, "the office doesn't return to normal")
 
 
 func _portraits() -> void:

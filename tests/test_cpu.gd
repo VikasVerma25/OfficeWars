@@ -23,7 +23,7 @@ func _init() -> void:
 		pm += int(play(PM, DEV, [1, 1], 100 + s) == 0)
 	report(pm >= 7 and pm <= 17, "PM won %d of 24 even matches" % pm)
 	print("     events: ", used)
-	for type: StringName in [&"block", &"grab", &"status_applied", &"status_expired", &"status_cleared", &"jump", &"dash"]:
+	for type: StringName in [&"block", &"grab", &"status_applied", &"status_expired", &"status_cleared", &"jump", &"dash", &"ultimate_hit"]:
 		report(used.get(type, 0) > 0, "CPU matches include %s" % type)
 	quit(1 if failures else 0)
 

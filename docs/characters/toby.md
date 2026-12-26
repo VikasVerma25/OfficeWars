@@ -14,6 +14,22 @@ Boundlessly eager, catastrophically helpful. Toby says yes to everything, unders
 | **Fighting style** | Accidental acrobatics: trips, slides and swings that all somehow connect |
 | **Habit** | Juggles too many coffees and almost drops one |
 
+### How this body moves
+
+**Toby is always about to fall over. Every move starts as an accident and ends as an attack.**
+
+| Moment | In the game |
+|---|---|
+| Walk | Trips every few steps and recovers |
+| Dash / back-dash | Stumbling sprint / panicked backpedal |
+| Getting hit | Spins right round |
+| Fall | Cartwheels and bounces twice |
+| Getting up | Kips up by accident |
+| After-image | Orange blur with coffee drops |
+| Impact | Coffee splash |
+| Power | A visible list of random tasks |
+| Attitude | Happier the worse it goes |
+
 ## 2. Attributes
 
 | Rating | | |
@@ -29,7 +45,7 @@ Boundlessly eager, catastrophically helpful. Toby says yes to everything, unders
 |---|---|
 | Health | 880 |
 | Walk forward / back | 72 / 62 mm per frame |
-| Model height | 1.70 m |
+| Height | 1.70 m |
 | Outfit colours | orange #FF7A2F, sky blue #8CC8F0, denim #3C5A86, white #FAFAFA |
 | Effects | Splashing coffee, orange sparks, television static, flying printer paper |
 
@@ -63,18 +79,64 @@ Boundlessly eager, catastrophically helpful. Toby says yes to everything, unders
 
 ### 4.1 Master figure → `toby_master.png`
 
-Attach `assets/art/title.jpg` as a **style** reference only. Portrait format. Everything else depends on this image, so regenerate until it is right. The backpack is left out on purpose: it is a separate model, so it can swing and spill.
+Attach `assets/art/title.jpg` as a **style** reference only. Portrait format. Everything else depends on this image, so regenerate until it is right.
 
 ```text
-Match only the art style of the attached image, not its people. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Skinny energetic adult man aged 23, light brown skin, big messy curly dark brown hair, bright wide eyes, slightly oversized sky blue button-up shirt half untucked, crooked orange clip-on tie, rolled-up denim jeans, bright orange high-top sneakers, blank visitor badge on an orange lanyard. Full body, exact front view, standing in a neutral A-pose: arms straight and 45 degrees away from the body, hands empty and open with fingers separated, feet shoulder width apart, mouth closed, neutral expression. Clothing and hair hang close to the body. Even soft studio lighting, no cast shadow, plain light grey background, no perspective distortion, whole figure visible with margin on all sides. One character only. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic.
+Match only the art style of the attached image, not its people. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Skinny energetic adult man aged 23, light brown skin, big messy curly dark brown hair, bright wide eyes, slightly oversized sky blue button-up shirt half untucked, crooked orange clip-on tie, rolled-up denim jeans, bright orange high-top sneakers, blank visitor badge on an orange lanyard. Full body, exact front view, standing in a neutral A-pose: arms straight and 45 degrees away from the body, hands empty and open with fingers separated, feet shoulder width apart, mouth closed, neutral expression. Even soft studio lighting, no cast shadow, one plain flat soft mint green background, no perspective distortion, whole figure visible with margin on all sides. One character only. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic.
 ```
 
-### 4.2 Turnaround → `toby_turnaround.png`
+### 4.2 Pose sheets
 
-Attach `toby_master.png`. Landscape format.
+These drawings **are** the fighter in the game. Attach `toby_master.png` to each. Landscape format, highest resolution available.
+
+**`toby_move.png`**
 
 ```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Character turnaround sheet with exactly three full-body views side by side: front, left side, back. Same A-pose, same height and same scale in every view, feet on one shared ground line, clear space between views. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even soft studio lighting, no cast shadows, plain light grey background, no perspective distortion. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels.
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 8 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) wobbly stance on tiptoe, arms out for balance, fists held wrongly with thumbs inside; (2) skipping step, one knee too high; (3) mid-step tripping over his own shoelace, arms windmilling; (4) catching himself on the other foot, delighted; (5) hiding in a ball with both hands on his head, peeking out; (6) flailing jump, limbs in every direction; (7) stumbling sprint, body far ahead of the feet; (8) backpedalling in panic, arms waving. The character wears an enormous overstuffed orange backpack in every pose. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`toby_react.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 8 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) hiding behind his own backpack held up in front; (2) curled up behind the backpack on the floor; (3) spinning on one foot, eyes swirling, tongue out; (4) bent double, cheeks puffed, holding a coffee cup safely upright; (5) cartwheeling backward out of control through the air, head on the LEFT and feet on the RIGHT; (6) lying star-shaped on his back, thumb up, head on the LEFT and feet on the RIGHT; (7) rolling onto his knees, already smiling; (8) panting with hands on knees, still smiling. The character wears an enormous overstuffed orange backpack in every pose. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`toby_strikes_1.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 3 columns and 3 rows, 9 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 9 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) winding up, body coiled away from the target, about to do this: quick kick that splashes coffee; (2) the exact moment of contact, limb fully extended to the right: quick kick that splashes coffee; (3) follow-through just after: quick kick that splashes coffee; (4) winding up, body coiled away from the target, about to do this: spins with the backpack, and spins himself too; (5) the exact moment of contact, limb fully extended to the right: spins with the backpack, and spins himself too; (6) follow-through just after: spins with the backpack, and spins himself too; (7) winding up, body coiled away from the target, about to do this: trips and slides feet first; (8) the exact moment of contact, limb fully extended to the right: trips and slides feet first; (9) follow-through just after: trips and slides feet first. The character wears an enormous overstuffed orange backpack in every pose. Each row is one attack: wind-up, contact, follow-through. In every contact drawing the striking hand or foot is the part furthest to the RIGHT and the eyes look at it. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`toby_strikes_2.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 3 columns and 3 rows, 9 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 9 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) winding up, body coiled away from the target, about to do this: accidental backflip kick; (2) the exact moment of contact, limb fully extended to the right: accidental backflip kick; (3) follow-through just after: accidental backflip kick; (4) winding up, body coiled away from the target, about to do this: cannonball, backpack first; (5) the exact moment of contact, limb fully extended to the right: cannonball, backpack first; (6) follow-through just after: cannonball, backpack first; (7) winding up, body coiled away from the target, about to do this: jumps on the opponent's back until both fall over; (8) the exact moment of contact, limb fully extended to the right: jumps on the opponent's back until both fall over; (9) follow-through just after: jumps on the opponent's back until both fall over. The character wears an enormous overstuffed orange backpack in every pose. Each row is one attack: wind-up, contact, follow-through. In every contact drawing the striking hand or foot is the part furthest to the RIGHT and the eyes look at it. The opponent is not drawn. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`toby_specials.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 3 rows, 6 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 6 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) gathering strength for this: reading a long blank paper list that unrolls to the floor, confused, printer paper bursting behind; (2) reading a long blank paper list that unrolls to the floor, confused, printer paper bursting behind; (3) gathering strength for this: standing on top of a leaning tower of paper as it topples, arms windmilling; (4) standing on top of a leaning tower of paper as it topples, arms windmilling; (5) gathering strength for this: sprinting on the spot surrounded by orange speed lines, coffee cup in each hand, eyes wide; (6) sprinting on the spot surrounded by orange speed lines, coffee cup in each hand, eyes wide. The character wears an enormous overstuffed orange backpack in every pose. Each row is one special move: preparation, then release. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`toby_ultimate.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 2 rows, 4 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 4 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) calm before this: finger pressing a giant glowing red button on a plain pedestal, innocent curious face, darkness spreading behind; (2) building up to this: finger pressing a giant glowing red button on a plain pedestal, innocent curious face, darkness spreading behind; (3) finger pressing a giant glowing red button on a plain pedestal, innocent curious face, darkness spreading behind; (4) final blow, one arm striking to the right, after this: finger pressing a giant glowing red button on a plain pedestal, innocent curious face, darkness spreading behind. The character wears an enormous overstuffed orange backpack in every pose. Four moments of one enormous final attack, in order. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`toby_story.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 2 rows, 4 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 4 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) stumbling forward balancing a wobbling tray of four takeaway coffees, cheerful panic; (2) taunting: double thumbs up, backpack spills; (3) jumping high with joy, both arms up, holding a blank certificate; (4) lying buried under a pile of paper and coffee cups, one thumb up sticking out. The character wears an enormous overstuffed orange backpack in every pose. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`toby_effects.png`**
+
+Objects and energy are drawn separately, so they can fly, spin and grow without changing the fighter's size.
+
+```text
+Match the art style of the attached image, but draw no people. Game effect sheet: 3 separate objects in one row or a neat grid, large, same visual weight, wide empty space between them. Objects in reading order: (1) enormous overstuffed bright orange backpack, bulging pockets, rolled paper sticking out; (2) cardboard tray holding four white takeaway coffee cups with brown sleeves, one tilting; (3) large glossy red dome button on a chunky grey pedestal, blank. Colors: splashing coffee, orange sparks, television static, flying printer paper. Crisp dark outlines, chunky exaggerated shapes, hand-painted, side view. The whole sheet has one plain flat soft mint green background, no gradient, no glow haze spreading into the background, no shadows. No text, no letters, no numbers, no logos, no watermark, no labels.
 ```
 
 ### 4.3 Expression sheet → `toby_faces.png`
@@ -83,88 +145,22 @@ Attach `toby_master.png`. Landscape format, highest resolution available.
 
 | # | Expression | Used for |
 |---|---|---|
-| 1 | neutral | Idle, menus |
-| 2 | smug | Ahead on health, taunt |
+| 1 | neutral | Calm |
+| 2 | smug | Well ahead on health |
 | 3 | angry | Heavy attacks, low health |
 | 4 | hurt | Taking a hit |
-| 5 | shocked | Launched, parried, ultimate incoming |
-| 6 | triumphant | Ultimate, victory |
-| 7 | panic | Taunts, banter and cut-ins |
-| 8 | oops | Taunts, banter and cut-ins |
+| 5 | shocked | Launched, or facing an ultimate |
+| 6 | triumphant | Own ultimate, victory |
+| 7 | panic | Taunts and close-ups |
+| 8 | oops | Taunts and close-ups |
 
 ```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Facial expression sheet: a grid of 4 columns and 2 rows showing the same head 8 times. Every head faces straight forward, at identical size, position and camera angle; only the eyebrows, eyes, cheeks and mouth change. Exaggerated, instantly readable cartoon acting. Expressions in reading order: (1) bright, eager, attentive smile; (2) proud closed-eye grin, chin up; (3) puffed cheeks, scrunched brows, trying to look tough; (4) watering eyes, wobbling mouth; (5) enormous eyes, hair standing up, mouth wide open; (6) ecstatic open-mouth cheer, sparkling eyes; (7) sweating, gritted teeth, eyes darting sideways; (8) guilty sheepish grin, shoulders up, eyes looking away. Even flat lighting, plain light grey background, neck visible, thin gaps between cells. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Facial expression sheet: a grid of 4 columns and 2 rows showing the same head 8 times. Every head faces straight forward, at identical size, position and camera angle; only the eyebrows, eyes, cheeks and mouth change. Same eye color and same accessories every time. Exaggerated, instantly readable cartoon acting. Expressions in reading order: (1) bright, eager, attentive smile; (2) proud closed-eye grin, chin up; (3) puffed cheeks, scrunched brows, trying to look tough; (4) watering eyes, wobbling mouth; (5) enormous eyes, hair standing up, mouth wide open; (6) ecstatic open-mouth cheer, sparkling eyes; (7) sweating, gritted teeth, eyes darting sideways; (8) guilty sheepish grin, shoulders up, eyes looking away. Even flat lighting, one plain flat soft mint green background, neck visible, clear gaps between heads. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
 ```
 
-### 4.4 Pose sheets
+## 5. Voice
 
-These are what the game shows. Attach `toby_master.png` to each. Landscape format, highest resolution available. Everyone must face **right**.
-
-**`toby_states.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) fighting stance, fists up, knees bent; (2) stepping forward, legs wide apart; (3) mid-step, legs passing each other; (4) low crouch, still guarding; (5) jumping straight up, knees tucked; (6) fast forward dash, body leaning far forward; (7) standing guard, both forearms raised in front of the face; (8) recoiling from a punch to the head, leaning back, eyes shut. The character wears an enormous overstuffed orange backpack in every pose. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-**`toby_basics.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 3 columns and 2 rows, 6 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) quick kick that splashes coffee, at the exact moment of contact; (2) spins with the backpack, and spins himself too, at the exact moment of contact; (3) trips and slides feet first, at the exact moment of contact; (4) accidental backflip kick, at the exact moment of contact; (5) cannonball, backpack first, at the exact moment of contact; (6) jumps on the opponent's back until both fall over, at the exact moment of contact. The character wears an enormous overstuffed orange backpack in every pose. Fully extended, extreme poses that read instantly. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-**`toby_specials.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 2 rows, 4 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) reading a long blank paper list that unrolls to the floor, confused, printer paper bursting behind; (2) standing on top of a leaning tower of paper as it topples, arms windmilling; (3) sprinting on the spot surrounded by orange speed lines, coffee cup in each hand, eyes wide; (4) finger pressing a giant glowing red button on a plain pedestal, innocent curious face, darkness spreading behind. The character wears an enormous overstuffed orange backpack in every pose. Effects: splashing coffee, orange sparks, television static, flying printer paper. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-**`toby_story.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 2 rows, 4 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) stumbling forward balancing a wobbling tray of four takeaway coffees, cheerful panic; (2) taunt: double thumbs up, backpack spills; (3) jumping high with joy, both arms up, holding a blank certificate; (4) lying buried under a pile of paper and coffee cups, one thumb up sticking out. The character wears an enormous overstuffed orange backpack in every pose. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-**`toby_extra.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) winding up for the heaviest attack, body twisted back, about to strike; (2) pulling one arm back for a quick punch; (3) crouching guard, forearms raised in front of the face; (4) knocked backwards through the air, body almost horizontal, face up; (5) lying flat on the back, dazed; (6) getting up from the floor on one knee; (7) being grabbed by the collar, off balance, startled; (8) exhausted fighting stance, shoulders dropped, breathing hard. The character wears an enormous overstuffed orange backpack in every pose. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-## 5. 3D model prompts
-
-### 5.1 Character → `toby.glb`
-
-Use **image to 3D** with `toby_master.png`, or multi-view with the turnaround. Choose A-pose, quad topology, about 15,000 polygons, 1024 px textures. Use this text only if the tool asks for a prompt or you try text to 3D:
-
-```text
-Stylized game character, full body A-pose, skinny energetic adult man, age 23, light brown skin, big messy curly dark hair, oversized sky blue shirt half untucked, crooked orange tie, rolled denim jeans, orange high-top sneakers, orange lanyard. Slightly oversized hands with separate fingers, empty hands, mouth closed, hand-painted textures, clean simple shapes, no base, single character.
-```
-
-### 5.2 Props
-
-Separate models, so they can be thrown, dropped and swapped.
-
-**`toby_backpack.glb`**
-
-```text
-Stylized game prop, enormous overstuffed bright orange backpack, bulging pockets, rolled paper sticking out. Chunky exaggerated proportions, hand-painted textures, clean simple shapes, single object, no base, no text.
-```
-
-**`toby_coffee_tray.glb`**
-
-```text
-Stylized game prop, cardboard tray holding four white takeaway coffee cups with brown sleeves, one tilting. Chunky exaggerated proportions, hand-painted textures, clean simple shapes, single object, no base, no text.
-```
-
-**`toby_red_button.glb`**
-
-```text
-Stylized game prop, large glossy red dome button on a chunky grey pedestal, blank. Chunky exaggerated proportions, hand-painted textures, clean simple shapes, single object, no base, no text.
-```
-
-## 6. Voice
-
-### 6.1 Voice design prompt
+### 5.1 Voice design prompt
 
 ```text
 Male, 23 years old, bright, breathless tenor. Fast, eager and over-enthusiastic, voice cracking when excited, sentences tumbling into each other. Always sincere, never sarcastic. Light American accent. Clean studio recording.
@@ -176,7 +172,7 @@ Test it with:
 I thought this was a training session! Hi! Which one's my desk? Am I helping? I got the job! ...Oh no. I got the job. Can I put this on my CV? What does this button do? Uh oh.
 ```
 
-### 6.2 Lines to record
+### 5.2 Lines to record
 
 One file per line, named `toby_<type>_<number>.wav`, with no music or echo.
 

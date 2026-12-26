@@ -14,6 +14,22 @@ Gracious, immaculate and always watching. Polly remembers every birthday and eve
 | **Fighting style** | Aikido with paperwork: redirects, binds, stamps |
 | **Habit** | Straightens her jacket and makes a small tick in a folder |
 
+### How this body moves
+
+**Polly barely moves. Feet stay close together, hands do everything, and she never looks surprised for long.**
+
+| Moment | In the game |
+|---|---|
+| Walk | Glides at one speed |
+| Dash / back-dash | Ushering slide / side-step that lets the attack pass |
+| Getting hit | Turns the cheek, barely moves |
+| Fall | Slow graceful faint |
+| Getting up | Rises like a lift, already composed |
+| After-image | Royal blue ribbon |
+| Impact | Gold wax seal stamp |
+| Power | Punishes repetition: the more a move is used, the more she has on file |
+| Attitude | Politer the angrier she gets |
+
 ## 2. Attributes
 
 | Rating | | |
@@ -29,7 +45,7 @@ Gracious, immaculate and always watching. Polly remembers every birthday and eve
 |---|---|
 | Health | 1050 |
 | Walk forward / back | 48 / 44 mm per frame |
-| Model height | 1.78 m |
+| Height | 1.78 m |
 | Outfit colours | royal blue #24408E, ivory #F4EFE6, gold #D9A93A, burgundy #7A1F3D |
 | Effects | Royal blue and gold energy, glowing wax seals, ribbons of official paper |
 
@@ -66,15 +82,61 @@ Gracious, immaculate and always watching. Polly remembers every birthday and eve
 Attach `assets/art/title.jpg` as a **style** reference only. Portrait format. Everything else depends on this image, so regenerate until it is right.
 
 ```text
-Match only the art style of the attached image, not its people. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Tall elegant woman in her early 50s, deep brown skin, sleek silver-white chin-length bob, sharp cheekbones, tailored royal blue double-breasted blazer with gold buttons and strong shoulders, ivory high-neck blouse, matching royal blue wide-leg trousers, burgundy block-heel shoes, plain gold brooch shaped like a wax seal, blank ID card on a gold lanyard. Full body, exact front view, standing in a neutral A-pose: arms straight and 45 degrees away from the body, hands empty and open with fingers separated, feet shoulder width apart, mouth closed, neutral expression. Clothing and hair hang close to the body. Even soft studio lighting, no cast shadow, plain light grey background, no perspective distortion, whole figure visible with margin on all sides. One character only. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic.
+Match only the art style of the attached image, not its people. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Tall elegant woman in her early 50s, deep brown skin, sleek silver-white chin-length bob, sharp cheekbones, tailored royal blue double-breasted blazer with gold buttons and strong shoulders, ivory high-neck blouse, matching royal blue wide-leg trousers, burgundy block-heel shoes, plain gold brooch shaped like a wax seal, blank ID card on a gold lanyard. Full body, exact front view, standing in a neutral A-pose: arms straight and 45 degrees away from the body, hands empty and open with fingers separated, feet shoulder width apart, mouth closed, neutral expression. Even soft studio lighting, no cast shadow, one plain flat soft mint green background, no perspective distortion, whole figure visible with margin on all sides. One character only. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic.
 ```
 
-### 4.2 Turnaround → `polly_turnaround.png`
+### 4.2 Pose sheets
 
-Attach `polly_master.png`. Landscape format.
+These drawings **are** the fighter in the game. Attach `polly_master.png` to each. Landscape format, highest resolution available.
+
+**`polly_move.png`**
 
 ```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Character turnaround sheet with exactly three full-body views side by side: front, left side, back. Same A-pose, same height and same scale in every view, feet on one shared ground line, clear space between views. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even soft studio lighting, no cast shadows, plain light grey background, no perspective distortion. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels.
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 8 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) standing tall with feet together, hands folded over a blue ring binder, serene, no fists at all; (2) slow elegant step, toe first, blazer hem swaying; (3) mid-step, feet crossing on one line like a catwalk; (4) other foot placed toe first, one hand turning a page; (5) graceful curtsey-like crouch, one knee behind the other, binder on the knee; (6) rising straight up with ankles crossed, trousers billowing, hands still folded; (7) sliding forward with one open palm extended as if ushering someone to a chair; (8) turning side-on to let an attack pass, one hand behind the back. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`polly_react.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 8 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) one flat palm raised in a calm stop gesture, binder held behind; (2) low curtsey guard, palm raised to the side; (3) cheek turned, one lock of silver hair out of place, deeply offended; (4) hand pressed to the brooch, mouth a small shocked circle; (5) carried backward through the air as if fainting onto a sofa, back of the hand on the forehead, head on the LEFT and feet on the RIGHT; (6) lying on her back with ankles neatly crossed, head on the LEFT and feet on the RIGHT, binder on the chest; (7) rising smoothly to one knee, smoothing the blazer; (8) one hand on a hip, hair undone, terrifyingly calm smile. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`polly_strikes_1.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 3 columns and 3 rows, 9 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 9 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) winding up, body coiled away from the target, about to do this: precise pen jab to a pressure point; (2) the exact moment of contact, limb fully extended to the right: precise pen jab to a pressure point; (3) follow-through just after: precise pen jab to a pressure point; (4) winding up, body coiled away from the target, about to do this: overhead slam with an enormous ring binder; (5) the exact moment of contact, limb fully extended to the right: overhead slam with an enormous ring binder; (6) follow-through just after: overhead slam with an enormous ring binder; (7) winding up, body coiled away from the target, about to do this: low ankle hook you should have read about; (8) the exact moment of contact, limb fully extended to the right: low ankle hook you should have read about; (9) follow-through just after: low ankle hook you should have read about. Each row is one attack: wind-up, contact, follow-through. In every contact drawing the striking hand or foot is the part furthest to the RIGHT and the eyes look at it. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`polly_strikes_2.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 3 columns and 3 rows, 9 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 9 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) winding up, body coiled away from the target, about to do this: rising palm strike, blazer flaring; (2) the exact moment of contact, limb fully extended to the right: rising palm strike, blazer flaring; (3) follow-through just after: rising palm strike, blazer flaring; (4) winding up, body coiled away from the target, about to do this: descending heel; a ghostly door swings open; (5) the exact moment of contact, limb fully extended to the right: descending heel; a ghostly door swings open; (6) follow-through just after: descending heel; a ghostly door swings open; (7) winding up, body coiled away from the target, about to do this: calm handshake that becomes a wrist throw; (8) the exact moment of contact, limb fully extended to the right: calm handshake that becomes a wrist throw; (9) follow-through just after: calm handshake that becomes a wrist throw. Each row is one attack: wind-up, contact, follow-through. In every contact drawing the striking hand or foot is the part furthest to the RIGHT and the eyes look at it. The opponent is not drawn. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`polly_specials.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 3 rows, 6 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 6 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) gathering strength for this: one arm elegantly extended, releasing a glowing sealed envelope with a gold wax seal, ribbons of light trailing; (2) one arm elegantly extended, releasing a glowing sealed envelope with a gold wax seal, ribbons of light trailing; (3) gathering strength for this: pointing calmly at the floor where a glowing gold square zone lights up; (4) pointing calmly at the floor where a glowing gold square zone lights up; (5) gathering strength for this: gesturing like a game show host at a plain office chair with glowing gold straps; (6) gesturing like a game show host at a plain office chair with glowing gold straps. Each row is one special move: preparation, then release. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`polly_ultimate.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 2 rows, 4 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 4 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) calm before this: seated on a high judge-like bench made of filing cabinets, raising a giant gold rubber stamp, two identical shadowy copies on either side; (2) building up to this: seated on a high judge-like bench made of filing cabinets, raising a giant gold rubber stamp, two identical shadowy copies on either side; (3) seated on a high judge-like bench made of filing cabinets, raising a giant gold rubber stamp, two identical shadowy copies on either side; (4) final blow, one arm striking to the right, after this: seated on a high judge-like bench made of filing cabinets, raising a giant gold rubber stamp, two identical shadowy copies on either side. Four moments of one enormous final attack, in order. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`polly_story.png`**
+
+```text
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 2 rows, 4 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 4 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) walking forward carrying a tall neat stack of blank folders, gracious smile; (2) taunting: smiles and closes a door; (3) writing in a folder with a fountain pen, serene smile, not looking up; (4) sitting on the floor amid scattered blank papers, still straightening the blazer. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat soft mint green background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+```
+
+**`polly_effects.png`**
+
+Objects and energy are drawn separately, so they can fly, spin and grow without changing the fighter's size.
+
+```text
+Match the art style of the attached image, but draw no people. Game effect sheet: 3 separate objects in one row or a neat grid, large, same visual weight, wide empty space between them. Objects in reading order: (1) oversized royal blue ring binder, very thick, gold metal corners, blank cover; (2) ivory envelope with a large gold wax seal and a short burgundy ribbon, blank; (3) giant rubber stamp with a polished gold handle and blank base. Colors: royal blue and gold energy, glowing wax seals, ribbons of official paper. Crisp dark outlines, chunky exaggerated shapes, hand-painted, side view. The whole sheet has one plain flat soft mint green background, no gradient, no glow haze spreading into the background, no shadows. No text, no letters, no numbers, no logos, no watermark, no labels.
 ```
 
 ### 4.3 Expression sheet → `polly_faces.png`
@@ -83,88 +145,22 @@ Attach `polly_master.png`. Landscape format, highest resolution available.
 
 | # | Expression | Used for |
 |---|---|---|
-| 1 | neutral | Idle, menus |
-| 2 | smug | Ahead on health, taunt |
+| 1 | neutral | Calm |
+| 2 | smug | Well ahead on health |
 | 3 | angry | Heavy attacks, low health |
 | 4 | hurt | Taking a hit |
-| 5 | shocked | Launched, parried, ultimate incoming |
-| 6 | triumphant | Ultimate, victory |
-| 7 | fake concern | Taunts, banter and cut-ins |
-| 8 | wrath | Taunts, banter and cut-ins |
+| 5 | shocked | Launched, or facing an ultimate |
+| 6 | triumphant | Own ultimate, victory |
+| 7 | fake concern | Taunts and close-ups |
+| 8 | wrath | Taunts and close-ups |
 
 ```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Facial expression sheet: a grid of 4 columns and 2 rows showing the same head 8 times. Every head faces straight forward, at identical size, position and camera angle; only the eyebrows, eyes, cheeks and mouth change. Exaggerated, instantly readable cartoon acting. Expressions in reading order: (1) serene composed smile, lips closed, attentive eyes; (2) slight knowing smile, chin raised, looking down; (3) ice-cold stare, smile completely gone, one eyebrow raised; (4) offended gasp, eyes narrowed, one lock of hair out of place; (5) eyes wide, lips parted, scandalised; (6) radiant gracious smile with glowing gold eyes; (7) head tilted, brows drawn up in exaggerated sympathy, cold eyes; (8) terrifying calm smile, face lit from below in gold. Even flat lighting, plain light grey background, neck visible, thin gaps between cells. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Facial expression sheet: a grid of 4 columns and 2 rows showing the same head 8 times. Every head faces straight forward, at identical size, position and camera angle; only the eyebrows, eyes, cheeks and mouth change. Same eye color and same accessories every time. Exaggerated, instantly readable cartoon acting. Expressions in reading order: (1) serene composed smile, lips closed, attentive eyes; (2) slight knowing smile, chin raised, looking down; (3) ice-cold stare, smile completely gone, one eyebrow raised; (4) offended gasp, eyes narrowed, one lock of hair out of place; (5) eyes wide, lips parted, scandalised; (6) radiant gracious smile with glowing gold eyes; (7) head tilted, brows drawn up in exaggerated sympathy, cold eyes; (8) terrifying calm smile, face lit from below in gold. Even flat lighting, one plain flat soft mint green background, neck visible, clear gaps between heads. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
 ```
 
-### 4.4 Pose sheets
+## 5. Voice
 
-These are what the game shows. Attach `polly_master.png` to each. Landscape format, highest resolution available. Everyone must face **right**.
-
-**`polly_states.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) fighting stance, fists up, knees bent; (2) stepping forward, legs wide apart; (3) mid-step, legs passing each other; (4) low crouch, still guarding; (5) jumping straight up, knees tucked; (6) fast forward dash, body leaning far forward; (7) standing guard, both forearms raised in front of the face; (8) recoiling from a punch to the head, leaning back, eyes shut. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-**`polly_basics.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 3 columns and 2 rows, 6 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) precise pen jab to a pressure point, at the exact moment of contact; (2) overhead slam with an enormous ring binder, at the exact moment of contact; (3) low ankle hook you should have read about, at the exact moment of contact; (4) rising palm strike, blazer flaring, at the exact moment of contact; (5) descending heel; a ghostly door swings open, at the exact moment of contact; (6) calm handshake that becomes a wrist throw, at the exact moment of contact. Fully extended, extreme poses that read instantly. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-**`polly_specials.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 2 rows, 4 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) one arm elegantly extended, releasing a glowing sealed envelope with a gold wax seal, ribbons of light trailing; (2) pointing calmly at the floor where a glowing gold square zone lights up; (3) gesturing like a game show host at a plain office chair with glowing gold straps; (4) seated on a high judge-like bench made of filing cabinets, raising a giant gold rubber stamp, two identical shadowy copies on either side. Effects: royal blue and gold energy, glowing wax seals, ribbons of official paper. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-**`polly_story.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 2 columns and 2 rows, 4 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) walking forward carrying a tall neat stack of blank folders, gracious smile; (2) taunt: smiles and closes a door; (3) writing in a folder with a fountain pen, serene smile, not looking up; (4) sitting on the floor amid scattered blank papers, still straightening the blazer. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-**`polly_extra.png`**
-
-```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character at the same scale. The character faces the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) winding up for the heaviest attack, body twisted back, about to strike; (2) pulling one arm back for a quick punch; (3) crouching guard, forearms raised in front of the face; (4) knocked backwards through the air, body almost horizontal, face up; (5) lying flat on the back, dazed; (6) getting up from the floor on one knee; (7) being grabbed by the collar, off balance, startled; (8) exhausted fighting stance, shoulders dropped, breathing hard. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even lighting, one plain flat light grey background, no floor, no cast shadows. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers.
-```
-
-## 5. 3D model prompts
-
-### 5.1 Character → `polly.glb`
-
-Use **image to 3D** with `polly_master.png`, or multi-view with the turnaround. Choose A-pose, quad topology, about 15,000 polygons, 1024 px textures. Use this text only if the tool asks for a prompt or you try text to 3D:
-
-```text
-Stylized game character, full body A-pose, tall elegant woman, early 50s, deep brown skin, silver-white chin-length bob, royal blue double-breasted blazer with gold buttons, ivory high-neck blouse, wide-leg blue trousers, burgundy block heels, gold seal brooch, gold lanyard. Slightly oversized hands with separate fingers, empty hands, mouth closed, hand-painted textures, clean simple shapes, no base, single character.
-```
-
-### 5.2 Props
-
-Separate models, so they can be thrown, dropped and swapped.
-
-**`polly_binder.glb`**
-
-```text
-Stylized game prop, oversized royal blue ring binder, very thick, gold metal corners, blank cover. Chunky exaggerated proportions, hand-painted textures, clean simple shapes, single object, no base, no text.
-```
-
-**`polly_sealed_letter.glb`**
-
-```text
-Stylized game prop, ivory envelope with a large gold wax seal and a short burgundy ribbon, blank. Chunky exaggerated proportions, hand-painted textures, clean simple shapes, single object, no base, no text.
-```
-
-**`polly_stamp.glb`**
-
-```text
-Stylized game prop, giant rubber stamp with a polished gold handle and blank base. Chunky exaggerated proportions, hand-painted textures, clean simple shapes, single object, no base, no text.
-```
-
-## 6. Voice
-
-### 6.1 Voice design prompt
+### 5.1 Voice design prompt
 
 ```text
 Female, early 50s, rich velvety contralto. Impeccably polite and soothing, like a luxury airline announcement, with absolute authority. Slow, measured pace and perfect articulation. Never shouts; gets quieter when dangerous. Refined neutral British accent. Clean studio recording.
@@ -176,7 +172,7 @@ Test it with:
 This won't go on your record. Yet. Do take a seat. My door is always open. You'll receive a follow-up email. Hope you're well! The process has concluded. Let's discuss... your conduct. The panel has decided.
 ```
 
-### 6.2 Lines to record
+### 5.2 Lines to record
 
 One file per line, named `polly_<type>_<number>.wav`, with no music or echo.
 

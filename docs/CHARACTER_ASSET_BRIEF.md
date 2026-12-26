@@ -1,4 +1,6 @@
-# Character asset brief
+# Character asset brief (3D, set aside)
+
+**Not in use.** Fighters are drawings: use [characters/](characters/README.md). Keep this only in case 3D is tried again.
 
 What to hand a modeller, animator or AI tool so a character drops into the game. Start with **Morgan Gantt only**. Designs and prompts are in [characters/](characters/README.md).
 

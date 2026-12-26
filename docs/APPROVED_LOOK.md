@@ -1,6 +1,6 @@
 # Approved look and movement
 
-Approved on 27 December 2026. Keep all of this in later work, and give new characters the same treatment. `tests/test_look.gd` plays the real game and fails if any of it changes. Change the test only when the owner has agreed to the new look.
+Approved on 27 December 2026. Keep all of this in later work. `tests/test_look.gd` plays the real game and fails if any of it changes. Change the test only when the owner has agreed to the new look.
 
 ## Fighters
 
@@ -27,6 +27,16 @@ Approved on 27 December 2026. Keep all of this in later work, and give new chara
 - Star flash in front of both fighters, with sparks pointing the way they fly.
 - Camera shake, stronger on heavy hits.
 - Portraits change expression with the fight.
+
+## Ultimates (new, waiting for the owner's approval)
+
+- The camera pushes in on the attacker while the fight holds still. This is the one exception to the steady camera.
+- **Production Deployment:** Devin floats, the wave flows, the office and opponent lose their textures, the bar sticks at 99%, then the final blow. The glitch effect appears only here.
+- Screen-wide changes stay slower than three per second, with a single soft flash at the end, because fast flashing can trigger seizures.
+
+## Every character is one of a kind
+
+Each fighter needs their own movement, abilities, actions, power and attitude. The rules above about size, stretching and solid bodies apply to everyone; **the movement table describes Devin only** and must not be copied to others. See [characters/README.md](characters/README.md).
 
 ## Blue and red Devin
 

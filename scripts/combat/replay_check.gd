@@ -17,7 +17,7 @@ static func play(seed_value: int, steps: int) -> CombatSim:
 
 
 static func random_bits(rng: RandomNumberGenerator) -> int:
-	return rng.randi() & rng.randi() & 255
+	return rng.randi() & rng.randi() & 511
 
 
 static func fingerprint() -> String:

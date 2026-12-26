@@ -46,7 +46,7 @@ Single player against the CPU. Based on the OfficeWarsDummy project.
 | K or X | Heavy. With down it launches |
 | L or C | Special. Direction + special gives the other two from Stage 2 |
 | J + K | Throw |
-| U or V | Ultimate (Stage 2) |
+| U or V | Ultimate, when all three power bars are full |
 | P or Esc, M | Pause and controls, mute |
 
 No quarter-circle motions: depth comes from timing, spacing and character mechanics.

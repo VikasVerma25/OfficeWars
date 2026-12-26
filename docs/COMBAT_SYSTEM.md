@@ -76,7 +76,9 @@ So a blocked Light is neutral, and a blocked Heavy can be punished with a Light.
 - Each launch spends juggle points. At zero, further hits pass through until landing.
 - Hitstun shrinks by 1 frame per hit after the sixth.
 
-**Ultimates.** On contact the simulation enters a CINEMATIC of fixed length. Damage lands on authored frames, and the view plays the matching sequence. Skipping the visuals never changes the outcome.
+**Power meter (built).** Three bars of 1000, kept between rounds. The attacker gains 2 per point of damage dealt, the victim 1 per point taken, and both gain 40 on a block. Only the ultimate spends it so far.
+
+**Ultimates.** `AttackData` adds `title`, `cost`, `freeze`, `cinematic` and `beats` (frame, damage). Starting one spends the meter, holds the fight still for `freeze` frames, and makes the user invulnerable until the active frames end. It can be blocked or dodged. Beats never knock out; only the final blow can. A heavy cancels into it. On contact the simulation enters a CINEMATIC of fixed length. Damage lands on authored frames, and the view plays the matching sequence. Skipping the visuals never changes the outcome.
 
 ## 5. Data model
 
@@ -92,7 +94,7 @@ The classes in `scripts/combat/` are the reference:
 | `ProjectileData` | Box, speed, arming time, lifetime, hit. A trap is a projectile with no speed |
 | `StatusData` | Duration, whether landing a hit clears it, and the hit delivered on expiry |
 
-Multi-hit moves, meter costs, matchup rows and general effect operations are added in Stage 2, when a move first needs them.
+Matchup rows and general effect operations are added in Stage 2, when a move first needs them.
 
 Views look up poses, sounds and projectile models by id. A missing one logs an error, and a missing projectile model also shows as bright magenta, so nothing is silently substituted.
 

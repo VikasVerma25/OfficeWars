@@ -59,15 +59,14 @@ Folders are created when they have something in them.
 
 ## 3. Asset pipeline
 
-1. Concept sheet per character (image generation is fine here).
-2. One stylised model on a **shared humanoid skeleton**, so common animations can be reused.
-3. Rig, then animate or retarget, in Blender.
-4. Export `.glb`, import, and check in the game at fighting distance.
+1. Generate the sheets from the prompts in [characters/](characters/README.md) into `art_source/<name>/`.
+2. Cut each pose out onto a 900x640 canvas, 215 px per metre, feet at (450, 590), facing right.
+3. Import with mipmaps and lossy compression, and list the pose in `SpriteFigure`.
+4. Match head sizes with `RESIZE`, then check in the game at fighting distance.
 
-- **Faces:** swap between drawn face textures, like expressive stickers. It is cheap, readable and funny, and needs no facial rig. Mouth flaps follow voice volume measured in advance.
-- **Budget per fighter (to be tested in W3):** 15,000 triangles, 60 bones, two materials, 1024 px textures.
-- **Library animations** such as Mixamo can fill in generic movement. Forum answers quoting Adobe say commercial games are allowed if raw files are not redistributed; I have not read Adobe's own terms, so confirm them before release. Keep raw files out of any public repository.
-- Signature moves need custom animation. That is where the personality lives.
+- **Faces:** the expression sheet becomes the live portraits.
+- **Movement is per character.** Devin's timing and lean live in `SpriteFigure`; they must move into per-character data when Morgan's drawings arrive, so nobody moves like Devin.
+- **Ultimate scenes** live in `UltimateView`. They read the simulation's frame counters and never change the result.
 
 ## 4. Browser export validation plan
 
@@ -93,7 +92,8 @@ Done with the first prototype, **before** any art is commissioned. Pass marks ar
 | W1 | Chrome, Edge and Firefox run it with no console errors. Not yet tried from a real host |
 | W3 | Placeholder characters in the painted arena, integrated AMD graphics: about 59 fps in Chrome, Edge and Firefox, worst 1% about 17 ms. Repeat with real models |
 | W5 | Fight results are identical on desktop and all three browsers. Heavy load not yet tried |
-| W7 | About 11.4 MB with gzip, including drawn Devin |
+| W6 | The first ultimate froze for 0.3–0.4 s. Effects and large letters are now drawn once behind the title screen |
+| W7 | About 11.8 MB with gzip, including drawn Devin and the ultimates |
 | W2, W4, W6, W8 | Need a person: input delay, sound, first-hit stutter, gamepad |
 
 **Browser behaviour the game must handle**

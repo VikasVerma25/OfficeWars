@@ -13,11 +13,11 @@ const WAIST := 0.85  ## metres; airborne fighters tumble around this point
 ## shortcut: heavy_hit.png is the Hotfix special's drawing; replace both when a real laptop contact is drawn.
 const BORROWED: Dictionary[StringName, StringName] = {
 	&"light_wind": &"walk_b", &"low_wind": &"crouch", &"rising_wind": &"crouch", &"air_wind": &"jump",
-	&"throw_wind": &"walk_a", &"special_wind": &"crouch", &"block_low": &"crouch", &"fall": &"hurt",
+	&"throw_wind": &"walk_a", &"special_wind": &"crouch", &"ultimate_wind": &"ultimate", &"ultimate_hit": &"ultimate", &"block_low": &"crouch", &"fall": &"hurt",
 }
 const DRAWN: Array[StringName] = [&"idle", &"walk_a", &"walk_b", &"crouch", &"jump", &"dash", &"block", &"hurt",
 	&"light_hit", &"heavy_wind", &"heavy_hit", &"low_hit", &"rising_hit", &"air_hit", &"throw_hit", &"special_hit",
-	&"intro", &"win", &"down"]
+	&"intro", &"win", &"down", &"ultimate"]
 
 ## Drawings made at a larger scale than the guard, and what brings them back in line. Measured on the head.
 const RESIZE: Dictionary[StringName, float] = {
@@ -46,10 +46,17 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform sampler2D art : source_color, filter_linear_mipmap;
 uniform float flash = 0.0;
 uniform float opacity = 1.0;
+uniform float glitch = 0.0;  // rows slip sideways and blocks lose their picture
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
 uniform vec4 tint : source_color = vec4(0.0);
 void fragment() {
-	vec4 c = texture(art, UV);
+	vec2 uv = UV;
+	uv.x += (hash(vec2(floor(UV.y * 48.0), floor(TIME * 12.0))) - 0.5) * 0.09 * glitch;
+	vec4 c = texture(art, uv);
 	c.rgb = recolour(c.rgb);
+	if (hash(floor(UV * vec2(45.0, 32.0)) + floor(TIME * 3.0)) < glitch * 0.45) {
+		c.rgb = mod(floor(UV.x * 180.0) + floor(UV.y * 128.0), 2.0) < 1.0 ? vec3(0.03) : vec3(0.85, 0.0, 0.75);
+	}
 	ALBEDO = mix(mix(c.rgb, tint.rgb, tint.a), vec3(1.0), flash);
 	ALPHA = c.a * opacity;
 }
@@ -104,6 +111,11 @@ func _init(character: StringName, alternate: bool) -> void:
 	position.z = 0.3
 
 
+## Breaks the picture up, for an opponent caught in a corrupted world. 0 is off.
+func corrupt(amount: float) -> void:
+	_shader.set_shader_parameter(&"glitch", amount)
+
+
 func animate(f: FighterState, pose: StringName, flash: float, delta: float, frozen: bool) -> void:
 	var moving := 0.0 if frozen else delta
 	_time += moving
@@ -141,7 +153,9 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 		&"fall":
 			tumble = remap(clampf(f.vel.y, -160, 180), 180, -160, 25, 100)
 			speed = 14.0
-	if pose.ends_with("_wind"):
+	if pose.begins_with("ultimate"):
+		lift = 0.12 + sin(_time * 5.0) * 0.04
+	elif pose.ends_with("_wind"):
 		lean = -4.0
 		shift = -0.08
 		speed = 30.0

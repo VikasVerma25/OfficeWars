@@ -39,7 +39,7 @@ Your six stages are kept, with three changes:
 |---|---|---|
 | **1. Prototype** | Deadline Duel, combat tests, browser build | You can fight the CPU in a browser, and the checks above pass |
 | **2. Combat engine** | Meter, upgraded specials, parry, Stress, juggling, combo escape, full PM and Developer movesets in placeholder form, stronger CPU, matchup rules | The CPU is a fair fight, and both characters win in different ways |
-| **3a. One finished character** | PM: model, rig, animation, faces, voice, sound. Run W3 and W6 | Looks and sounds right in the browser at 60 fps; cost is known |
+| **3a. One finished character** | PM: drawings, movement, faces, voice, sound. Run W3 and W6 | Looks and sounds right in the browser at 60 fps; cost is known |
 | **3b. Second character** | Developer through the same pipeline | Two distinct personalities with complete movesets |
 | **4. Cinematics** | Intros, ultimates, camera, music, victory scenes, first finished arena | A full match feels like a polished arcade fighter |
 | **5. Content** | HR, then QA, then CEO, then Intern; arenas, character select, difficulty, arcade mode | Six characters, and no matchup outside about 40–60% win rate |
@@ -48,6 +48,8 @@ Your six stages are kept, with three changes:
 HR and QA come first in Stage 5 because they reuse statuses and counters already built. The Intern is last because the visible-random system is unique to that character.
 
 **A good public demo is the end of Stage 4:** two characters, one arena, fully polished.
+
+**Stage 2 so far:** power meter and both ultimates are playable. Still to do: upgraded specials, combo escape, parry, Stress, the other two specials each, and matchup rules.
 
 ### Current choice: drawn fighters
 
@@ -80,11 +82,11 @@ Fighters are the drawings themselves, one per pose, moved by `SpriteFigure` (lea
 1. Players accept simple inputs in place of motion commands.
 2. A 240-frame (4-second) Deadline creates pressure rather than annoyance.
 3. Single-threaded web export holds 60 fps with two skinned characters.
-4. A shared skeleton suits both a heavyweight CEO and a small Intern.
+4. Each character can have their own movement without the code growing out of hand.
 5. Face textures are expressive enough for close-up cinematics.
 6. International players understand POSH (India's workplace-harassment law). The name may need a short on-screen expansion or a regional alternative.
-7. Someone will do, or pay for, the Blender work. The plan does not yet have an owner for it. See `CHARACTER_ASSET_BRIEF.md`.
+7. AI-generated drawings stay consistent enough across six characters. See [characters/](characters/README.md).
 
 ## 5. Setup
 
-Godot 4.8 and its single-threaded web templates are installed, and the project lives in `C:\dev\OfficeWars`. Blender is not needed until Stage 3.
+Godot 4.8 and its single-threaded web templates are installed, and the project lives in `C:\dev\OfficeWars`.

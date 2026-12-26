@@ -11,7 +11,11 @@ const LIGHT := 16
 const HEAVY := 32
 const SPECIAL := 64
 const DASH := 128
-const BUTTONS: Array[int] = [UP, LIGHT, HEAVY, SPECIAL, DASH]
+const ULTIMATE := 256
+const BUTTONS: Array[int] = [UP, LIGHT, HEAVY, SPECIAL, DASH, ULTIMATE]
+
+const BAR := 1000
+const METER_MAX := 3 * BAR
 
 const BUFFER := 8
 const NEVER := 999
@@ -25,6 +29,7 @@ var timer := 0
 var health := 0
 var wins := 0
 var invulnerable := 0
+var meter := 0  ## kept between rounds
 
 var attack: AttackData
 var frame := 0
@@ -54,6 +59,10 @@ func read_input(bits: int, ageing: bool) -> void:
 
 func buffered(b: int) -> bool:
 	return not used[b] and since[b] <= BUFFER
+
+
+func gain(amount: int) -> void:
+	meter = mini(meter + amount, METER_MAX)
 
 
 func pressed_both(window: int) -> bool:
@@ -136,6 +145,6 @@ func blocks(height: HitData.Height) -> bool:
 
 
 func snapshot() -> Array:
-	return [pos, vel, facing, state, timer, health, wins, invulnerable, attack.id if attack else &"",
+	return [pos, vel, facing, state, timer, health, wins, invulnerable, meter, attack.id if attack else &"",
 		frame, contact, jump_dir, chain, combo, juggle, status.id if status else &"", status_left, held,
 		since.values(), used.values()].map(func(v: Variant) -> Variant: return String(v) if v is StringName else v)

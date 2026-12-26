@@ -9,6 +9,7 @@ const KEYS := {
 	KEY_LEFT: F.LEFT, KEY_RIGHT: F.RIGHT, KEY_UP: F.UP, KEY_DOWN: F.DOWN,
 	KEY_J: F.LIGHT, KEY_K: F.HEAVY, KEY_L: F.SPECIAL,
 	KEY_Z: F.LIGHT, KEY_X: F.HEAVY, KEY_C: F.SPECIAL,
+	KEY_U: F.ULTIMATE, KEY_V: F.ULTIMATE,
 	KEY_SHIFT: F.DASH,
 }
 const PAD := {JOY_BUTTON_DPAD_LEFT: F.LEFT, JOY_BUTTON_DPAD_RIGHT: F.RIGHT, JOY_BUTTON_DPAD_UP: F.UP,
@@ -41,6 +42,10 @@ func handle(event: InputEvent) -> void:
 		_press(KEYS[event.physical_keycode], event.pressed)
 	elif event is InputEventJoypadButton and PAD.has(event.button_index):
 		_press(PAD[event.button_index], event.pressed)
+	elif event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_RIGHT:
+		var down: bool = event.axis_value > STICK
+		if down != (_held & F.ULTIMATE != 0):
+			_press(F.ULTIMATE, down)
 	elif event is InputEventJoypadMotion:
 		var before := _stick
 		if event.axis == JOY_AXIS_LEFT_X:
