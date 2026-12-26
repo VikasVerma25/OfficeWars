@@ -1,0 +1,33 @@
+# Approved look and movement
+
+Approved on 27 December 2026. Keep all of this in later work, and give new characters the same treatment. `tests/test_look.gd` plays the real game and fails if any of it changes. Change the test only when the owner has agreed to the new look.
+
+## Fighters
+
+- Fighters are the drawings themselves (`SpriteFigure`), not 3D models.
+- **A drawing is never bent or stretched.** It tilts as a whole from the feet. Squash stays within about 10%.
+- **Size stays constant.** The head is the same size in every drawing (`RESIZE`), attackers don't step towards the camera, and the camera holds still until fighters are far apart.
+- Bodies are solid: no see-through clothes left over from cutting out the background.
+
+## Movement
+
+| Moment | What happens |
+|---|---|
+| Attack | Lean back, snap forward, coloured after-image. The attacker is drawn in front |
+| Heavy | Laptop wind-up, then the glowing shield on contact |
+| Rising heavy | The attacker leaves the floor |
+| Getting hit | White flash, lean back 3 to 12 degrees, return to guard |
+| Launch, throw or K.O. | Tumble through the air, land, bounce, lie flat. Survivors crouch, then stand |
+| Walk | Steps pass through the guard drawing |
+| Back-dash | Its own drawing, never the forward dash |
+| Victory | Winner sits with the laptop |
+
+## Effects
+
+- Star flash in front of both fighters, with sparks pointing the way they fly.
+- Camera shake, stronger on heavy hits.
+- Portraits change expression with the fight.
+
+## Blue and red Devin
+
+Both versions stay. Blue is **Devin Null**; red and gold is **Night-Shift Devin**, with identical moves. `CharacterData.alternate` sets the version, and `SpriteFigure.RECOLOUR` is the only place the colours are defined. Fighter, after-image, bug and portrait must all match. Any new effect belonging to a fighter must use `SpriteFigure.paint()`.

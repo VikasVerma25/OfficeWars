@@ -1,0 +1,167 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_8p2py"]
+[ext_resource type="Script" path="res://scripts/combat/hit_data.gd" id="2_wpt2n"]
+[ext_resource type="Script" path="res://scripts/combat/projectile_data.gd" id="3_nlb1r"]
+[ext_resource type="Script" path="res://scripts/combat/character_data.gd" id="4_2pn4u"]
+
+[sub_resource type="Resource" id="Resource_rexhx"]
+script = ExtResource("2_wpt2n")
+height = 2
+damage = 70
+hitstun = 22
+blockstun = 14
+hitstop = 9
+knockback = Vector2i(45, 0)
+
+[sub_resource type="Resource" id="Resource_xw12f"]
+script = ExtResource("1_8p2py")
+id = &"air"
+startup = 6
+active = 8
+recovery = 20
+box = Rect2i(0, -200, 950, 1000)
+hit = SubResource("Resource_rexhx")
+
+[sub_resource type="Resource" id="Resource_bom78"]
+script = ExtResource("2_wpt2n")
+damage = 90
+hitstun = 24
+blockstun = 15
+hitstop = 11
+knockback = Vector2i(65, 0)
+
+[sub_resource type="Resource" id="Resource_d33tm"]
+script = ExtResource("1_8p2py")
+id = &"heavy"
+startup = 10
+active = 4
+recovery = 20
+box = Rect2i(250, 700, 1050, 900)
+hit = SubResource("Resource_bom78")
+lunge = 70
+cancel_into = Array[StringName]([&"special"])
+cancel_to = 20
+
+[sub_resource type="Resource" id="Resource_hfp1l"]
+script = ExtResource("2_wpt2n")
+damage = 40
+hitstun = 14
+blockstun = 10
+hitstop = 6
+knockback = Vector2i(35, 0)
+
+[sub_resource type="Resource" id="Resource_pb143"]
+script = ExtResource("1_8p2py")
+id = &"light"
+startup = 4
+active = 3
+recovery = 8
+box = Rect2i(250, 900, 750, 500)
+hit = SubResource("Resource_hfp1l")
+cancel_into = Array[StringName]([&"rising", &"heavy", &"special", &"light", &"low"])
+cancel_to = 13
+
+[sub_resource type="Resource" id="Resource_apdrg"]
+script = ExtResource("2_wpt2n")
+height = 1
+damage = 30
+hitstun = 14
+blockstun = 10
+hitstop = 6
+knockback = Vector2i(35, 0)
+
+[sub_resource type="Resource" id="Resource_6mnqm"]
+script = ExtResource("1_8p2py")
+id = &"low"
+startup = 4
+active = 3
+recovery = 10
+box = Rect2i(250, 0, 850, 450)
+hit = SubResource("Resource_apdrg")
+cancel_into = Array[StringName]([&"rising", &"heavy", &"special", &"light", &"low"])
+cancel_to = 13
+
+[sub_resource type="Resource" id="Resource_8lpwv"]
+script = ExtResource("2_wpt2n")
+damage = 80
+hitstun = 30
+blockstun = 14
+hitstop = 11
+knockback = Vector2i(30, 180)
+launches = true
+
+[sub_resource type="Resource" id="Resource_qq8ys"]
+script = ExtResource("1_8p2py")
+id = &"rising"
+startup = 6
+active = 5
+recovery = 28
+box = Rect2i(100, 800, 850, 1500)
+hit = SubResource("Resource_8lpwv")
+
+[sub_resource type="Resource" id="Resource_espwk"]
+script = ExtResource("2_wpt2n")
+height = 1
+damage = 80
+hitstun = 30
+blockstun = 16
+hitstop = 10
+knockback = Vector2i(35, 180)
+launches = true
+
+[sub_resource type="Resource" id="Resource_lll5e"]
+script = ExtResource("3_nlb1r")
+id = &"known_issue"
+box = Rect2i(-300, 0, 600, 350)
+spawn_offset = Vector2i(900, 0)
+arm_frames = 30
+lifetime = 600
+hit = SubResource("Resource_espwk")
+
+[sub_resource type="Resource" id="Resource_o4isj"]
+script = ExtResource("1_8p2py")
+id = &"special"
+startup = 12
+active = 2
+recovery = 20
+projectile = SubResource("Resource_lll5e")
+
+[sub_resource type="Resource" id="Resource_fp2bf"]
+script = ExtResource("2_wpt2n")
+height = 3
+damage = 110
+hitstop = 8
+knockback = Vector2i(80, 130)
+launches = true
+
+[sub_resource type="Resource" id="Resource_d0jdp"]
+script = ExtResource("1_8p2py")
+id = &"throw"
+startup = 5
+active = 2
+recovery = 24
+box = Rect2i(200, 600, 700, 800)
+hit = SubResource("Resource_fp2bf")
+
+[resource]
+script = ExtResource("4_2pn4u")
+id = &"developer"
+display_name = "DEVIN NULL"
+health = 1000
+walk_speed = 62
+back_speed = 50
+jump_velocity = Vector2i(75, 190)
+gravity = 9
+hurtbox_stand = Rect2i(-350, 0, 700, 1800)
+hurtbox_crouch = Rect2i(-400, 0, 800, 1100)
+hurtbox_air = Rect2i(-350, 300, 700, 1300)
+attacks = Dictionary[StringName, ExtResource("1_8p2py")]({
+&"air": SubResource("Resource_xw12f"),
+&"heavy": SubResource("Resource_d33tm"),
+&"light": SubResource("Resource_pb143"),
+&"low": SubResource("Resource_6mnqm"),
+&"rising": SubResource("Resource_qq8ys"),
+&"special": SubResource("Resource_o4isj"),
+&"throw": SubResource("Resource_d0jdp")
+})

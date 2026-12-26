@@ -1,0 +1,265 @@
+extends Node3D
+## Title, pause and match flow: feeds player and CPU input to CombatSim and passes its events to the views.
+
+const F = preload("res://scripts/combat/fighter_state.gd")
+const PM := "res://data/characters/project_manager.tres"
+const DEV := "res://data/characters/developer.tres"
+const DUMMY: Array[String] = ["STANDS", "GUARDS HIGH", "GUARDS LOW", "ATTACKS"]
+const QUARTERS: Array[String] = ["Q1", "Q2", "Q3 - FINAL QUARTER"]
+
+const CONTROLS := """MOVE   A D or arrows          JUMP   W          CROUCH   S
+GUARD   hold away from your opponent, add S against low attacks
+DASH   double-tap a direction, or Shift
+LIGHT   J or Z          HEAVY   K or X          SPECIAL   L or C          THROW   J+K
+Combo: light, light, heavy, special.     S + heavy launches.     Throws beat guarding.
+GAMEPAD   X light   Y heavy   B special   A jump   RB dash   LB throw"""
+
+enum Screen { TITLE, FIGHT, PAUSED }
+
+var sim: CombatSim
+var screen := Screen.TITLE
+var training := false
+var player_is_dev := true
+var level := 1
+var dummy := 0
+
+var _controls := PlayerInput.new()
+var _cpu: CpuPlayer
+var _views: Array[FighterView] = []
+var _stage := StageView.new()
+var _hud := Hud.new()
+var _skip := 0
+
+
+func _ready() -> void:
+	add_child(_stage)
+	add_child(_hud)
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("selftest"):
+		print("SELFTEST ", ReplayCheck.fingerprint())
+	_new_match()
+	_stage.warm_up()
+	_show_title()
+
+
+func _new_match() -> void:
+	for v in _views:
+		v.queue_free()
+	_views.clear()
+	# Night-Shift Devin is a permanent rival with Devin's moves in red and gold.
+	# shortcut: always faced when playing Devin, until Morgan has drawings; then offer a choice of rival.
+	var rival: CharacterData = load(DEV)
+	if player_is_dev:
+		rival = rival.duplicate()
+		rival.display_name = "NIGHT-SHIFT DEVIN"
+		rival.alternate = true
+	sim = CombatSim.new(load(DEV if player_is_dev else PM), rival)
+	_cpu = CpuPlayer.new(1, level, randi())
+	for f in sim.fighters:
+		var v := FighterView.new()
+		add_child(v)
+		v.setup(f)
+		_views.append(v)
+
+
+func _show_title() -> void:
+	screen = Screen.TITLE
+	_hud.title(player_is_dev, CpuPlayer.LEVELS[level].name)
+
+
+func _start(as_training: bool) -> void:
+	training = as_training
+	screen = Screen.FIGHT
+	_controls.release_all()
+	_new_match()
+	_hud.close()
+	_show_hint()
+	_on_event({type = &"round_start", who = -1})
+
+
+func _pause() -> void:
+	screen = Screen.PAUSED
+	_controls.release_all()
+	_hud.pause("ON MUTE\n\n%s\n\nEnter  resume          R  restart          Q  quit to title" % CONTROLS)
+
+
+func _show_hint() -> void:
+	_hud.hint("P pause and controls    M mute" + ("    T dummy: %s    F2 hitboxes" % DUMMY[dummy] if training else ""))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and screen == Screen.FIGHT:
+		_pause()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if screen == Screen.FIGHT:
+		_controls.handle(event)
+	var key := _menu_key(event)
+	if key == KEY_NONE:
+		return
+	if key == KEY_M:
+		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
+	match screen:
+		Screen.TITLE:
+			_title_key(key)
+		Screen.PAUSED:
+			if key in [KEY_ENTER, KEY_P, KEY_ESCAPE]:
+				screen = Screen.FIGHT
+				_hud.close()
+			elif key == KEY_R:
+				_start(training)
+			elif key == KEY_Q:
+				_show_title()
+		Screen.FIGHT:
+			if key in [KEY_P, KEY_ESCAPE, KEY_H]:
+				_pause()
+			elif key == KEY_F2:
+				_stage.show_boxes = not _stage.show_boxes
+			elif key == KEY_T and training:
+				dummy = (dummy + 1) % DUMMY.size()
+				_show_hint()
+			elif key == KEY_ENTER and sim.phase == CombatSim.Phase.MATCH_END:
+				_start(training)
+
+
+## The key pressed by this event, with gamepad buttons mapped to their menu equivalents.
+func _menu_key(event: InputEvent) -> Key:
+	if event is InputEventKey and event.pressed and not event.echo:
+		return KEY_ENTER if event.physical_keycode == KEY_KP_ENTER else event.physical_keycode
+	if event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_START:
+			return KEY_P if screen == Screen.FIGHT and sim.phase != CombatSim.Phase.MATCH_END else KEY_ENTER
+		if screen != Screen.FIGHT:
+			return {JOY_BUTTON_A: KEY_ENTER, JOY_BUTTON_DPAD_LEFT: KEY_LEFT, JOY_BUTTON_DPAD_RIGHT: KEY_RIGHT,
+				JOY_BUTTON_DPAD_UP: KEY_UP, JOY_BUTTON_DPAD_DOWN: KEY_DOWN}.get(event.button_index, KEY_NONE)
+	return KEY_NONE
+
+
+func _title_key(key: Key) -> void:
+	match key:
+		KEY_LEFT, KEY_A:
+			player_is_dev = false
+		KEY_RIGHT, KEY_D:
+			player_is_dev = true
+		KEY_UP, KEY_W:
+			level = mini(level + 1, CpuPlayer.LEVELS.size() - 1)
+		KEY_DOWN, KEY_S:
+			level = maxi(level - 1, 0)
+		KEY_ENTER, KEY_SPACE:
+			_start(false)
+			return
+		KEY_T:
+			_start(true)
+			return
+		_:
+			return
+	_stage.play(&"tick")
+	_show_title()
+
+
+func _physics_process(_delta: float) -> void:
+	if screen != Screen.FIGHT:
+		return
+	# K.O. plays in slow motion by running one simulation step in three.
+	if _slow():
+		_skip = (_skip + 1) % 3
+		if _skip != 0:
+			return
+	else:
+		_skip = 0
+	var opponent := _dummy_bits() if training else _cpu.think(sim)
+	sim.step(_controls.read(), opponent)
+	for v in _views:
+		v.after_step()
+	for e in sim.events:
+		_on_event(e)
+	for f in sim.fighters:
+		if f.status and f.status_left <= 180 and f.status_left % 30 == 0 and sim.hitstop == 0:
+			_stage.play(&"tick", 1.0 + (180 - f.status_left) / 300.0)
+
+
+func _slow() -> bool:
+	return sim.phase == CombatSim.Phase.ROUND_END and sim.phase_timer > CombatSim.ROUND_END_FRAMES - 25
+
+
+func _process(delta: float) -> void:
+	if screen == Screen.PAUSED:
+		return
+	var alpha := Engine.get_physics_interpolation_fraction()
+	if _slow():
+		alpha = (_skip + alpha) / 3.0
+	for v in _views:
+		v.introducing = screen == Screen.FIGHT and sim.phase == CombatSim.Phase.INTRO and sim.phase_timer > 25
+		v.draw(delta, alpha, sim.hitstop > 0)
+	_stage.draw(delta, _views, sim)
+	_hud.draw(delta, sim)
+
+
+func _dummy_bits() -> int:
+	var me := sim.fighters[1]
+	match dummy:
+		1: return me.back_bit() if sim.threatened[1] else 0
+		2: return F.DOWN | (me.back_bit() if sim.threatened[1] else 0)
+		3:
+			if absi(sim.fighters[0].pos.x - me.pos.x) > 1100:
+				return F.LEFT if sim.fighters[0].pos.x < me.pos.x else F.RIGHT
+			return F.LIGHT if sim.clock % 50 == 0 else 0
+	return 0
+
+
+func _on_event(e: Dictionary) -> void:
+	var i: int = e.who
+	match e.type:
+		&"round_start":
+			for v in _views:
+				v.victory = false
+				v.snap()
+			_hud.announce(QUARTERS[mini(sim.fighters[0].wins + sim.fighters[1].wins, 2)], 1.5)
+			_stage.play(&"round")
+		&"fight":
+			_hud.announce("GET TO WORK!", 0.8, Color(1, 0.85, 0.3))
+		&"attack", &"jump", &"dash":
+			_stage.play(&"whoosh", randf_range(0.9, 1.2))
+		&"land":
+			pass
+		&"hit":
+			_views[i].flash()
+			_hud.combo(1 - i, e.combo)
+			_stage.play(&"hit_heavy" if e.heavy else &"hit_light", randf_range(0.93, 1.07))
+			_stage.spark(e.pos, -sim.fighters[i].facing, Color(1, 0.75, 0.25), 1.6 if e.heavy else 1.0)
+			_stage.shake(0.32 if e.heavy else 0.16)
+		&"block":
+			_stage.play(&"block", randf_range(0.95, 1.05))
+			_stage.spark(e.pos, -sim.fighters[i].facing, Color(0.5, 0.8, 1), 0.8)
+		&"grab":
+			_stage.play(&"grab")
+		&"throw_break":
+			_stage.play(&"block", 0.8)
+			_hud.announce("MEETING DECLINED", 0.7)
+		&"spawn":
+			_stage.play(&"place")
+		&"status_applied":
+			_stage.play(&"attach")
+		&"status_cleared":
+			_stage.play(&"cleared")
+			_hud.announce("DELIVERED ON TIME", 0.8, Color(0.5, 1, 0.6))
+		&"status_expired":
+			_stage.play(&"explode")
+			_stage.shake(0.45)
+			_stage.spark(sim.fighters[i].pos + Vector2i(0, 1200), 1, Color(1, 0.2, 0.1), 2.2)
+			_hud.announce("DEADLINE MISSED", 1.0, Color(1, 0.25, 0.2))
+		&"round_end":
+			_stage.play(&"ko")
+			if i < 0:
+				_hud.announce("STALEMATE\nLET'S TAKE THIS OFFLINE", 3.0)
+			else:
+				_views[i].victory = true
+				_hud.announce("OFFBOARDED" if e.ko else "END OF BUSINESS DAY", 3.0, Color(1, 0.3, 0.2))
+		&"match_end":
+			if i == 0:
+				_hud.announce("YOU WIN\nEXCEEDS EXPECTATIONS", 9999.0, Color(1, 0.85, 0.3))
+			else:
+				_hud.announce("YOU LOSE\nNEEDS IMPROVEMENT", 9999.0, Color(1, 0.4, 0.35))
+			_hud.hint("Enter rematch    P pause or quit")
+		_:
+			push_error("No reaction to event '%s'" % e.type)

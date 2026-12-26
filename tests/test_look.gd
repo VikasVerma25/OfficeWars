@@ -1,0 +1,261 @@
+extends SceneTree
+## The approved look and movement, described in docs/APPROVED_LOOK.md. Plays the real game move by move.
+## godot --headless --path . -s tests/test_look.gd
+## A failure here means something approved has changed. Don't loosen a check without the owner's agreement.
+
+const F = preload("res://scripts/combat/fighter_state.gd")
+const STEP := 1.0 / 60.0
+const ART := "res://assets/characters/developer/"
+
+## What one fighter looked like on one frame.
+class Look:
+	var picture: StringName
+	var tilt: float  ## degrees, backwards is positive
+	var lift: float
+	var trail: bool
+	var in_front: bool
+
+var game: Node
+var failures := 0
+
+
+func _initialize() -> void:
+	game = load("res://scenes/match.tscn").instantiate()
+	root.add_child(game)
+	game.set_process(false)
+	game.set_physics_process(false)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement,
+			_impact, _camera, _blue_and_red, _portraits]:
+		var before := failures
+		test.call()
+		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
+	game.free()
+	quit(1 if failures else 0)
+
+
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		printerr("  ", message)
+
+
+## A fresh training fight between blue and red Devin.
+func fight(gap := 1000) -> void:
+	game.player_is_dev = true
+	game._start(true)
+	play(130)
+	game.sim.fighters[0].pos.x = -gap / 2
+	game.sim.fighters[1].pos.x = gap / 2
+	for v: FighterView in game._views:
+		v.snap()
+	play(40)
+
+
+## Holds `bits` for two frames, then lets go. Returns what fighter `who` looked like on every frame.
+func play(frames: int, bits := 0, who := 0, hold := 2) -> Array[Look]:
+	var seen: Array[Look] = []
+	for t in frames:
+		game._controls._held = bits if t < hold else 0
+		game._physics_process(STEP)
+		game._process(STEP)
+		for i in 2:
+			_keeps_proportions(figure(i))
+		var s := figure(who)
+		var look := Look.new()
+		look.picture = s._picture
+		look.tilt = rad_to_deg(s.rotation.z) * game.sim.fighters[who].facing
+		look.lift = s.position.y
+		look.trail = s._ghost.visible
+		look.in_front = s.sorting_offset > figure(1 - who).sorting_offset
+		seen.append(look)
+	return seen
+
+
+func figure(i: int) -> SpriteFigure:
+	return game._views[i]._sprite
+
+
+## Checked on every frame of every test: no stretching, no growing, no stepping towards the camera.
+func _keeps_proportions(s: SpriteFigure) -> void:
+	var size: float = SpriteFigure.RESIZE.get(s._picture, 1.0)
+	var wide := absf(s.scale.x) / size
+	var tall := s.scale.y / size
+	if absf(wide - 1) > 0.11 or absf(tall - 1) > 0.11:
+		check(false, "%s is stretched: %.2f wide, %.2f tall" % [s._picture, wide, tall])
+	if not is_equal_approx(s.global_position.z, 0.3):
+		check(false, "%s moved towards the camera and looks bigger" % s._picture)
+
+
+func shows(seen: Array[Look], picture: StringName) -> bool:
+	return seen.any(func(l: Look) -> bool: return l.picture == picture)
+
+
+## True when the pictures appear in this order, whatever comes between them.
+func in_order(seen: Array[Look], pictures: Array) -> bool:
+	var next := 0
+	for l in seen:
+		if next < pictures.size() and l.picture == pictures[next]:
+			next += 1
+	return next == pictures.size()
+
+
+func most(seen: Array[Look], value: Callable) -> float:
+	return seen.map(value).max()
+
+
+# --- Drawings ---------------------------------------------------------------
+
+func _drawings() -> void:
+	for pose: StringName in FighterView.POSES:
+		var picture: StringName = SpriteFigure.BORROWED.get(pose, pose)
+		check(picture in SpriteFigure.DRAWN and ResourceLoader.exists(ART + picture + ".png"), "no drawing for %s" % pose)
+	check(not SpriteFigure.SHADER.contains("void vertex"), "the drawing is being bent or stretched by its shader")
+
+
+## The victory T-shirt and sleeve once turned see-through.
+func _solid_body() -> void:
+	var image := Image.load_from_file(ProjectSettings.globalize_path(ART + "win.png"))
+	for at: Vector2i in [Vector2i(420, 360), Vector2i(430, 380), Vector2i(435, 400), Vector2i(420, 430)]:
+		check(image.get_pixelv(at).a > 0.95, "see-through chest at %s in win.png" % at)
+
+
+## Sizes that keep the head equal across drawings. Redrawing a pose means measuring its head again.
+func _head_sizes() -> void:
+	var approved := {&"light_hit": 0.89, &"low_hit": 0.89, &"heavy_wind": 0.95, &"heavy_hit": 0.91, &"rising_hit": 0.95,
+		&"air_hit": 0.9, &"throw_hit": 0.86, &"special_hit": 0.77, &"intro": 0.92, &"win": 0.76, &"down": 0.78}
+	for picture: StringName in SpriteFigure.DRAWN:
+		check(is_equal_approx(SpriteFigure.RESIZE.get(picture, 1.0), approved.get(picture, 1.0)), "%s changed size" % picture)
+
+
+# --- Movement ---------------------------------------------------------------
+
+func _attacks() -> void:
+	var moves := {
+		&"light": [F.LIGHT, [&"walk_b", &"light_hit", &"idle"]],
+		&"heavy": [F.HEAVY, [&"heavy_wind", &"heavy_hit", &"idle"]],
+		&"low": [F.DOWN | F.LIGHT, [&"crouch", &"low_hit", &"crouch", &"idle"]],
+		&"rising": [F.DOWN | F.HEAVY, [&"crouch", &"rising_hit", &"idle"]],
+		&"special": [F.SPECIAL, [&"crouch", &"special_hit", &"idle"]],
+		&"throw": [F.LIGHT | F.HEAVY, [&"walk_a", &"throw_hit", &"idle"]],
+	}
+	for id: StringName in moves:
+		fight()
+		var seen := play(90, moves[id][0])
+		check(in_order(seen, moves[id][1]), "%s doesn't show %s" % [id, moves[id][1]])
+		var hit: Array = seen.filter(func(l: Look) -> bool: return l.picture == id + "_hit")
+		check(hit.any(func(l: Look) -> bool: return l.trail), "%s has no after-image" % id)
+		check(hit.all(func(l: Look) -> bool: return l.in_front), "%s is hidden behind its target" % id)
+		if id == &"heavy":
+			check(most(seen, func(l: Look) -> float: return l.tilt) > 2.0, "heavy doesn't lean back first")
+		if id == &"rising":
+			check(most(seen, func(l: Look) -> float: return l.lift) > 0.25, "rising doesn't leave the floor")
+
+
+func _hit_reaction() -> void:
+	fight()
+	var seen := play(60, F.LIGHT, 1)
+	var back := most(seen, func(l: Look) -> float: return l.tilt)
+	check(shows(seen, &"hurt"), "no hurt drawing")
+	check(back > 3.0 and back < 12.0, "leans back %.1f degrees when hit" % back)
+	check(seen[-1].picture == &"idle" and absf(seen[-1].tilt) < 2.0, "doesn't recover to the guard")
+
+
+func _launch() -> void:
+	fight()
+	var seen := play(170, F.DOWN | F.HEAVY, 1)
+	check(in_order(seen, [&"hurt", &"down", &"crouch", &"idle"]), "doesn't fly, land, get up and stand")
+	check(most(seen, func(l: Look) -> float: return l.tilt) > 80.0, "doesn't tumble through the air")
+	var floored := seen.filter(func(l: Look) -> bool: return l.picture == &"down")
+	check(most(floored, func(l: Look) -> float: return l.lift) > 0.1, "doesn't bounce on landing")
+	check(absf(floored[-1].lift) < 0.05 and absf(floored[-1].tilt) < 3.0, "doesn't come to rest flat")
+
+
+func _knockout() -> void:
+	fight()
+	game.sim.fighters[1].health = 5
+	var loser := play(190, F.HEAVY, 1)
+	var winner := play(1)
+	check(in_order(loser, [&"hurt", &"down"]), "the loser doesn't fly and fall")
+	check(most(loser, func(l: Look) -> float: return l.tilt) > 80.0, "the loser doesn't tumble")
+	check(shows(winner, &"win"), "the winner doesn't sit down with the laptop")
+
+
+func _movement() -> void:
+	fight(3000)
+	check(in_order(play(60, F.RIGHT, 0, 60), [&"walk_a", &"idle", &"walk_b", &"idle"]), "walking doesn't step through the guard")
+	fight(3000)
+	var forward := play(12, F.DASH)
+	check(shows(forward, &"dash") and forward.any(func(l: Look) -> bool: return l.trail), "no dash drawing with after-image")
+	fight(3000)
+	var back := play(12, F.DASH | F.LEFT)
+	check(shows(back, &"jump") and not shows(back, &"dash"), "back-dash shows the forward dash")
+	fight(3000)
+	check(in_order(play(70, F.UP), [&"crouch", &"jump", &"idle"]), "jump doesn't crouch, rise and land")
+	fight(3000)
+	play(14, F.UP)
+	check(shows(play(20, F.LIGHT), &"air_hit"), "no air attack drawing")
+
+
+# --- Effects ----------------------------------------------------------------
+
+func _impact() -> void:
+	fight()
+	var stage: StageView = game._stage
+	var burst_before := stage._next_spark
+	var flashed := false
+	var shook := false
+	for t in 14:
+		play(1, F.HEAVY if t < 2 else 0)
+		flashed = flashed or game._views[1]._flash > 0.5
+		shook = shook or stage._shake > 0.2
+	check(stage._next_spark != burst_before, "no impact effect")
+	check(flashed, "the fighter doesn't flash when hit")
+	check(shook, "the camera doesn't shake on a heavy hit")
+	for s in stage._sparks:
+		check(s.particle_flag_align_y, "sparks don't point the way they fly")
+		check(s.get_child_count() == 1 and s.get_child(0).sorting_offset > 1.0, "no star flash in front of the fighters")
+
+
+func _camera() -> void:
+	var near: Array[float] = []
+	for gap: int in [900, 2500, 4500]:
+		fight(gap)
+		play(60)
+		near.append(game._stage._distance)
+	check(near.max() - near.min() < 0.05, "the camera zooms at normal range: %s" % [near])
+	fight(6800)
+	play(60)
+	check(game._stage._distance > near[0] + 0.5, "distant fighters leave the screen")
+
+
+# --- Blue and red versions --------------------------------------------------
+
+func _blue_and_red() -> void:
+	fight(3400)
+	check(game.sim.fighters[1].data.display_name == "NIGHT-SHIFT DEVIN", "red Devin is missing")
+	for i in 2:
+		game.sim._start_attack(i, &"special")
+	play(20)
+	for i in 2:
+		var bug: Sprite3D = game._stage._shots[i].get_child(0)
+		var parts := {"fighter": figure(i)._shader, "after-image": figure(i)._ghost_shader,
+			"bug": bug.material_override, "portrait": game._hud._portraits[i].material}
+		for part: String in parts:
+			var paint: ShaderMaterial = parts[part]
+			check(paint.get_shader_parameter(&"alternate") == (i == 1), "%s Devin's %s has the wrong colours" % [["blue", "red"][i], part])
+			check(paint.shader.code.contains(SpriteFigure.RECOLOUR), "%s doesn't use the shared colours" % part)
+
+
+func _portraits() -> void:
+	fight()
+	var face := func(i: int) -> String: return game._hud._portraits[i].texture.resource_path.get_file()
+	check(face.call(0) == "face_neutral.png", "calm portrait missing")
+	var seen: Array[String] = []
+	for t in 40:
+		play(1, F.DOWN | F.HEAVY if t < 2 else 0)
+		seen.append_array([face.call(0), face.call(1)])
+	check("face_angry.png" in seen and "face_shocked.png" in seen, "portraits don't react to the fight")

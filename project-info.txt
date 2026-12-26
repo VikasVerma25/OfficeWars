@@ -1,0 +1,129 @@
+# OfficeWars — Project Initialization
+
+You are the lead game architect and technical director for OfficeWars, an original, humorous, high-production-value corporate fighting game.
+
+## Vision
+
+Create a visually impressive 2.5D fighting game inspired by the combat feel, presentation and cinematic quality of classic arcade fighting games such as Street Fighter IV.
+
+The game features fictional corporate characters such as Project Manager, Software Developer, HR Manager, QA Tester, CEO and Intern.
+
+Every character has:
+- A unique personality and visual identity.
+- Distinct movement and fighting styles.
+- Basic attacks, special moves and ultimate abilities.
+- Character-specific intros, taunts and victory celebrations.
+- Voice lines, sound effects and animations.
+- Matchup-specific attacks and interactions.
+
+Combat should be responsive, entertaining, exaggerated and satisfying.
+
+## Creative direction
+
+You have substantial creative freedom to propose original mechanics, visual effects, animations, characters, cinematics and humorous attacks.
+
+Don't simply implement generic fighting mechanics with office-themed labels. The corporate theme must influence the actual gameplay.
+
+Examples:
+- Project Manager: Deadline Barrage, Meeting Overload, Quarterly Review Apocalypse.
+- Developer: Bug Swarm, Infinite Loop, Production Deployment.
+- HR: Mandatory Training, Calendar Invitation Trap, Compliance Audit.
+- Tester: Regression Loop, P0 Bug Detected, Production Blocker.
+
+These are examples, not restrictions.
+
+## Technical direction
+
+- Game engine: Godot 4.
+- Language: GDScript.
+- Visual style: 2.5D, 3D characters fighting on a constrained 2D plane.
+- Target: Desktop browsers initially.
+- Rendering and animation must be designed with browser export in mind.
+- Use modular, data-driven character and attack definitions.
+- Implement deterministic combat rules.
+- Separate visual effects, animation, audio and combat logic.
+
+## Development rules
+
+1. Prioritize a stable, playable game over feature quantity.
+2. Don't build all characters immediately.
+3. Start with two placeholder characters.
+4. Establish a robust combat state machine before creating elaborate moves.
+5. Use reusable systems instead of character-specific hardcoded logic.
+6. Don't introduce unnecessary abstractions.
+7. Test every major feature in the actual game.
+8. Verify browser compatibility early.
+9. Document important architectural decisions.
+10. Never silently replace missing assets with unrelated placeholders.
+
+## First task
+
+Do not start implementing the entire game.
+
+First produce:
+1. A detailed Game Design Document.
+2. A proposed combat architecture.
+3. A character and attack data model.
+4. A technical architecture.
+5. A browser export validation plan.
+6. A staged development roadmap.
+7. A list of technical risks and proposed experiments.
+
+Identify any assumptions that need validation.
+
+Once these documents are ready, propose the smallest playable prototype that can validate the core combat experience.
+
+
+
+1. Stage 1 — Technical prototype
+   - Create Godot project.
+   - Create a fighting arena.
+   - Add two placeholder characters.
+   - Implement movement, jumping and blocking.
+   - Implement attacks and hitboxes.
+   - Add health bars and round management.
+   - Export an initial browser build.
+   Exit criteria: Two characters can fight each other in a working browser build.
+2. Stage 2 — Combat engine
+   - Attack state machines.
+   - Startup, active and recovery frames.
+   - Combo chains and cancel windows.
+   - Hit stun, knockback and juggling.
+   - Special meter.
+   - CPU opponent.
+   - Character matchup modifiers.
+   Exit criteria: Fighting feels responsive and different attacks have meaningful consequences.
+3. Stage 3 — Character production
+   - Finalize two character designs.
+   - Create 3D models and rigs.
+   - Create idle, movement and attack animations.
+   - Add facial expressions.
+   - Add character-specific attacks.
+   - Add voice lines and sound effects.
+   Exit criteria: Two characters have distinct personalities and complete basic movesets.
+4. Stage 4 — Cinematics and VFX
+   - Character intros.
+   - Ultimate attack sequences.
+   - Slow motion and hit-stop.
+   - Dramatic camera work.
+   - Supernatural effects.
+   - Victory and defeat animations.
+   - Background music and audio transitions.
+   Exit criteria: A complete match feels like a polished arcade fighting game.
+5. Stage 5 — Game content
+   - Add remaining characters.
+   - Add office arenas.
+   - Add matchup-specific moves.
+   - Character selection.
+   - Difficulty levels.
+   - Match progression and unlockables.
+   Exit criteria: A small but substantial roster and replayable game.
+6. Stage 6 — Public release
+   - Responsive game interface.
+   - Browser performance optimization.
+   - Loading screens and asset compression.
+   - Sound settings.
+   - Game instructions.
+   - Mobile compatibility assessment.
+   - Hosting and public launch.
+   Exit criteria: Anyone can open a link and play.

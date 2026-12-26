@@ -1,0 +1,365 @@
+OfficeWars — Corporate Combat Arena
+
+Tagline: The office is peaceful until someone schedules a meeting.
+
+The central idea:
+Every office role has a fighting personality, unique abilities, signature attacks, animations, voice lines and special interactions with other roles.
+
+A Project Manager doesn't simply punch someone. They attack with deadlines, escalate tasks, summon meetings and unleash a quarterly review.
+
+A developer doesn't simply kick. They throw production bugs, summon a stack overflow and unleash a catastrophic deployment.
+
+An HR character doesn't simply defend. They use policy documents, mandatory training, calendar invitations and compliance audits as supernatural weapons.
+
+Creative freedom over character personalities, move concepts, visual effects, cinematics, humour and presentation, while keeping the underlying game mechanics consistent.
+
+1. Define the actual game experience
+
+I'd borrow the design principles of Street Fighter IV rather than reproduce its assets or characters.
+
+Specifically:
+- Side-view 1v1 combat.
+- 2.5D visual presentation.
+- Dramatic camera movement during special attacks.
+- Heavy impact animations.
+- Character-specific fighting styles.
+- Combos, counters, blocking and dodging.
+- Distinctive character intros and victory celebrations.
+- Exaggerated hit effects, particles and screen shake.
+- Strong personality expressed through animation and voice.
+The game should feel like a ridiculous corporate fighting tournament with surprisingly good production quality.
+
+The combat experience
+
+Imagine this sequence:
+
+
+ROUND 1 — CODE VS DEADLINE
+
+PROJECT MANAGER vs SOFTWARE DEVELOPER
+1. Character intro
+   
+   PM walks into the arena while checking a smartwatch. Developer enters carrying a laptop. Both exchange sarcastic voice lines.
+2. First attack
+   
+   PM throws a Deadline Notice. Developer dodges and launches a Bug Swarm.
+3. Combo
+   
+   PM uses Meeting Overload: summons three floating meeting invitations that hit the developer consecutively.
+4. Counterattack
+   
+   Developer activates Production Hotfix. The screen glitches, the attacks reverse direction and PM gets stunned.
+5. Super attack
+   
+   PM unleashes QUARTERLY REVIEW. The environment transforms into a gigantic presentation room. Slides, charts and deadline notifications rain down.
+6. Victory
+   
+   Developer wins. Their laptop displays: All tests passed. Deployment successful. The character celebrates.
+
+This is the level of personality I would aim for.
+2. Character roster
+Don't start by creating 15 characters. Create six well-defined characters with completely different combat identities.
+01. Project Manager — The Deadline Overlord
+
+Control
+Combo specialist
+Medium speed
+
+- Basic: Scope Creep Punch.
+- Special: Deadline Barrage.
+- Special: Meeting Overload.
+- Ultimate: Quarterly Review Apocalypse.
+- Intro: Checks watch and says, "You're already late."
+- Victory: Opens a new sprint.
+Matchup bonus: Against Developer, deadline attacks cause extra stun. Against Tester, meeting attacks become harder to interrupt.
+
+02. Software Developer — The Production Wizard
+
+Technical
+Traps
+High combo potential
+
+- Basic: Keyboard Smash.
+- Special: Bug Swarm.
+- Special: Infinite Loop.
+- Ultimate: Production Deployment.
+- Intro: Opens laptop, sees 147 pending notifications.
+- Victory: Pushes directly to main.
+Matchup bonus: Against Tester, can deploy a fake fix. Against PM, can weaponize an unexpected production incident.
+
+03. HR Manager — The Policy Enforcer
+
+Defensive
+Debuffs
+Control
+
+- Basic: Policy Folder Slam.
+- Special: Calendar Invitation Trap.
+- Special: Mandatory Training.
+- Ultimate: Compliance Audit.
+- Intro: Walks in with a stack of documents.
+- Victory: Sends a follow-up email.
+Matchup bonus: Can interrupt Developer's combos using policy lockdown.
+
+04. QA Tester — The Bug Hunter
+
+Counterattacks
+Precision
+Traps
+
+- Basic: Critical Bug Strike.
+- Special: Bug Swarm.
+- Special: Regression Loop.
+- Ultimate: Production Blocker.
+- Intro: "Works on my machine? Let's see."
+- Victory: Marks the opponent's defeat as a P0 bug.
+Matchup bonus: Developer's special attacks can be caught and reflected.
+
+05. CEO — The Corporate Titan
+
+Heavyweight
+High damage
+Slow
+
+- Basic: Executive Punch.
+- Special: Budget Cut.
+- Special: Restructuring Wave.
+- Ultimate: Company-Wide Layoff Announcement.
+- Intro: Enters with bodyguards.
+- Victory: Changes everyone's designation.
+Matchup bonus: Gets stronger when facing multiple consecutive opponents.
+
+06. Intern — The Chaos Prodigy
+
+Unpredictable
+Fast
+High mobility
+
+- Basic: Free Coffee Kick.
+- Special: Stack Overflow.
+- Special: Unpaid Overtime.
+- Ultimate: Accidental Production Access.
+- Intro: "I thought this was a training session."
+- Victory: Gets converted to full-time.
+Matchup bonus: Can randomly trigger an overpowered move against the CEO.
+
+
+These are initial character concepts, not final designs. Their appearances, gender, personalities, and fighting styles should be customizable as the game evolves.
+3. The combat system: Make the fighting genuinely good
+This is probably the most important part of OfficeWars.
+
+A fighting game can have amazing graphics but still feel terrible if the combat lacks weight and responsiveness.
+
+I'd design the combat system around the following mechanics.
+Core controls
+Input	Action
+A / D	Move left / right
+W	Jump
+S	Crouch
+J	Light attack
+K	Heavy attack
+L	Special ability
+U	Block
+I	Ultimate
+Space	Dash / evade
+Support keyboard and controller first. Add mobile touch controls after the desktop combat feels good.
+Combat mechanics
+
+
+Hit detection and hit reactions
+
+Attacks should have startup, active and recovery frames. Different attacks should produce different hit reactions, hit stun and knockback.
+
+
+
+
+Combo system
+
+Light → Heavy → Special → Ultimate.
+
+Character-specific combo routes, cancel windows and combo scaling.
+
+
+
+Blocking and counterattacks
+
+Block high and low attacks, punish unsafe moves, parry at the right moment and escape combos.
+
+
+
+Super meter
+
+Build energy through attacks, defense and combos. Spend it on powerful signature attacks.
+
+
+
+Physics and impact
+
+Knockback, launch, gravity, landing recovery, hit-stop, camera shake and screen flash.
+
+
+
+One technical distinction matters here: use physics for movement, jumping and knockback, but don't let a general-purpose physics engine decide the entire fighting system.
+
+Use authored attack hitboxes, hurtboxes, frame timing and a deterministic combat state machine. Otherwise, combos become unpredictable.
+4. The special move system
+This is where OfficeWars can become unique.
+
+I would build a data-driven move system rather than hardcoding every special attack.
+
+Each attack should describe:
+- Startup frames.
+- Active frames.
+- Recovery frames.
+- Damage.
+- Hitbox.
+- Knockback.
+- Hit-stun.
+- Animation.
+- Sound effect.
+- Particle effect.
+- Camera effect.
+- Voice line.
+- Allowed combo transitions.
+- Matchup-specific modifiers.
+For example:
+id: deadline_barrage
+character: project_manager
+
+attack:
+  type: multi_hit
+  damage: 12
+  hits: 5
+  startup: 18
+  recovery: 30
+
+effects:
+  animation: deadline_barrage
+  sound: email_notification_combo
+  particles: flying_documents
+  camera: impact_shake
+
+matchups:
+  developer:
+    damage_multiplier: 1.25
+    effect: production_screen_glitch
+
+  tester:
+    damage_multiplier: 0.9
+    effect: bug_report_counter
+
+
+The values above are illustrative tuning parameters, not final game balance.
+Matchup-specific combo ideas
+Attacker	Defender	Special interaction
+PM	Developer	Deadline Barrage causes extra stun
+Developer	PM	Production Crash interrupts meetings
+HR	Developer	Mandatory Training traps the developer
+Tester	Developer	Bug Swarm can reflect a coding attack
+CEO	PM	Budget Cut disables special meter
+Intern	CEO	Accidental Admin Access triggers a surprise counter
+The important distinction:
+
+Personalized doesn't mean randomly generated combat. It means carefully authored interactions that make each matchup feel different.
+
+I'd create a matchup interaction table with explicit rules and use the same combat engine for every character.
+5. Cinematics, emotions and supernatural effects
+I would make this a dedicated part of the game engine, not something added as decoration at the end.
+
+
+
+Think of these as separate systems:
+System	Examples
+Character emotions	Angry, confused, laughing, shocked, exhausted
+Facial animation	Eye movement, eyebrows, mouth shapes
+Body animation	Idle, taunt, attack, block, stagger, victory
+Cinematic camera	Zoom, tracking, dramatic angle, slow motion
+Particle effects	Fire, electricity, glitch, paper storm, energy
+Environmental effects	Lights flickering, screen distortion, explosions
+Audio	Grunts, voice lines, impact sounds, music transitions
+Celebrations	Laughing, dancing, laptop slam, victory email
+Signature ultimate examples
+Project Manager — Quarterly Review Apocalypse
+itsrahulc.medium.com
+
+
+Office transforms into a giant presentation hall. A massive KPI dashboard appears behind the PM. Multiple charts and deadlines strike the opponent.
+
+Developer — Production Deployment
+
+The screen glitches. The developer types furiously. A giant digital energy wave launches the opponent into a corrupted virtual environment.
+
+Tester — P0 Bug Detected
+
+
+A giant P0 warning appears. The opponent freezes as thousands of bug reports swarm around them. A final critical bug strike ends the attack.
+
+
+For voice, I'd plan three layers:
+1. Character voice: Idle comments, intro lines, taunts, reactions and victory lines.
+2. Combat sounds: Punches, kicks, blocks, impacts and exertion.
+3. Cinematic audio: Music changes, dramatic stingers, slow-motion effects and ultimate attack soundscapes.
+Use original voice performances or licensed/generated voices. Give every character a recognizable vocal personality.
+
+Why Godot?
+
+You get an actual game engine rather than having to build all the game infrastructure yourself. Claude can work with GDScript, scenes and resources, while you can inspect the result in the Godot editor.
+
+There is one important qualification: browser export needs an early technical validation. Test WebGL2 compatibility, performance, audio, loading size and browser input before investing heavily in assets. Godot's browser export has more constraints than a native desktop build.
+
+A critical recommendation: Don't rely on AI-generated sprite sheets as your primary character animation system if you're pursuing 2.5D.
+
+Prefer a consistent 3D character model with a rig and skeletal animations. Use image generation for concept art, reference sheets, textures, backgrounds, UI artwork and visual-effect concepts.
+
+For character models, investigate Blender-based workflows and AI-assisted 3D asset generation. You will still need to inspect topology, rigging, materials and animation compatibility.
+
+Project structure I'd start with
+office-wars/
+│
+├── AGENTS.md
+├── README.md
+│
+├── docs/
+│   ├── GAME_DESIGN.md
+│   ├── COMBAT_SYSTEM.md
+│   ├── CHARACTER_DESIGN.md
+│   ├── ART_DIRECTION.md
+│   ├── AUDIO_DESIGN.md
+│   ├── TECHNICAL_ARCHITECTURE.md
+│   └── ROADMAP.md
+│
+├── assets/
+│   ├── characters/
+│   │   ├── project_manager/
+│   │   └── developer/
+│   ├── arenas/
+│   ├── vfx/
+│   ├── audio/
+│   │   ├── music/
+│   │   ├── sfx/
+│   │   └── voices/
+│   └── ui/
+│
+├── scenes/
+│   ├── main_menu/
+│   ├── character_select/
+│   ├── arena/
+│   └── combat/
+│
+├── scripts/
+│   ├── combat/
+│   ├── characters/
+│   ├── animation/
+│   ├── effects/
+│   ├── audio/
+│   └── game/
+│
+├── data/
+│   ├── characters/
+│   ├── attacks/
+│   └── matchups/
+│
+└── tests/
+
+
+Keep character stats, attack definitions and matchup interactions data-driven. That will make adding new characters much easier.

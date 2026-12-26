@@ -1,0 +1,239 @@
+{
+  "character": {
+    "triangle_count": 14798,
+    "vertex_count_including_uv_seams": 11256,
+    "texture_size": [
+      1024,
+      1024
+    ],
+    "dimensions_m": [
+      0.9980545043945312,
+      1.7200000286102295,
+      0.3265847861766815
+    ],
+    "animations": [
+      "idle",
+      "walk_forward",
+      "walk_backward",
+      "crouch",
+      "jump",
+      "block",
+      "light_punch",
+      "heavy_punch",
+      "light_kick",
+      "heavy_kick",
+      "hit_reaction",
+      "knockdown",
+      "get_up",
+      "keyboard_smash",
+      "laptop_slam",
+      "null_pointer",
+      "hotfix_uppercut",
+      "force_push",
+      "rebase",
+      "known_issue",
+      "infinite_loop",
+      "production_hotfix",
+      "production_deployment",
+      "taunt",
+      "victory"
+    ],
+    "bones": 22,
+    "sha256": "a1f755e6a1f5efbba312637aa9d0453e0241495ed515678cd1543b0435dac6ec"
+  },
+  "laptop": {
+    "triangle_count": 8000,
+    "vertex_count_including_uv_seams": 6729,
+    "texture_size": [
+      1024,
+      1024
+    ],
+    "dimensions_m": [
+      0.3399999737739563,
+      0.26662617921829224,
+      0.26604318618774414
+    ],
+    "animations": [
+      "summon",
+      "impact_recoil"
+    ],
+    "bones": 0,
+    "sha256": "3a301630903a95a3f8cdec1b205d90f599a4602ea3c1292ceb9fddc200245d42"
+  },
+  "bug": {
+    "triangle_count": 8000,
+    "vertex_count_including_uv_seams": 5757,
+    "texture_size": [
+      1024,
+      1024
+    ],
+    "dimensions_m": [
+      0.3199999928474426,
+      0.21472686529159546,
+      0.3360931873321533
+    ],
+    "animations": [
+      "idle",
+      "deploy",
+      "scuttle",
+      "pounce",
+      "despawn"
+    ],
+    "bones": 0,
+    "sha256": "9231cdf7d0f840983bfb87e8ccc9a5136b6bf2bcbd1df0fad3e43b0b89aebc60"
+  },
+  "ground_pose_bake": {
+    "idle": {
+      "duration_seconds": 1.2,
+      "sample_count": 37,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "walk_forward": {
+      "duration_seconds": 1.08,
+      "sample_count": 34,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "walk_backward": {
+      "duration_seconds": 0.7,
+      "sample_count": 22,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "crouch": {
+      "duration_seconds": 0.7,
+      "sample_count": 22,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "jump": {
+      "duration_seconds": 0.85,
+      "sample_count": 27,
+      "desired_ground_height_min_m": 0,
+      "desired_ground_height_max_m": 0.3258461403388243
+    },
+    "block": {
+      "duration_seconds": 0.65,
+      "sample_count": 21,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "light_punch": {
+      "duration_seconds": 0.39,
+      "sample_count": 13,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "heavy_punch": {
+      "duration_seconds": 0.7,
+      "sample_count": 22,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "light_kick": {
+      "duration_seconds": 0.55,
+      "sample_count": 18,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "heavy_kick": {
+      "duration_seconds": 0.7,
+      "sample_count": 22,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "hit_reaction": {
+      "duration_seconds": 0.34,
+      "sample_count": 12,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "knockdown": {
+      "duration_seconds": 0.8,
+      "sample_count": 25,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "get_up": {
+      "duration_seconds": 0.9,
+      "sample_count": 28,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "keyboard_smash": {
+      "duration_seconds": 0.65,
+      "sample_count": 21,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "laptop_slam": {
+      "duration_seconds": 0.85,
+      "sample_count": 27,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "null_pointer": {
+      "duration_seconds": 0.84,
+      "sample_count": 27,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "hotfix_uppercut": {
+      "duration_seconds": 0.76,
+      "sample_count": 24,
+      "desired_ground_height_min_m": 0,
+      "desired_ground_height_max_m": 0.23321741293824239
+    },
+    "force_push": {
+      "duration_seconds": 0.84,
+      "sample_count": 27,
+      "desired_ground_height_min_m": 0,
+      "desired_ground_height_max_m": 0.37824177087948435
+    },
+    "rebase": {
+      "duration_seconds": 0.78,
+      "sample_count": 25,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "known_issue": {
+      "duration_seconds": 0.58,
+      "sample_count": 19,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "infinite_loop": {
+      "duration_seconds": 1.05,
+      "sample_count": 33,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "production_hotfix": {
+      "duration_seconds": 0.76,
+      "sample_count": 24,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "production_deployment": {
+      "duration_seconds": 1.05,
+      "sample_count": 33,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "taunt": {
+      "duration_seconds": 1.2,
+      "sample_count": 37,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    },
+    "victory": {
+      "duration_seconds": 1.1,
+      "sample_count": 34,
+      "desired_ground_height_min_m": 0.0,
+      "desired_ground_height_max_m": 0.0
+    }
+  },
+  "status": "playable integration draft; not ship-ready animation",
+  "engine_tested": false
+}
