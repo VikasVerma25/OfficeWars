@@ -231,6 +231,7 @@ func _dummy_bits() -> int:
 
 func _on_event(e: Dictionary) -> void:
 	var i: int = e.who
+	_stage.react(e, sim)
 	match e.type:
 		&"round_start":
 			for v in _views:

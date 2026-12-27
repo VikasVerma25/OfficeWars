@@ -1,0 +1,1128 @@
+{
+  "version": 1,
+  "reference_arena_size_px": [
+    1672,
+    941
+  ],
+  "suggested_fps": 30,
+  "assets": [
+    {
+      "asset": "airliner",
+      "file": "sprites/skyline/airliner.png",
+      "category": "skyline",
+      "game_layer": "sky_window",
+      "texture_dimensions_px": [
+        360,
+        119
+      ],
+      "recommended_display_px_at_1672x941": [
+        90,
+        30
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Slow flight pan; fixed side-view sprite.",
+      "suggested_animation_frames_30fps": "0 off-left; 300 mid-window; 600 off-right (20 s), constant small upward drift.",
+      "playback": "repeat with randomized delay",
+      "trigger": "Ambient every 45–80 s",
+      "runtime_file": "runtime/skyline/airliner.png",
+      "runtime_texture_dimensions_px": [
+        180,
+        60
+      ]
+    },
+    {
+      "asset": "distant_bird",
+      "file": "sprites/skyline/distant_bird.png",
+      "category": "skyline",
+      "game_layer": "sky_window",
+      "texture_dimensions_px": [
+        217,
+        139
+      ],
+      "recommended_display_px_at_1672x941": [
+        25,
+        16
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Transform-only glide with subtle vertical bob and wing-like scale variation.",
+      "suggested_animation_frames_30fps": "0 y=0 scaleY=1; 8 y=-2 scaleY=.88; 16 y=0 scaleY=1; repeat while moving.",
+      "playback": "repeat with randomized delay",
+      "trigger": "Ambient every 18–35 s; 2–4 pooled birds",
+      "runtime_file": "runtime/skyline/distant_bird.png",
+      "runtime_texture_dimensions_px": [
+        50,
+        32
+      ]
+    },
+    {
+      "asset": "sunset_cloud_wisp",
+      "file": "sprites/skyline/sunset_cloud_wisp.png",
+      "category": "skyline",
+      "game_layer": "sky_window",
+      "texture_dimensions_px": [
+        477,
+        146
+      ],
+      "recommended_display_px_at_1672x941": [
+        170,
+        52
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Slow translation, low opacity.",
+      "suggested_animation_frames_30fps": "0 x=-15 alpha=.16; 450 x=15 alpha=.22; 900 x=45 alpha=.16; wrap offscreen.",
+      "playback": "loop",
+      "trigger": "Ambient; only in exposed sky",
+      "runtime_file": "runtime/skyline/sunset_cloud_wisp.png",
+      "runtime_texture_dimensions_px": [
+        340,
+        104
+      ]
+    },
+    {
+      "asset": "tower_window_warm",
+      "file": "sprites/skyline/tower_window_warm.png",
+      "category": "skyline",
+      "game_layer": "skyline_light",
+      "texture_dimensions_px": [
+        192,
+        179
+      ],
+      "recommended_display_px_at_1672x941": [
+        6,
+        6
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Local warm window illumination; fit to existing window rectangle.",
+      "suggested_animation_frames_30fps": "0 alpha=0; 12 alpha=.7; 90 alpha=.7; 102 alpha=0; hold.",
+      "playback": "repeat with randomized delay",
+      "trigger": "Ambient every 2–8 s per chosen window",
+      "runtime_file": "runtime/skyline/tower_window_warm.png",
+      "runtime_texture_dimensions_px": [
+        32,
+        30
+      ]
+    },
+    {
+      "asset": "tower_window_cool",
+      "file": "sprites/skyline/tower_window_cool.png",
+      "category": "skyline",
+      "game_layer": "skyline_light",
+      "texture_dimensions_px": [
+        193,
+        180
+      ],
+      "recommended_display_px_at_1672x941": [
+        6,
+        6
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Local cool window illumination.",
+      "suggested_animation_frames_30fps": "0 alpha=0; 12 alpha=.55; 120 alpha=.55; 132 alpha=0; hold.",
+      "playback": "repeat with randomized delay",
+      "trigger": "Ambient, independent of warm windows",
+      "runtime_file": "runtime/skyline/tower_window_cool.png",
+      "runtime_texture_dimensions_px": [
+        32,
+        30
+      ]
+    },
+    {
+      "asset": "window_glint",
+      "file": "sprites/skyline/window_glint.png",
+      "category": "skyline",
+      "game_layer": "glass_surface",
+      "texture_dimensions_px": [
+        374,
+        267
+      ],
+      "recommended_display_px_at_1672x941": [
+        125,
+        89
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Thin glass reflection on masked pane; low opacity.",
+      "suggested_animation_frames_30fps": "0 alpha=0 x=-12; 15 alpha=.18; 40 x=+12; 60 alpha=0.",
+      "playback": "repeat with randomized delay",
+      "trigger": "Ambient every 12–25 s; optional quarter transition",
+      "runtime_file": "runtime/skyline/window_glint.png",
+      "runtime_texture_dimensions_px": [
+        250,
+        178
+      ]
+    },
+    {
+      "asset": "bush_core",
+      "file": "sprites/plants/bush_core.png",
+      "category": "plants",
+      "game_layer": "plant_base",
+      "texture_dimensions_px": [
+        427,
+        300
+      ],
+      "recommended_display_px_at_1672x941": [
+        110,
+        77
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.92
+      ],
+      "animation_components": "Fixed broad foliage anchor; overlay separate sprays.",
+      "suggested_animation_frames_30fps": "0 fixed; no animation unless whole root receives gentle hit recoil.",
+      "playback": "static",
+      "trigger": "Optional modular plant root",
+      "runtime_file": "runtime/plants/bush_core.png",
+      "runtime_texture_dimensions_px": [
+        220,
+        155
+      ]
+    },
+    {
+      "asset": "palm_core",
+      "file": "sprites/plants/palm_core.png",
+      "category": "plants",
+      "game_layer": "plant_base",
+      "texture_dimensions_px": [
+        384,
+        351
+      ],
+      "recommended_display_px_at_1672x941": [
+        105,
+        96
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.96
+      ],
+      "animation_components": "Fixed upright palm stem and leaf core; overlay fronds.",
+      "suggested_animation_frames_30fps": "0 fixed.",
+      "playback": "static",
+      "trigger": "Optional modular plant root",
+      "runtime_file": "runtime/plants/palm_core.png",
+      "runtime_texture_dimensions_px": [
+        210,
+        192
+      ]
+    },
+    {
+      "asset": "broad_spray_left",
+      "file": "sprites/plants/broad_spray_left.png",
+      "category": "plants",
+      "game_layer": "plant_leaf",
+      "texture_dimensions_px": [
+        399,
+        326
+      ],
+      "recommended_display_px_at_1672x941": [
+        65,
+        53
+      ],
+      "pivot_normalized": [
+        0.94,
+        0.95
+      ],
+      "animation_components": "Pivot around lower-right stem. Use on foliage core or as small tip overlay.",
+      "suggested_animation_frames_30fps": "Ambient 0 angle=-2°; 45 +2°; 90 -2°; recoil 0 0°; 5 -9°; 14 +4°; 24 0°.",
+      "playback": "loop + one-shot recoil",
+      "trigger": "Wind; heavy hit near plant",
+      "runtime_file": "runtime/plants/broad_spray_left.png",
+      "runtime_texture_dimensions_px": [
+        130,
+        106
+      ]
+    },
+    {
+      "asset": "broad_spray_right",
+      "file": "sprites/plants/broad_spray_right.png",
+      "category": "plants",
+      "game_layer": "plant_leaf",
+      "texture_dimensions_px": [
+        401,
+        323
+      ],
+      "recommended_display_px_at_1672x941": [
+        65,
+        52
+      ],
+      "pivot_normalized": [
+        0.06,
+        0.95
+      ],
+      "animation_components": "Pivot around lower-left stem.",
+      "suggested_animation_frames_30fps": "Ambient 0 +2°; 45 -2°; 90 +2°; recoil 0 0°; 5 +9°; 14 -4°; 24 0°.",
+      "playback": "loop + one-shot recoil",
+      "trigger": "Wind; heavy hit near plant",
+      "runtime_file": "runtime/plants/broad_spray_right.png",
+      "runtime_texture_dimensions_px": [
+        130,
+        105
+      ]
+    },
+    {
+      "asset": "palm_frond_left",
+      "file": "sprites/plants/palm_frond_left.png",
+      "category": "plants",
+      "game_layer": "plant_leaf",
+      "texture_dimensions_px": [
+        441,
+        333
+      ],
+      "recommended_display_px_at_1672x941": [
+        72,
+        54
+      ],
+      "pivot_normalized": [
+        0.96,
+        0.94
+      ],
+      "animation_components": "Root pivot lower-right; keep bending/rotation subtle.",
+      "suggested_animation_frames_30fps": "0 angle=-3°; 42 +3°; 84 -3°; hit 5 -10°, 14 +4°, 25 0°.",
+      "playback": "loop + one-shot recoil",
+      "trigger": "Ambient air; nearest wall impact",
+      "runtime_file": "runtime/plants/palm_frond_left.png",
+      "runtime_texture_dimensions_px": [
+        144,
+        109
+      ]
+    },
+    {
+      "asset": "palm_frond_right",
+      "file": "sprites/plants/palm_frond_right.png",
+      "category": "plants",
+      "game_layer": "plant_leaf",
+      "texture_dimensions_px": [
+        442,
+        342
+      ],
+      "recommended_display_px_at_1672x941": [
+        72,
+        56
+      ],
+      "pivot_normalized": [
+        0.04,
+        0.94
+      ],
+      "animation_components": "Root pivot lower-left; independent phase.",
+      "suggested_animation_frames_30fps": "0 angle=+3°; 42 -3°; 84 +3°; hit 5 +10°, 14 -4°, 25 0°.",
+      "playback": "loop + one-shot recoil",
+      "trigger": "Ambient air; nearest wall impact",
+      "runtime_file": "runtime/plants/palm_frond_right.png",
+      "runtime_texture_dimensions_px": [
+        144,
+        111
+      ]
+    },
+    {
+      "asset": "detached_leaf",
+      "file": "sprites/plants/detached_leaf.png",
+      "category": "plants",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        255,
+        184
+      ],
+      "recommended_display_px_at_1672x941": [
+        14,
+        10
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Falling leaf; slow tumble and drift.",
+      "suggested_animation_frames_30fps": "0 y=0 angle=0°; 12 x=10 y=-15 angle=70°; 48 x=30 y=40 angle=240°; 60 fade.",
+      "playback": "one-shot",
+      "trigger": "Rare near-plant impact (max 1–2)",
+      "runtime_file": "runtime/plants/detached_leaf.png",
+      "runtime_texture_dimensions_px": [
+        32,
+        23
+      ]
+    },
+    {
+      "asset": "planter",
+      "file": "sprites/plants/planter.png",
+      "category": "plants",
+      "game_layer": "plant_base",
+      "texture_dimensions_px": [
+        435,
+        266
+      ],
+      "recommended_display_px_at_1672x941": [
+        135,
+        83
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.95
+      ],
+      "animation_components": "Fixed pot; render pot in front of foliage root.",
+      "suggested_animation_frames_30fps": "0 static; no global stage redesign.",
+      "playback": "static",
+      "trigger": "Optional new edge prop or localized clean plate replacing existing pot",
+      "runtime_file": "runtime/plants/planter.png",
+      "runtime_texture_dimensions_px": [
+        270,
+        165
+      ]
+    },
+    {
+      "asset": "loose_paper",
+      "file": "sprites/paper/loose_paper.png",
+      "category": "paper",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        442,
+        332
+      ],
+      "recommended_display_px_at_1672x941": [
+        34,
+        26
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Physics-like drift and tumble; use scaleX near .25 as edge-on flip.",
+      "suggested_animation_frames_30fps": "0 launch; 8 x=20 y=-25 angle=35°; 24 x=45 y=-8 scaleX=.35; 42 x=65 y=30 angle=170°; 55 fade.",
+      "playback": "one-shot",
+      "trigger": "Heavy hit landing; periodic air draft",
+      "runtime_file": "runtime/paper/loose_paper.png",
+      "runtime_texture_dimensions_px": [
+        68,
+        51
+      ]
+    },
+    {
+      "asset": "folded_paper",
+      "file": "sprites/paper/folded_paper.png",
+      "category": "paper",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        394,
+        359
+      ],
+      "recommended_display_px_at_1672x941": [
+        30,
+        27
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Independent tumbling folded sheet.",
+      "suggested_animation_frames_30fps": "0 launch; 10 y=-24 angle=-35°; 30 y=20 angle=170°; 48 fade.",
+      "playback": "one-shot",
+      "trigger": "Heavy hit; quarter transition",
+      "runtime_file": "runtime/paper/folded_paper.png",
+      "runtime_texture_dimensions_px": [
+        60,
+        55
+      ]
+    },
+    {
+      "asset": "sticky_note_yellow",
+      "file": "sprites/paper/sticky_note_yellow.png",
+      "category": "paper",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        310,
+        295
+      ],
+      "recommended_display_px_at_1672x941": [
+        19,
+        18
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Flutter/spin; optional fixed edge until launched.",
+      "suggested_animation_frames_30fps": "0 alpha=1; 8 y=-9 angle=30°; 20 x=15 y=15 scaleX=.55; 36 land; 48 fade.",
+      "playback": "one-shot",
+      "trigger": "Wall bounce near whiteboard",
+      "runtime_file": "runtime/paper/sticky_note_yellow.png",
+      "runtime_texture_dimensions_px": [
+        38,
+        36
+      ]
+    },
+    {
+      "asset": "sticky_note_magenta",
+      "file": "sprites/paper/sticky_note_magenta.png",
+      "category": "paper",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        317,
+        302
+      ],
+      "recommended_display_px_at_1672x941": [
+        19,
+        18
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Independent flutter, alternate phase with yellow note.",
+      "suggested_animation_frames_30fps": "0 launch; 10 x=-12 y=-15 angle=-40°; 25 y=18; 46 fade.",
+      "playback": "one-shot",
+      "trigger": "Wall bounce near whiteboard",
+      "runtime_file": "runtime/paper/sticky_note_magenta.png",
+      "runtime_texture_dimensions_px": [
+        38,
+        36
+      ]
+    },
+    {
+      "asset": "paper_ball",
+      "file": "sprites/paper/paper_ball.png",
+      "category": "paper",
+      "game_layer": "prop_floor",
+      "texture_dimensions_px": [
+        353,
+        321
+      ],
+      "recommended_display_px_at_1672x941": [
+        27,
+        25
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.84
+      ],
+      "animation_components": "Bounce/roll with squash at contact; also usable as static clutter.",
+      "suggested_animation_frames_30fps": "0 y=0; 8 y=-8; 16 y=0 scaleY=.85; 26 y=0 angle=130°; 42 stop.",
+      "playback": "one-shot or static",
+      "trigger": "Hard floor impact or knockdown",
+      "runtime_file": "runtime/paper/paper_ball.png",
+      "runtime_texture_dimensions_px": [
+        54,
+        49
+      ]
+    },
+    {
+      "asset": "blue_binder",
+      "file": "sprites/paper/blue_binder.png",
+      "category": "paper",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        499,
+        278
+      ],
+      "recommended_display_px_at_1672x941": [
+        70,
+        39
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.92
+      ],
+      "animation_components": "Wobble and slide, independent of paper stack.",
+      "suggested_animation_frames_30fps": "0 angle=0°; 4 -7°; 11 +4°; 18 0°; optional small slide capped at 10 px.",
+      "playback": "one-shot or static",
+      "trigger": "Heavy hit near desk or left wall",
+      "runtime_file": "runtime/paper/blue_binder.png",
+      "runtime_texture_dimensions_px": [
+        140,
+        78
+      ]
+    },
+    {
+      "asset": "coffee_mug",
+      "file": "sprites/coffee/coffee_mug.png",
+      "category": "coffee",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        345,
+        319
+      ],
+      "recommended_display_px_at_1672x941": [
+        38,
+        35
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.92
+      ],
+      "animation_components": "Body separate from steam, splash and puddle; pivot at base.",
+      "suggested_animation_frames_30fps": "0 upright; 5 angle=12°; 12 angle=70°; 18 rest tipped; reset at new match.",
+      "playback": "static + one-shot tip",
+      "trigger": "Desk-local heavy hit; rare gag",
+      "runtime_file": "runtime/coffee/coffee_mug.png",
+      "runtime_texture_dimensions_px": [
+        76,
+        70
+      ]
+    },
+    {
+      "asset": "coffee_steam",
+      "file": "sprites/coffee/coffee_steam.png",
+      "category": "coffee",
+      "game_layer": "prop_overlay",
+      "texture_dimensions_px": [
+        230,
+        494
+      ],
+      "recommended_display_px_at_1672x941": [
+        19,
+        41
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.94
+      ],
+      "animation_components": "Semi-transparent curl, bottom pivot at mug opening; fade and rise.",
+      "suggested_animation_frames_30fps": "0 alpha=0 y=0 scale=.75; 12 alpha=.37 y=-4; 30 alpha=.2 y=-15 scale=1.1; 45 alpha=0 y=-23.",
+      "playback": "loop",
+      "trigger": "Idle mug until tipped",
+      "runtime_file": "runtime/coffee/coffee_steam.png",
+      "runtime_texture_dimensions_px": [
+        38,
+        82
+      ]
+    },
+    {
+      "asset": "coffee_puddle",
+      "file": "sprites/coffee/coffee_puddle.png",
+      "category": "coffee",
+      "game_layer": "floor_decal",
+      "texture_dimensions_px": [
+        477,
+        155
+      ],
+      "recommended_display_px_at_1672x941": [
+        68,
+        22
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.65
+      ],
+      "animation_components": "Expand on floor then remain stationary; no physics effect.",
+      "suggested_animation_frames_30fps": "0 scale=.25 alpha=0; 8 scale=1 alpha=.8; stay until reset (or slow fade after 4 s).",
+      "playback": "one-shot then persistent",
+      "trigger": "Mug spills / rare humorous heavy hit",
+      "runtime_file": "runtime/coffee/coffee_puddle.png",
+      "runtime_texture_dimensions_px": [
+        136,
+        44
+      ]
+    },
+    {
+      "asset": "coffee_splash",
+      "file": "sprites/coffee/coffee_splash.png",
+      "category": "coffee",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        390,
+        381
+      ],
+      "recommended_display_px_at_1672x941": [
+        45,
+        44
+      ],
+      "pivot_normalized": [
+        0.25,
+        0.85
+      ],
+      "animation_components": "Arc from cup; faded splash; optional rotate to hit direction.",
+      "suggested_animation_frames_30fps": "0 scale=.25 alpha=0; 4 scale=.8 alpha=.8; 10 scale=1.1 y=-10; 16 fade.",
+      "playback": "one-shot",
+      "trigger": "Mug tip",
+      "runtime_file": "runtime/coffee/coffee_splash.png",
+      "runtime_texture_dimensions_px": [
+        90,
+        88
+      ]
+    },
+    {
+      "asset": "executive_duck",
+      "file": "sprites/coffee/executive_duck.png",
+      "category": "coffee",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        323,
+        363
+      ],
+      "recommended_display_px_at_1672x941": [
+        38,
+        43
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.94
+      ],
+      "animation_components": "Tiny tie-wearing mascot, bounce and tilt.",
+      "suggested_animation_frames_30fps": "0 scaleY=1; 4 scaleY=.78; 9 y=-8 angle=-7°; 17 y=0 angle=5°; 24 rest.",
+      "playback": "static + one-shot gag",
+      "trigger": "Rare combo 6+ or quarter end",
+      "runtime_file": "runtime/coffee/executive_duck.png",
+      "runtime_texture_dimensions_px": [
+        76,
+        85
+      ]
+    },
+    {
+      "asset": "gold_trophy",
+      "file": "sprites/coffee/gold_trophy.png",
+      "category": "coffee",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        341,
+        395
+      ],
+      "recommended_display_px_at_1672x941": [
+        59,
+        68
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.96
+      ],
+      "animation_components": "Fixed award or small celebratory wiggle; separate from desk/books.",
+      "suggested_animation_frames_30fps": "0 angle=0°; 6 angle=-5°; 12 +4°; 20 0°; optional 1 brief glint.",
+      "playback": "static + one-shot",
+      "trigger": "Quarter win or heavy desk-local hit",
+      "runtime_file": "runtime/coffee/gold_trophy.png",
+      "runtime_texture_dimensions_px": [
+        118,
+        137
+      ]
+    },
+    {
+      "asset": "stapler",
+      "file": "sprites/equipment/stapler.png",
+      "category": "equipment",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        373,
+        273
+      ],
+      "recommended_display_px_at_1672x941": [
+        42,
+        31
+      ],
+      "pivot_normalized": [
+        0.48,
+        0.9
+      ],
+      "animation_components": "Rigid small desk prop; rattle on impact.",
+      "suggested_animation_frames_30fps": "0 angle=0°; 4 x=3 angle=-5°; 8 x=-2 angle=4°; 15 rest.",
+      "playback": "static + one-shot",
+      "trigger": "Heavy hit near desk",
+      "runtime_file": "runtime/equipment/stapler.png",
+      "runtime_texture_dimensions_px": [
+        84,
+        61
+      ]
+    },
+    {
+      "asset": "desk_phone",
+      "file": "sprites/equipment/desk_phone.png",
+      "category": "equipment",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        475,
+        326
+      ],
+      "recommended_display_px_at_1672x941": [
+        68,
+        47
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.9
+      ],
+      "animation_components": "Rattling office phone; optional gentle low-amplitude vibration.",
+      "suggested_animation_frames_30fps": "0 angle=0°; 3 -2°; 6 +2°; 9 -2°; 12 0°; stop.",
+      "playback": "static + one-shot",
+      "trigger": "Rare quarter transition / heavy hit nearby",
+      "runtime_file": "runtime/equipment/desk_phone.png",
+      "runtime_texture_dimensions_px": [
+        136,
+        93
+      ]
+    },
+    {
+      "asset": "desk_fan_cage",
+      "file": "sprites/equipment/desk_fan_cage.png",
+      "category": "equipment",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        414,
+        469
+      ],
+      "recommended_display_px_at_1672x941": [
+        86,
+        97
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.3838
+      ],
+      "animation_components": "Fixed housing/stand and open guard. Draw in front of rotor.",
+      "suggested_animation_frames_30fps": "0 static; no movement required; optional ±1° whole-fan pivot.",
+      "playback": "static",
+      "trigger": "Ambient desk prop",
+      "runtime_file": "runtime/equipment/desk_fan_cage.png",
+      "runtime_texture_dimensions_px": [
+        172,
+        195
+      ]
+    },
+    {
+      "asset": "desk_fan_rotor",
+      "file": "sprites/equipment/desk_fan_rotor.png",
+      "category": "equipment",
+      "game_layer": "prop_overlay",
+      "texture_dimensions_px": [
+        413,
+        385
+      ],
+      "recommended_display_px_at_1672x941": [
+        63,
+        59
+      ],
+      "pivot_normalized": [
+        0.5061,
+        0.5481
+      ],
+      "animation_components": "Rotate on hub, draw behind transparent cage. Register with cage hub.",
+      "suggested_animation_frames_30fps": "0 angle=0°; 30 angle=360°; repeat linear; reduce speed as needed.",
+      "playback": "loop",
+      "trigger": "Ambient once fan is visible",
+      "runtime_file": "runtime/equipment/desk_fan_rotor.png",
+      "runtime_texture_dimensions_px": [
+        126,
+        117
+      ]
+    },
+    {
+      "asset": "paper_stack",
+      "file": "sprites/equipment/paper_stack.png",
+      "category": "equipment",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        473,
+        311
+      ],
+      "recommended_display_px_at_1672x941": [
+        56,
+        37
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.86
+      ],
+      "animation_components": "Stable documents; spawn loose papers near stack; do not duplicate baked stack.",
+      "suggested_animation_frames_30fps": "0 static; 3 small upward shift; 9 rest; spawn 1–3 loose sheets.",
+      "playback": "static + one-shot",
+      "trigger": "Heavy desk-local hit",
+      "runtime_file": "runtime/equipment/paper_stack.png",
+      "runtime_texture_dimensions_px": [
+        112,
+        74
+      ]
+    },
+    {
+      "asset": "swivel_chair",
+      "file": "sprites/equipment/swivel_chair.png",
+      "category": "equipment",
+      "game_layer": "background_prop",
+      "texture_dimensions_px": [
+        356,
+        484
+      ],
+      "recommended_display_px_at_1672x941": [
+        95,
+        129
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.96
+      ],
+      "animation_components": "Full isolated chair; translate side-to-side along edge, not arena center.",
+      "suggested_animation_frames_30fps": "0 x=0; 8 x=8 angle=-2°; 20 x=25; 38 x=28 angle=0°; reset at match.",
+      "playback": "static + one-shot",
+      "trigger": "Strong wall impact / optional gag",
+      "runtime_file": "runtime/equipment/swivel_chair.png",
+      "runtime_texture_dimensions_px": [
+        190,
+        258
+      ]
+    },
+    {
+      "asset": "window_crack_core",
+      "file": "sprites/impacts/window_crack_core.png",
+      "category": "impacts",
+      "game_layer": "glass_decal",
+      "texture_dimensions_px": [
+        373,
+        325
+      ],
+      "recommended_display_px_at_1672x941": [
+        85,
+        74
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.55
+      ],
+      "animation_components": "Fine transparent crack decal. Clip to glass pane; opacity avoids obscuring gameplay.",
+      "suggested_animation_frames_30fps": "0 scale=.3 alpha=0; 3 scale=1 alpha=.65; 10 alpha=.42; persist until round/match reset.",
+      "playback": "one-shot then persistent",
+      "trigger": "Very heavy wall bounce / ultimate near pane",
+      "runtime_file": "runtime/impacts/window_crack_core.png",
+      "runtime_texture_dimensions_px": [
+        170,
+        148
+      ]
+    },
+    {
+      "asset": "window_crack_branch",
+      "file": "sprites/impacts/window_crack_branch.png",
+      "category": "impacts",
+      "game_layer": "glass_decal",
+      "texture_dimensions_px": [
+        385,
+        276
+      ],
+      "recommended_display_px_at_1672x941": [
+        60,
+        43
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Overlay branch beside core to accumulate one extra damage stage.",
+      "suggested_animation_frames_30fps": "0 alpha=0; 4 alpha=.5; 12 alpha=.42; persist; never swap core geometry.",
+      "playback": "one-shot then persistent",
+      "trigger": "Second extreme impact on same pane",
+      "runtime_file": "runtime/impacts/window_crack_branch.png",
+      "runtime_texture_dimensions_px": [
+        120,
+        86
+      ]
+    },
+    {
+      "asset": "glass_shard_wide",
+      "file": "sprites/impacts/glass_shard_wide.png",
+      "category": "impacts",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        236,
+        228
+      ],
+      "recommended_display_px_at_1672x941": [
+        13,
+        13
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Small fragment spins and fades. Use muted alpha.",
+      "suggested_animation_frames_30fps": "0 launch alpha=.7; 8 y=-10 angle=60°; 20 y=10 angle=190°; 32 alpha=0.",
+      "playback": "one-shot",
+      "trigger": "Rare extreme wall impact, 2–3 fragments maximum",
+      "runtime_file": "runtime/impacts/glass_shard_wide.png",
+      "runtime_texture_dimensions_px": [
+        32,
+        31
+      ]
+    },
+    {
+      "asset": "glass_shard_narrow",
+      "file": "sprites/impacts/glass_shard_narrow.png",
+      "category": "impacts",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        182,
+        207
+      ],
+      "recommended_display_px_at_1672x941": [
+        10,
+        11
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Independent narrow shard. Rotate/scale copies.",
+      "suggested_animation_frames_30fps": "0 launch; 10 x=12 y=-7 angle=-90°; 24 y=15; 32 fade.",
+      "playback": "one-shot",
+      "trigger": "Same as wide shard, alternate",
+      "runtime_file": "runtime/impacts/glass_shard_narrow.png",
+      "runtime_texture_dimensions_px": [
+        32,
+        36
+      ]
+    },
+    {
+      "asset": "floor_crack",
+      "file": "sprites/impacts/floor_crack.png",
+      "category": "impacts",
+      "game_layer": "floor_decal",
+      "texture_dimensions_px": [
+        477,
+        98
+      ],
+      "recommended_display_px_at_1672x941": [
+        105,
+        22
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Shallow dark plum crack. Align to floor perspective; keep short.",
+      "suggested_animation_frames_30fps": "0 scale=.35 alpha=0; 4 scale=1 alpha=.7; 12 alpha=.5; persist until round/match reset.",
+      "playback": "one-shot then persistent",
+      "trigger": "Rare high-strength slam / ultimate",
+      "runtime_file": "runtime/impacts/floor_crack.png",
+      "runtime_texture_dimensions_px": [
+        210,
+        43
+      ]
+    },
+    {
+      "asset": "dust_puff",
+      "file": "sprites/impacts/dust_puff.png",
+      "category": "impacts",
+      "game_layer": "floor_vfx",
+      "texture_dimensions_px": [
+        432,
+        274
+      ],
+      "recommended_display_px_at_1672x941": [
+        76,
+        48
+      ],
+      "pivot_normalized": [
+        0.28,
+        0.83
+      ],
+      "animation_components": "Feathered warm dust curl; flip left/right or reuse scaled.",
+      "suggested_animation_frames_30fps": "0 scale=.35 alpha=0; 3 alpha=.58; 9 scale=1.0; 17 scale=1.3 alpha=0.",
+      "playback": "one-shot",
+      "trigger": "Heavy landing or slam",
+      "runtime_file": "runtime/impacts/dust_puff.png",
+      "runtime_texture_dimensions_px": [
+        152,
+        96
+      ]
+    },
+    {
+      "asset": "floor_shock_ring",
+      "file": "sprites/impacts/floor_shock_ring.png",
+      "category": "impacts",
+      "game_layer": "floor_vfx",
+      "texture_dimensions_px": [
+        482,
+        112
+      ],
+      "recommended_display_px_at_1672x941": [
+        112,
+        26
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Shallow oval authored in floor perspective; scale out, don't pitch twice.",
+      "suggested_animation_frames_30fps": "0 scale=.2 alpha=0; 3 alpha=.7; 10 scale=1.2 alpha=.4; 18 scale=1.65 alpha=0.",
+      "playback": "one-shot",
+      "trigger": "Strong knockdown or ultimate floor slam",
+      "runtime_file": "runtime/impacts/floor_shock_ring.png",
+      "runtime_texture_dimensions_px": [
+        224,
+        52
+      ]
+    },
+    {
+      "asset": "impact_sparks",
+      "file": "sprites/impacts/impact_sparks.png",
+      "category": "impacts",
+      "game_layer": "debris_background",
+      "texture_dimensions_px": [
+        301,
+        241
+      ],
+      "recommended_display_px_at_1672x941": [
+        48,
+        38
+      ],
+      "pivot_normalized": [
+        0.5,
+        0.5
+      ],
+      "animation_components": "Small cluster of amber sparks, subtle at walls/desk edges.",
+      "suggested_animation_frames_30fps": "0 scale=.3 alpha=.8; 4 scale=1; 10 y=-6 alpha=.35; 15 fade.",
+      "playback": "one-shot",
+      "trigger": "Heavy environment impact; not normal hit flash",
+      "runtime_file": "runtime/impacts/impact_sparks.png",
+      "runtime_texture_dimensions_px": [
+        96,
+        77
+      ]
+    }
+  ],
+  "optimization": {
+    "high_resolution_uncompressed_rgba8_bytes": 17040620,
+    "runtime_uncompressed_rgba8_bytes": 2178720,
+    "masks_not_included_in_estimate": true,
+    "note": "Runtime copy uses up to 2x authored display width, min 32 px where possible, maximum 384 px. Same proportions and normalized pivots."
+  },
+  "masks": [
+    {
+      "file": "masks/sky_motion_mask.png",
+      "texture_dimensions_px": [
+        1672,
+        941
+      ],
+      "layer": "sky_window",
+      "alpha_semantics": "1 = allowed sky, 0 = occluded",
+      "note": "Conservative window/sky tracing, designed for airplane, cloud and birds."
+    },
+    {
+      "file": "masks/glass_pane_mask.png",
+      "texture_dimensions_px": [
+        1672,
+        941
+      ],
+      "layer": "glass_surface/glass_decal",
+      "alpha_semantics": "1 = allowed glass, 0 = frame/foreground exclusion",
+      "note": "Conservative safe glass areas. Use for crack decals and reflection streaks."
+    },
+    {
+      "file": "masks/foliage_sway_mask.png",
+      "texture_dimensions_px": [
+        1672,
+        941
+      ],
+      "layer": "backdrop_shader",
+      "alpha_semantics": "continuous amplitude mask, 0 = no displacement",
+      "note": "Approximate soft mask around existing foliage tips. Use for very subtle UV sway, inspect against original art."
+    }
+  ]
+}

@@ -28,7 +28,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement, _shadows,
+	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement, _shadows, _office,
 			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate]:
 		var before := failures
 		test.call()
@@ -225,6 +225,54 @@ func _shadows() -> void:
 	f.state = F.S.KO
 	play(60)
 	check(shadow.scale.x > guard.x * 1.1 and shadow.scale.z < guard.z * 0.8, "a fallen fighter's shadow is not wide and flat")
+
+
+## The office reacts only when the fight gives it a reason, and only near where that happened.
+func _office() -> void:
+	fight()
+	var o: CornerOffice = game._stage._office
+	var a: F = game.sim.fighters[0]
+	var b: F = game.sim.fighters[1]
+	var flying := func(bits: Array) -> bool: return bits.any(func(bit: CornerOffice.Bit) -> bool: return bit.age < 1.0)
+	play(200)
+	check(not o._spilled and o._damage.max() == 0 and not flying.call(o._notes + o._papers + o._leaves), "the office reacts to nothing")
+
+	for side: int in [1, -1]:
+		a.pos.x = side * 5100
+		b.pos.x = side * CombatSim.WALL
+		play(20)
+		game.sim._start_attack(0, &"heavy")
+		play(40)
+		check(flying.call(o._papers if side > 0 else o._notes) and flying.call(o._leaves), "nothing falls at wall %d" % side)
+		check(not flying.call(o._notes if side > 0 else o._papers), "the wrong side of the office reacts")
+		play(260)
+
+	check(not o._spilled, "the coffee fell without a fall nearby")
+	a.pos.x = 1000
+	b.pos.x = 2000
+	play(60)
+	b.state = F.S.LAUNCHED
+	b.pos.y = 300
+	play(60)
+	check(not o._spilled, "a distant fall spilled the coffee")
+	a.pos.x = 0
+	b.pos.x = -1500
+	play(90)
+	b.state = F.S.LAUNCHED
+	b.pos.y = 300
+	play(60)
+	check(o._spilled, "a fall beside the coffee doesn't spill it")
+
+	o.react({type = &"ultimate_end", who = 0}, game.sim)
+	check(o._damage.max() == 1 and o._crashing == [false, true], "an ultimate leaves no damage by its victim")
+	var pane := o._damage.find(1)
+	for other in CornerOffice.PANES:
+		var spot := o.behind(b.pos.x / 1000.0)
+		check(absf(CornerOffice.PANES[pane].x - spot) <= absf(other.x - spot), "the wrong window cracked")
+	for lasting: Node3D in o._floor_cracks + o._cracks + o._branches + [o._puddle]:
+		check(lasting.get_parent() == o._wall, "%s slides across the painting when the camera moves" % lasting)
+	fight()
+	check(not o._spilled and o._damage.max() == 0, "a new match starts in a damaged office")
 
 
 func _impact() -> void:

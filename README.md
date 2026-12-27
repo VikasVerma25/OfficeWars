@@ -45,4 +45,4 @@ No permission is given to reuse the code, artwork or audio.
 - `scripts/view/`: figures, arena, camera, effects, HUD.
 - `web/`: the loading page and its pictures.
 - `scripts/game/`: menus, match flow, input, CPU opponent.
-- `docs/`: design, combat system, architecture, roadmap, [HUD artwork](docs/HUD_ASSETS.md), [sounds and music](docs/AUDIO_ASSETS.md), and [the approved look](docs/APPROVED_LOOK.md).
+- `docs/`: design, combat system, architecture, roadmap, [HUD artwork](docs/HUD_ASSETS.md), [sounds and music](docs/AUDIO_ASSETS.md), [arenas](docs/ARENAS.md), and [the approved look](docs/APPROVED_LOOK.md).

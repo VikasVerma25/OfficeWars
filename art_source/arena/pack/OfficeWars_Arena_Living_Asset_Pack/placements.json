@@ -1,0 +1,210 @@
+{
+  "reference": "C:/dev/OfficeWars/assets/art/arena.jpg",
+  "reference_dimensions": [
+    1672,
+    941
+  ],
+  "coordinates": "All x/y positions refer to source art pixels (top-left origin, y positive down). Use manifest normalized pivots. Suggested starting points, not gameplay-verified positions.",
+  "backdrop_width_world": 17,
+  "groups": {
+    "skyline": {
+      "mask": "masks/sky_motion_mask.png",
+      "suggested_path": [
+        {
+          "asset": "airliner",
+          "from": [
+            -100,
+            305
+          ],
+          "to": [
+            1772,
+            285
+          ],
+          "duration_sec": 20,
+          "display_width_range_px": [
+            50,
+            90
+          ],
+          "interval_sec": [
+            45,
+            80
+          ]
+        },
+        {
+          "asset": "distant_bird",
+          "from": [
+            -30,
+            335
+          ],
+          "to": [
+            1702,
+            315
+          ],
+          "duration_sec": 13,
+          "count": [
+            1,
+            3
+          ],
+          "display_width_range_px": [
+            15,
+            25
+          ],
+          "interval_sec": [
+            18,
+            35
+          ]
+        },
+        {
+          "asset": "sunset_cloud_wisp",
+          "from": [
+            540,
+            230
+          ],
+          "to": [
+            790,
+            230
+          ],
+          "duration_sec": 30,
+          "alpha": 0.16
+        }
+      ],
+      "note": "Sky path intentionally intersects mullion/skyline masks; clip sprite alpha using backdrop UV. Flip visual direction for return pass; avoid 100% opacity."
+    },
+    "glass": {
+      "mask": "masks/glass_pane_mask.png",
+      "safe_centers": [
+        [
+          555,
+          350
+        ],
+        [
+          660,
+          380
+        ],
+        [
+          755,
+          355
+        ],
+        [
+          920,
+          330
+        ],
+        [
+          1030,
+          360
+        ],
+        [
+          1156,
+          355
+        ]
+      ],
+      "note": "Use nearest safe pane to heavy impact, not hit coordinates directly. One base and one branch per pane; never draw cracks over fighters or full-height columns."
+    },
+    "existing_plants": {
+      "mask": "masks/foliage_sway_mask.png",
+      "roots": [
+        {
+          "name": "left_tall_palm",
+          "position": [
+            174,
+            495
+          ],
+          "optional_components": [
+            "palm_frond_left",
+            "palm_frond_right"
+          ]
+        },
+        {
+          "name": "left_planter_bush",
+          "position": [
+            452,
+            571
+          ],
+          "optional_components": [
+            "broad_spray_left",
+            "broad_spray_right"
+          ]
+        },
+        {
+          "name": "right_planter_bush",
+          "position": [
+            1208,
+            571
+          ],
+          "optional_components": [
+            "broad_spray_left",
+            "broad_spray_right"
+          ]
+        },
+        {
+          "name": "right_cabinet_plant",
+          "position": [
+            1625,
+            325
+          ],
+          "optional_components": [
+            "broad_spray_left",
+            "broad_spray_right"
+          ]
+        }
+      ],
+      "note": "Use existing foliage mask first. If add separate fronds use small tip overlays and adjust stem pivots visually. A full new bush needs a localized clean plate or free area."
+    },
+    "desk_props": {
+      "candidate_mounts": [
+        {
+          "asset": "coffee_steam",
+          "position": [
+            108,
+            505
+          ],
+          "note": "Existing cup near left monitor; no duplicate mug necessary."
+        },
+        {
+          "asset": "executive_duck",
+          "position": [
+            1572,
+            346
+          ],
+          "note": "Right cabinet edge, scale down if adjacent plant overlaps."
+        },
+        {
+          "asset": "coffee_mug",
+          "position": [
+            1547,
+            522
+          ],
+          "note": "Optional new cup near right desk edge; use only if clear."
+        },
+        {
+          "asset": "desk_fan_cage",
+          "position": [
+            1550,
+            477
+          ],
+          "note": "Example hub on right desk; align stand bottom to desktop, only after checking free space."
+        },
+        {
+          "asset": "desk_fan_rotor",
+          "position": [
+            1550,
+            477
+          ],
+          "note": "Same hub as cage, behind cage."
+        },
+        {
+          "asset": "desk_phone",
+          "position": [
+            30,
+            527
+          ],
+          "note": "Alternative small prop, check monitor overlap; don't install every candidate at once."
+        }
+      ],
+      "note": "Stickers, stapler, paper stack, existing chair and trophy are optional additions/replacements. Do not render a duplicate over baked furniture unless the original has been locally cleaned; use free desk/cabinet positions or animation of existing art."
+    },
+    "environment_reaction": {
+      "note": "Use actual game-world fighter feet for dust, floor shock ring and floor crack, not art positions. Near-wall reaction points may be mapped to closest existing backdrop anchor. Read presentation events land/hit/ultimate_end/round_end."
+    }
+  }
+}

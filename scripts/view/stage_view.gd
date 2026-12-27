@@ -15,28 +15,6 @@ const MUSIC := {
 	&"defeat": preload("res://assets/audio/music/defeat.ogg"),
 }
 
-## Wide enough to fill the view at the furthest zoom and camera position.
-const BACKDROP_WIDTH := 17.0
-
-const BACKDROP := """
-shader_type spatial;
-render_mode unshaded, shadows_disabled;
-uniform sampler2D art : source_color, filter_linear_mipmap;
-uniform float dark = 0.0;
-uniform float corruption = 0.0;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
-void fragment() {
-	vec2 uv = UV;
-	uv.x += (hash(vec2(floor(UV.y * 36.0), floor(TIME * 2.0))) - 0.5) * 0.08 * corruption;
-	vec3 c = texture(art, uv).rgb * vec3(0.8, 0.8, 0.86);
-	// Blocks of the office lose their texture. Changes slowly: fast full-screen flicker is unsafe.
-	if (hash(floor(UV * vec2(32.0, 18.0)) + floor(TIME * 1.5)) < corruption * 0.4) {
-		c = mod(floor(UV.x * 128.0) + floor(UV.y * 72.0), 2.0) < 1.0 ? vec3(0.02) : vec3(0.5, 0.0, 0.45);
-	}
-	ALBEDO = c * mix(1.0, 0.28, dark);
-}
-"""
-
 ## Soft contact shadow: two triangles, no texture, no shadow map.
 const SHADOW := """
 shader_type spatial;
@@ -64,8 +42,7 @@ var _next_player := 0
 var _music := AudioStreamPlayer.new()
 var _shots: Array[Node3D] = []
 var _boxes: MeshInstance3D
-var _backdrop: MeshInstance3D
-var _backdrop_paint := ShaderMaterial.new()
+var _office := CornerOffice.new()
 var _ultimate := UltimateView.new()
 var _mood := Vector2.ZERO  ## how dark and how corrupted the office looks
 var _shadows: Array[MeshInstance3D] = []
@@ -195,6 +172,10 @@ void fragment() {
 	return node
 
 
+func react(e: Dictionary, sim: CombatSim) -> void:
+	_office.react(e, sim)
+
+
 func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
 
@@ -216,11 +197,8 @@ func draw(delta: float, views: Array[FighterView], sim: CombatSim) -> void:
 	_shake = maxf(_shake - delta * 0.9, 0.0)
 	var jolt := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * _shake * 2.0
 	_camera.position = Vector3(_look.x + jolt.x, _look.y + jolt.y, _distance)
-	# Follows the camera most of the way, which reads as a distant wall.
-	_backdrop.position.x = _look.x * 0.72
 	_mood = _mood.lerp(_ultimate.draw(sim, views), 1.0 - exp(-12.0 * delta))
-	_backdrop_paint.set_shader_parameter(&"dark", _mood.x)
-	_backdrop_paint.set_shader_parameter(&"corruption", _mood.y)
+	_office.draw(delta, _look.x, _distance, _mood, sim)
 	for i in 2:
 		views[i].corrupt(_mood.y if star == 1 - i else 0.0)
 		_ground(i, views[i], delta)
@@ -344,17 +322,7 @@ func _build_arena() -> void:
 	sunset.light_energy = 0.7
 	add_child(sunset)
 
-	_backdrop = MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(BACKDROP_WIDTH, BACKDROP_WIDTH * 941.0 / 1672.0)
-	_backdrop_paint.shader = Shader.new()
-	_backdrop_paint.shader.code = BACKDROP
-	_backdrop_paint.set_shader_parameter(&"art", load("res://assets/art/arena.jpg"))
-	quad.material = _backdrop_paint
-	_backdrop.mesh = quad
-	# The painted floor meets its wall 69% of the way down: put that line at floor height.
-	_backdrop.position = Vector3(0, quad.size.y * 0.19, -3)
-	add_child(_backdrop)
+	add_child(_office)
 	var floor_quad := QuadMesh.new()
 	floor_quad.orientation = PlaneMesh.FACE_Y
 	floor_quad.size = Vector2(2, 2)
