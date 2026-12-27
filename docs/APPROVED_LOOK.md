@@ -7,7 +7,7 @@ Approved on 27 December 2026. Keep all of this in later work. `tests/test_look.g
 - Fighters are the drawings themselves (`SpriteFigure`).
 - **A drawing is never bent or stretched.** It tilts as a whole from the feet. Squash stays within about 10%.
 - **Size stays constant.** The head is the same size in every drawing (`RESIZE`), attackers don't step towards the camera, and the camera holds still until fighters are far apart.
-- **Each fighter has a personal height** and keeps it in every pose, within 5%: see "One size" in [characters/README.md](characters/README.md).
+- **Each fighter has a personal height** and keeps it in every pose, within 2.5%: see "One size" in [characters/README.md](characters/README.md).
 - Bodies are solid: no see-through clothes left over from cutting out the background.
 
 ## Movement

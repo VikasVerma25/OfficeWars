@@ -511,9 +511,14 @@ func _morgan_keeps_one_size() -> void:
 		var size := float(image.get_used_rect().size.x)
 		if picture in standing:
 			size = SpriteFigure.FEET_Y - _hair(image)
-		check(absf(size / MorganFigure.HEIGHT - 1) < 0.05, "%s is %.0f pixels tall, Morgan is %.0f" % [picture, size, MorganFigure.HEIGHT])
+		# Pointed toes and a head thrown back really do make a body longer.
+		var allowed := 0.05 if picture in [&"jump", &"ult_sky"] else 0.025
+		check(absf(size / MorganFigure.HEIGHT - 1) < allowed, "%s is %.0f pixels tall, Morgan is %.0f" % [picture, size, MorganFigure.HEIGHT])
+	# Swapped on the spot while Morgan stands and checks the watch, so even a small step shows.
+	var glance := (SpriteFigure.FEET_Y - _hair(_on_canvas(&"light_end"))) / (SpriteFigure.FEET_Y - _hair(_on_canvas(&"idle")))
+	check(absf(glance - 1) < 0.01, "Morgan changes size when checking the watch: %.3f" % glance)
 	# Bent and airborne poses have no full height to measure. These were matched to the guard's head.
-	var bent := {&"crouch": 366, &"block_low": 331, &"get_up": 374, &"tired": 454, &"hurt_body": 423, &"fall": 266,
+	var bent := {&"crouch": 366, &"block_low": 331, &"get_up": 374, &"tired": 470, &"hurt_body": 423, &"fall": 266,
 		&"heavy_wind": 428, &"heavy_hit": 401, &"heavy_end": 388, &"rising_wind": 376, &"air_wind": 426, &"air_hit": 294,
 		&"air_end": 299, &"throw_hit": 398, &"special_hit": 444, &"special_forward_wind": 432, &"special_forward_hit": 376, &"ult_point": 254,
 		&"taunt": 450}

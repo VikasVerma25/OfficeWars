@@ -47,13 +47,17 @@ POSES = {
 # The drawings on a sheet are not equally big. This corrects each one, from its head and its body measured against the guard.
 # A new or redrawn pose must be measured again: see "One size" in docs/characters/README.md.
 FIT = {
-    "jump": 1.06, "crouch": 0.97, "block_low": 0.95, "hurt": 0.95, "hurt_body": 0.915, "fall": 0.96, "down": 0.98, "get_up": 0.89,
-    "light_wind": 0.98, "light_hit": 0.98, "light_end": 0.98, "heavy_wind": 0.95, "heavy_hit": 0.915, "heavy_end": 0.885,
-    "low_wind": 0.98, "low_hit": 0.96, "low_end": 0.98, "rising_wind": 0.985, "rising_hit": 1.145, "rising_end": 1.025,
-    "air_wind": 0.95, "air_hit": 0.915, "air_end": 0.965, "throw_wind": 0.94, "throw_hit": 0.915, "throw_end": 0.95,
-    "special_wind": 0.98, "special_hit": 0.93, "special_forward_wind": 0.93, "special_forward_hit": 0.87,
+    "walk_b": 1.013,
+    "tired": 1.034,
+    "walk_pass": 1.024,
+    "walk_a": 1.015,
+    "jump": 1.06, "crouch": 0.97, "block_low": 0.95, "hurt": 0.977, "hurt_body": 0.915, "fall": 0.96, "down": 0.98, "get_up": 0.89,
+    "light_wind": 1.006, "light_hit": 1.008, "light_end": 1.015, "heavy_wind": 0.95, "heavy_hit": 0.915, "heavy_end": 0.885,
+    "low_wind": 0.98, "low_hit": 0.977, "low_end": 0.98, "rising_wind": 0.985, "rising_hit": 1.145, "rising_end": 1.066,
+    "air_wind": 0.95, "air_hit": 0.915, "air_end": 0.965, "throw_wind": 0.94, "throw_hit": 0.915, "throw_end": 0.93,
+    "special_wind": 1.002, "special_hit": 0.93, "special_forward_wind": 0.93, "special_forward_hit": 0.87,
     "special_down_wind": 0.93, "special_down_hit": 0.935,
-    "intro": 1.02, "taunt": 0.945, "win": 1.0, "lose": 0.73,
+    "intro": 1.003, "taunt": 0.945, "win": 1.0, "lose": 0.73,
 }
 EFFECTS = ["sticky_note", None, "clock", None, None, "papers", "invite", "clock_hands"]
 FACES = ["neutral", "smug", "angry", "hurt", "shocked", "triumphant", "fake_smile"]
