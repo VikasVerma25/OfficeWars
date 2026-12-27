@@ -16,7 +16,7 @@
 - Basic impact: flash, spark, camera kick, a few temporary sounds.
 - A browser build passing W1, and measurements for W2, W4, W5 and W8.
 
-**Not included:** meter, ultimates, parry, Stress, voices, models, cinematics.
+**Not included:** meter, ultimates, parry, Stress, voices, finished characters, cinematics.
 
 Why these two specials: the Deadline forces the Developer to attack, and the trap punishes careless attacking. That tension is the smallest honest test of "the joke is the mechanic".
 
@@ -55,8 +55,6 @@ HR and QA come first in Stage 5 because they reuse statuses and counters already
 
 Fighters are the drawings themselves, one per pose, moved by `SpriteFigure` (leaning, squashing, tumbling, bouncing, after-images). More drawings per move make it smoother.
 
-- `Devin_3D_gameplay_v1` was tried in the game and set aside: low texture detail, no moving face or fingers, stiff clips. The code is kept in `art_source/devin/cut/model_view/`.
-- 3D is worth another try only with a hand-finished model: fingers, facial shapes, 2K or better textures and fighting-game animation.
 - Night-Shift Devin (red and gold) is a permanent second version. Until Morgan has drawings, playing Devin always faces them.
 - The approved look is described in [APPROVED_LOOK.md](APPROVED_LOOK.md) and protected by `tests/test_look.gd`.
 
@@ -81,7 +79,7 @@ Fighters are the drawings themselves, one per pose, moved by `SpriteFigure` (lea
 
 1. Players accept simple inputs in place of motion commands.
 2. A 240-frame (4-second) Deadline creates pressure rather than annoyance.
-3. Single-threaded web export holds 60 fps with two skinned characters.
+3. Single-threaded web export holds 60 fps with two drawn fighters and a living arena.
 4. Each character can have their own movement without the code growing out of hand.
 5. Face textures are expressive enough for close-up cinematics.
 6. International players understand POSH (India's workplace-harassment law). The name may need a short on-screen expansion or a regional alternative.

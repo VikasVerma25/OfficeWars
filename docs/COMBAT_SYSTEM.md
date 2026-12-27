@@ -96,7 +96,7 @@ The classes in `scripts/combat/` are the reference:
 
 Matchup rows and general effect operations are added in Stage 2, when a move first needs them.
 
-Views look up poses, sounds and projectile models by id. A missing one logs an error, and a missing projectile model also shows as bright magenta, so nothing is silently substituted.
+Views look up poses, sounds and projectile pictures by id. A missing one logs an error, and a missing projectile picture also shows as bright magenta, so nothing is silently substituted.
 
 ### Example: the Deadline needs no special code
 

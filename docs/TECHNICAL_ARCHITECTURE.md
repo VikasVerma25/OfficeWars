@@ -10,7 +10,7 @@ Checked against the Godot 4.8 documentation (its "stable" version on 2026-12-26)
 | Compatibility renderer from day one, on desktop too | It is the only renderer that works on web; using another would hide problems |
 | Single-threaded web export | The default and recommended option. It needs no special server headers and works better on Safari |
 | Default web audio (Sample mode) | Low latency, which punches need |
-| glTF (`.glb`) for characters | Native Godot import, clean Blender export |
+| Characters are drawings, one per pose (`SpriteFigure`) | Matches the title art, small download, quick to add moves |
 
 ### What the web renderer changes
 
@@ -89,9 +89,9 @@ Done with the first prototype, **before** any art is commissioned. Pass marks ar
 
 | # | Experiment | Pass mark | If it fails |
 |---|---|---|---|
-| W1 | Export an empty 3D scene and open it from a real host | Runs in Chrome, Edge and Firefox with no console errors | Stop and fix before anything else |
+| W1 | Export an empty scene and open it from a real host | Runs in Chrome, Edge and Firefox with no console errors | Stop and fix before anything else |
 | W2 | Film key press to on-screen reaction, desktop vs browser | Browser adds no more than 2 frames (33 ms) | Tune startup frames, revisit VSync |
-| W3 | Two budget-sized skinned models, glow, 500 particles, fullscreen glitch shader | 60 fps on integrated graphics, worst 1% of frames under 25 ms | Cut glow, then particles, then polygons |
+| W3 | Two drawn fighters, glow, 500 particles, fullscreen glitch shader | 60 fps on integrated graphics, worst 1% of frames under 25 ms | Cut glow, then particles, then arena effects |
 | W4 | 10 overlapping sounds, cross-faded music, first sound after a click | No audible delay, crackle or drift | Stream mode for music only |
 | W5 | Heavy load, then check the simulation | Game slows evenly; same inputs give the same state hash as desktop | Limit catch-up steps |
 | W6 | First-use effects during a fight | No visible hitch on the first special | Render every effect once behind the loading screen |
@@ -103,7 +103,7 @@ Done with the first prototype, **before** any art is commissioned. Pass marks ar
 | # | Result |
 |---|---|
 | W1 | Chrome, Edge and Firefox run it with no console errors. Not yet tried from a real host |
-| W3 | Placeholder characters in the painted arena, integrated AMD graphics: about 59 fps in Chrome, Edge and Firefox, worst 1% about 17 ms. Repeat with real models |
+| W3 | Placeholder characters in the painted arena, integrated AMD graphics: about 59 fps in Chrome, Edge and Firefox, worst 1% about 17 ms. With drawn Devin and the living office (2026-12-27): about 60 fps in Chrome |
 | W5 | Fight results are identical on desktop and all three browsers. Heavy load not yet tried |
 | W6 | The first ultimate froze for 0.3–0.4 s. Effects and large letters are now drawn once behind the title screen |
 | W7 | About 11.8 MB with gzip, including drawn Devin and the ultimates |
@@ -121,4 +121,3 @@ Done with the first prototype, **before** any art is commissioned. Pass marks ar
 
 - [Godot: Exporting for the Web](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html)
 - [Godot: Overview of renderers](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html)
-- [Adobe community: Mixamo licensing FAQ](https://community.adobe.com/questions-696/mixamo-faq-licensing-royalties-ownership-eula-and-tos-589400)

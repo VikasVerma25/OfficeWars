@@ -1,6 +1,6 @@
 # OfficeWars
 
-A corporate 2.5D fighting game in Godot 4.8. Current state: **Deadline Duel**, the Stage 1 prototype: one player against the CPU, with placeholder characters.
+A corporate 2D fighting game with hand-drawn style fighters, made in Godot 4.8. Current state: one player against the CPU. Devin is finished; Morgan is still a placeholder figure.
 
 ## Play
 
@@ -34,9 +34,9 @@ It needs three secrets in GitHub under Settings > Secrets and variables > Action
 
 ## Original artwork and audio
 
-The source drawings, 3D models, sprite atlases and audio pack are not in this repository; `.gitignore` keeps them on the owner's computer. The finished pictures and sounds in `assets/` are all the game needs. The scripts in `art_source/tools/` only work with the originals.
+The source drawings, sprite atlases and audio pack are not in this repository; `.gitignore` keeps them on the owner's computer. The finished pictures and sounds in `assets/` are all the game needs. The scripts in `art_source/tools/` only work with the originals.
 
-No permission is given to reuse the code, artwork or audio.
+
 
 ## Where things are
 

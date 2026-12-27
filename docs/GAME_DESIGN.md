@@ -6,7 +6,7 @@ Status: proposal. Every number is a starting value for playtesting. Items marked
 
 ## 1. The game
 
-A side-view 1v1 fighter with 3D characters on a 2D plane. It aims for the weight, readability and drama of Street Fighter IV, with original characters, moves and presentation.
+A side-view 1v1 fighter with drawn characters. It aims for the weight, readability and drama of Street Fighter IV, with original characters, moves and presentation.
 
 **Pillars, in priority order**
 
