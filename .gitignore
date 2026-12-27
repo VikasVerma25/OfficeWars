@@ -2,3 +2,15 @@
 build/
 
 .vercel
+
+# Original artwork and audio stay on the owner's computer: only code and notes from art_source are public.
+/art_source/**
+!/art_source/**/
+!/art_source/**/*.py
+!/art_source/**/*.gd
+!/art_source/**/*.md
+!/art_source/**/*.json
+!/art_source/.gdignore
+/assets/art/OfficeWars_HUD_Asset_Pack/atlases/*.png
+/assets/art/OfficeWars_HUD_Asset_Pack/sprites/health_stages/*.png
+/assets/art/OfficeWars_HUD_Asset_Pack/sprites/portrait_states/*.png

@@ -1,6 +1,6 @@
 # Sounds and music
 
-The original pack is `art_source/audio/OfficeWars_Audio_Pack.zip`. `art_source/tools/audio.py` turns it into the files in `assets/audio`: it evens out the announcer's loudness, trims silence and compresses the music. `StageView` in `scripts/view/stage_view.gd` plays everything.
+The original pack is `art_source/audio/OfficeWars_Audio_Pack.zip`, kept on the owner's computer and not in git. `art_source/tools/audio.py` turns it into the files in `assets/audio`: it evens out the announcer's loudness, trims silence and compresses the music. `StageView` in `scripts/view/stage_view.gd` plays everything.
 
 ## Every arena has its own fight music
 

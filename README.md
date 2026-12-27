@@ -24,6 +24,12 @@ godot_console --headless --path . -s tests/test_look.gd
 
 The last one protects the approved look and movement. The first prints a fingerprint of simulated fights. Opening the browser build with `?selftest` prints the same value in the console; they must match.
 
+## Original artwork and audio
+
+The source drawings, 3D models, sprite atlases and audio pack are not in this repository; `.gitignore` keeps them on the owner's computer. The finished pictures and sounds in `assets/` are all the game needs. The scripts in `art_source/tools/` only work with the originals.
+
+No permission is given to reuse the code, artwork or audio.
+
 ## Where things are
 
 - `data/characters/*.tres`: all frame data, damage and hitboxes. Edit in the Godot Inspector.
