@@ -104,6 +104,17 @@ func draw(delta: float, alpha: float, frozen: bool) -> void:
 		_countdown.modulate = Color(1, 0.85, 0.3).lerp(Color(1, 0.15, 0.1), clampf(1.0 - left / 4.0, 0, 1))
 
 
+func footprint() -> Vector2:
+	if _sprite:
+		return _sprite.footprint()
+	return Vector2(0, 0.95 if fighter.state in [S.KNOCKDOWN, S.KO] else 0.5)
+
+
+## Metres between the fighter and the floor, including hops that only the drawing makes.
+func height() -> float:
+	return position.y + (maxf(_sprite.position.y, 0.0) if _sprite else 0.0)
+
+
 func _pose_name() -> StringName:
 	if fighter.attack:
 		var a := fighter.attack

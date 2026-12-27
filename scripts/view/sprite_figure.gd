@@ -25,6 +25,17 @@ const RESIZE: Dictionary[StringName, float] = {
 	&"throw_hit": 0.86, &"special_hit": 0.77, &"intro": 0.92, &"win": 0.76, &"down": 0.78,
 }
 
+## Where each drawing touches the floor: middle and half width in metres, before RESIZE. Measured between the outer
+## edges of the feet; airborne drawings use the body instead.
+const FOOTPRINT: Dictionary[StringName, Vector2] = {
+	&"idle": Vector2(0.03, 0.77), &"walk_a": Vector2(-0.03, 0.81), &"walk_b": Vector2(0.01, 0.58), &"crouch": Vector2(-0.01, 0.77),
+	&"jump": Vector2(0, 0.45), &"dash": Vector2(-0.3, 0.7), &"block": Vector2(-0.01, 0.76), &"hurt": Vector2(0, 0.69),
+	&"light_hit": Vector2(-0.01, 0.92), &"heavy_wind": Vector2(0, 0.85), &"heavy_hit": Vector2(0.04, 1.08),
+	&"low_hit": Vector2(0.4, 0.99), &"rising_hit": Vector2(-0.1, 0.45), &"air_hit": Vector2(0, 0.5),
+	&"throw_hit": Vector2(-0.14, 1.07), &"special_hit": Vector2(0.07, 0.95), &"intro": Vector2(-0.01, 0.63),
+	&"win": Vector2(0.05, 0.63), &"down": Vector2(0.14, 1.29), &"ultimate": Vector2(-0.02, 1.1),
+}
+
 ## Shared by fighters, their projectiles and their portraits, so one version always matches itself.
 const RECOLOUR := """
 uniform bool alternate = false;
@@ -213,6 +224,12 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 	_ghost_life = maxf(_ghost_life - moving, 0.0)
 	_ghost.visible = _ghost_life > 0.0
 	_ghost_shader.set_shader_parameter(&"opacity", _ghost_life * 3.0)
+
+
+## Middle and half width of the floor under the current drawing, in metres from the fighter's position.
+func footprint() -> Vector2:
+	var feet := FOOTPRINT[_picture]
+	return Vector2(_shift * signf(scale.x) + feet.x * scale.x, feet.y * absf(scale.x))
 
 
 ## The outgoing drawing fades behind the new one: a speed trail for attacks, a soft change otherwise.

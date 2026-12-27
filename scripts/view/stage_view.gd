@@ -37,6 +37,19 @@ void fragment() {
 }
 """
 
+## Soft contact shadow: two triangles, no texture, no shadow map.
+const SHADOW := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled;
+uniform vec3 tint : source_color = vec3(0.11, 0.03, 0.13);  // dark plum
+instance uniform float opacity = 0.7;
+instance uniform float softness = 0.65;  // share of the radius that fades out
+void fragment() {
+	ALBEDO = tint;
+	ALPHA = opacity * (1.0 - smoothstep(1.0 - softness, 1.0, length(UV * 2.0 - 1.0)));
+}
+"""
+
 var show_boxes := false
 
 var _camera: Camera3D
@@ -56,6 +69,9 @@ var _backdrop_paint := ShaderMaterial.new()
 var _ultimate := UltimateView.new()
 var _mood := Vector2.ZERO  ## how dark and how corrupted the office looks
 var _shadows: Array[MeshInstance3D] = []
+var _landing: Array[float] = [0.0, 0.0]  ## 1 on touching the floor, then back to 0
+var _in_air: Array[bool] = [false, false]
+var _feet: Array[float] = [0.0, 0.0]  ## middle of each shadow, from the fighter's position
 
 
 func _ready() -> void:
@@ -207,10 +223,28 @@ func draw(delta: float, views: Array[FighterView], sim: CombatSim) -> void:
 	_backdrop_paint.set_shader_parameter(&"corruption", _mood.y)
 	for i in 2:
 		views[i].corrupt(_mood.y if star == 1 - i else 0.0)
-		_shadows[i].position = Vector3(views[i].position.x, 0.0, 0)
-		_shadows[i].scale = Vector3.ONE * (1.0 / (1.0 + views[i].position.y * 0.6))
+		_ground(i, views[i], delta)
 	_draw_projectiles(delta, sim)
 	_draw_boxes(sim)
+
+
+## The shadow follows the feet, spreads and fades with height, and tightens for a moment on landing.
+func _ground(i: int, view: FighterView, delta: float) -> void:
+	var height := view.height()
+	var in_air := height > 0.05
+	_landing[i] = 1.0 if _in_air[i] and not in_air else move_toward(_landing[i], 0.0, delta * 5.0)
+	_in_air[i] = in_air
+	var away := clampf(height / 1.6, 0.0, 1.0)
+	var feet := view.footprint()
+	var lying := view.fighter.state in [FighterState.S.KNOCKDOWN, FighterState.S.KO]
+	var size := Vector3(feet.y * 1.5 * (1.0 + 0.3 * away), 1, 0.36 if lying else 0.5) * (1.0 - 0.15 * _landing[i])
+	var shadow := _shadows[i]
+	var weight := 1.0 - exp(-22.0 * delta)
+	_feet[i] = lerpf(_feet[i], feet.x, weight)
+	shadow.position = Vector3(view.position.x + _feet[i], 0.0, 0.2)
+	shadow.scale = shadow.scale.lerp(size, weight)
+	shadow.set_instance_shader_parameter(&"opacity", lerpf(0.7, 0.25, away) + 0.2 * _landing[i])
+	shadow.set_instance_shader_parameter(&"softness", lerpf(0.65, 1.0, away))
 
 
 func _draw_projectiles(delta: float, sim: CombatSim) -> void:
@@ -321,16 +355,18 @@ func _build_arena() -> void:
 	# The painted floor meets its wall 69% of the way down: put that line at floor height.
 	_backdrop.position = Vector3(0, quad.size.y * 0.19, -3)
 	add_child(_backdrop)
+	var floor_quad := QuadMesh.new()
+	floor_quad.orientation = PlaneMesh.FACE_Y
+	floor_quad.size = Vector2(2, 2)
+	var dark := ShaderMaterial.new()
+	dark.shader = Shader.new()
+	dark.shader.code = SHADOW
+	floor_quad.material = dark
 	for n in 2:
 		var shadow := MeshInstance3D.new()
-		var disc := CylinderMesh.new()
-		disc.top_radius = 0.45
-		disc.bottom_radius = 0.45
-		disc.height = 0.004
-		var dark := _flat(Color(0.02, 0.01, 0.06, 0.5), true)
-		dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		disc.material = dark
-		shadow.mesh = disc
+		shadow.mesh = floor_quad
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		shadow.sorting_offset = -1.0  # behind both fighters
 		add_child(shadow)
 		_shadows.append(shadow)
 

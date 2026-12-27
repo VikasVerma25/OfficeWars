@@ -28,7 +28,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement,
+	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement, _shadows,
 			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate]:
 		var before := failures
 		test.call()
@@ -201,6 +201,31 @@ func _movement() -> void:
 
 
 # --- Effects ----------------------------------------------------------------
+
+func _shadows() -> void:
+	for picture: StringName in SpriteFigure.DRAWN:
+		check(SpriteFigure.FOOTPRINT.has(picture), "no shadow size for %s" % picture)
+	fight()
+	var shadow: MeshInstance3D = game._stage._shadows[0]
+	var dark := func() -> float: return shadow.get_instance_shader_parameter(&"opacity")
+	var guard := shadow.scale
+	var guard_dark: float = dark.call()
+	var f: F = game.sim.fighters[0]
+	play(1, F.UP)
+	while f.pos.y < 900:
+		play(1)
+	check(dark.call() < guard_dark * 0.8, "the shadow does not fade in the air")
+	check(shadow.get_instance_shader_parameter(&"softness") > 0.8, "the shadow does not blur in the air")
+	while f.pos.y > 0:
+		play(1)
+	play(2)
+	check(dark.call() > guard_dark + 0.05, "landing does not darken the shadow")
+	play(40)
+	check(is_equal_approx(dark.call(), guard_dark) and absf(shadow.scale.x - guard.x) < 0.02, "the shadow does not settle after landing")
+	f.state = F.S.KO
+	play(60)
+	check(shadow.scale.x > guard.x * 1.1 and shadow.scale.z < guard.z * 0.8, "a fallen fighter's shadow is not wide and flat")
+
 
 func _impact() -> void:
 	fight()

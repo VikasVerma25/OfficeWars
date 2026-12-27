@@ -28,6 +28,13 @@ Approved on 27 December 2026. Keep all of this in later work. `tests/test_look.g
 - Camera shake, stronger on heavy hits.
 - Portraits change expression with the fight.
 
+## Shadows
+
+A soft, dark plum ellipse under each fighter (`StageView.SHADOW`): two triangles, no texture and no shadow map.
+
+- As wide as the feet in the current drawing (`SpriteFigure.FOOTPRINT`). A new drawing needs its feet measured.
+- Lighter and blurrier in the air, briefly tighter and darker on landing, wide and flat under a fallen fighter.
+
 ## Screen display (HUD)
 
 Approved on 27 December 2026. New artwork follows [HUD_ASSETS.md](HUD_ASSETS.md).
