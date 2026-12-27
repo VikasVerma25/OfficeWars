@@ -355,7 +355,7 @@ func draw(delta: float, sim: CombatSim) -> void:
 		_fill(_bars[i], i, width)
 		_bars[i].get_child(0).texture.atlas = HEALTH_LOW if low else HEALTH_FILL[i]
 		_bars[i].modulate = Color.WHITE.lerp(Color(1.5, 1.5, 1.5), 0.5 + 0.5 * sin(_time * 7.0)) if low else Color.WHITE
-		if f.combo == 0:
+		if f.combo == 0 or f.health == 0:
 			_fill(_ghosts[i], i, move_toward(_ghosts[i].size.x, width, delta * 400.0) if _ghosts[i].size.x > width else width)
 		_names[i].text = f.data.display_name
 		_portraits[i].texture = _face(f.data.id, _mood(sim, i))

@@ -284,6 +284,14 @@ func _hud_states() -> void:
 			check((bar.get_child(0).texture.atlas == Hud.HEALTH_LOW) == (part <= Hud.LOW), "wrong health colour at %s" % part)
 			check(hud._badges[i].visible == (part <= Hud.LOW), "wrong warning badge at %s" % part)
 		check(hud._wins[i].map(func(d: TextureRect) -> bool: return d.texture == Hud.QUARTER_WON[i]) == [true, false], "wrong quarters won")
+	# A knocked out fighter never leaves the combo that beat them.
+	for i in 2:
+		game.sim.fighters[i].health = 0
+		game.sim.fighters[i].combo = 1
+		hud._ghosts[i].size.x = Hud.FULL
+	play(90)
+	for i in 2:
+		check(hud._ghosts[i].size.x < 1.0, "a knocked out fighter's health bar does not empty")
 	check(hud._quarter.text == "Q3", "wrong quarter")
 	for wins in 3:
 		game.sim.fighters[0].wins = wins
