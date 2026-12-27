@@ -10,7 +10,7 @@ var failures := 0
 
 
 func _init() -> void:
-	for test: Callable in [_data, _advantage, _combo, _guard, _chain, _highlow, _throws, _deadline, _trap, _meter, _ultimate, _rounds, _walls, _determinism, _mirror, _no_infinites]:
+	for test: Callable in [_data, _advantage, _combo, _guard, _chain, _highlow, _throws, _deadline, _trap, _meter, _ultimate, _rounds, _after_the_round, _walls, _determinism, _mirror, _no_infinites]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -263,6 +263,35 @@ func _rounds() -> void:
 	sim.clock = 1
 	sim.step(0, 0)
 	check(sim.winner == -1 and sim.fighters[0].wins + sim.fighters[1].wins == 0, "equal health at time out is a draw")
+
+
+## Nothing left over from the fight may hurt anyone once the round is decided.
+func _after_the_round() -> void:
+	var sim := fight(3000)
+	sim.step(0, F.SPECIAL)
+	run(sim, 60)
+	sim.fighters[0].health = 10
+	sim.fighters[1].health = 0
+	sim.step(0, 0)
+	sim.projectiles[0].pos.x = sim.fighters[0].pos.x
+	run(sim, 60)
+	check(sim.winner == 0 and sim.fighters[0].health == 10, "the loser's trap hurt the winner")
+
+	sim = fight(1000)
+	sim.fighters[0].health = 500
+	sim.clock = 2
+	sim.step(F.LIGHT, 0)
+	run(sim, 60)
+	check(sim.winner == 1 and sim.fighters[1].health == 1000, "an attack landed after time ran out")
+
+	sim = fight(700)
+	sim.fighters[0].health = 500
+	sim.step(F.LIGHT | F.HEAVY, 0)
+	while sim.fighters[1].state != S.THROWN:
+		sim.step(0, 0)
+	sim.clock = 1
+	run(sim, 60)
+	check(sim.winner == 1 and sim.fighters[1].health == 1000 and sim.fighters[1].state == S.IDLE, "a throw finished after time ran out")
 
 
 func _walls() -> void:

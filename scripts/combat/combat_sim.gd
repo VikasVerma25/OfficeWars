@@ -108,8 +108,8 @@ func _step_fight() -> void:
 		_advance(i)
 	_move()
 	_step_projectiles()
-	_resolve_contacts()
-	if phase == Phase.FIGHT:
+	if phase == Phase.FIGHT:  # once the round is decided, nothing can hurt the winner
+		_resolve_contacts()
 		_step_statuses()
 		clock -= 1
 		_check_round_end()
@@ -442,7 +442,7 @@ func _apply_hit(i: int, hit: HitData, dir: int, melee: bool, blocked: bool) -> v
 		f.gain(METER_BLOCK)
 		_emit(&"block", 1 - i, {pos = _impact_point(foe, dir)})
 		return
-	if melee and f.attack and f.attack.cinematic and phase == Phase.FIGHT:
+	if melee and f.attack and f.attack.cinematic:
 		_start_cinematic(i)
 		return
 	_hurt(1 - i, hit, dir, true)
@@ -494,6 +494,9 @@ func _impact_point(f: FighterState, dir: int) -> Vector2i:
 
 
 func _finish_throw(i: int) -> void:
+	if phase != Phase.FIGHT and fighters[i].health > 0:
+		fighters[i].to_neutral()
+		return
 	var thrower := fighters[1 - i]
 	_hurt(i, thrower.data.attacks[&"throw"].hit, thrower.facing, true)
 	hitstop = maxi(hitstop, thrower.data.attacks[&"throw"].hit.hitstop)
