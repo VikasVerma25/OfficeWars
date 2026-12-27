@@ -1,0 +1,520 @@
+{
+  "character": "Morgan Gantt: The Deadline Overlord",
+  "game": "OfficeWars",
+  "game_id": "project_manager",
+  "height_m": 1.8,
+  "palette": {
+    "shirt": "#F1EDE4",
+    "tie": "#A3202E",
+    "trousers": "#3A2C27",
+    "effect": "#FFD23F"
+  },
+  "sheet_format": "PNG; opaque uniform blue backgrounds; reading order left to right, top to bottom.",
+  "counts": {
+    "master_figures": 1,
+    "full_body_action_poses": 48,
+    "expressions": 8,
+    "effect_objects": 8,
+    "image_files": 10
+  },
+  "status": "Generated production reference art; no 3D geometry or motion clips yet.",
+  "notes": [
+    "Grid cells are nominal and may not be safe for automatic cropping; inspect edge margins and use explicit sprite bounds before import.",
+    "Profile angle, character scale, silhouette and accessories are visually consistent but approximate. Some figures use a slight 3/4 profile and the smartwatch/hand roles may vary; confirm anatomical left before rigging.",
+    "Master is neutral A-pose with empty hands; use it as the canonical model identity. The action drawings are keyframe references, not a timed animation sequence or a rig.",
+    "Blue backgrounds are deliberate as in morgan.md, not transparent. Effects are kept as separate source images from the main character sheets; some pose drawings contain props/papers as specified.",
+    "Voice and audio are outside this image-art pack."
+  ],
+  "sheets": [
+    {
+      "file": "morgan_master.png",
+      "width_px": 1024,
+      "height_px": 1536,
+      "columns": 1,
+      "rows": 1,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "neutral_front_A_pose"
+        }
+      ],
+      "sha256": "8ed0ea9a5a3881a6a78c10f8816f80953c7e5206da78629e8bbc536df104f594"
+    },
+    {
+      "file": "morgan_move.png",
+      "width_px": 1774,
+      "height_px": 887,
+      "columns": 4,
+      "rows": 2,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "idle_guard"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "walk_heel_contact_a"
+        },
+        {
+          "index": 3,
+          "row": 1,
+          "column": 3,
+          "id": "walk_watch_check"
+        },
+        {
+          "index": 4,
+          "row": 1,
+          "column": 4,
+          "id": "walk_heel_contact_b"
+        },
+        {
+          "index": 5,
+          "row": 2,
+          "column": 1,
+          "id": "crouch"
+        },
+        {
+          "index": 6,
+          "row": 2,
+          "column": 2,
+          "id": "jump"
+        },
+        {
+          "index": 7,
+          "row": 2,
+          "column": 3,
+          "id": "dash"
+        },
+        {
+          "index": 8,
+          "row": 2,
+          "column": 4,
+          "id": "backdash"
+        }
+      ],
+      "sha256": "8081a6ee8726af1d2657e692856ecc704dad87728f8644b32e60f0fc4f67eff4"
+    },
+    {
+      "file": "morgan_react.png",
+      "width_px": 1774,
+      "height_px": 887,
+      "columns": 4,
+      "rows": 2,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "standing_guard"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "crouching_guard"
+        },
+        {
+          "index": 3,
+          "row": 1,
+          "column": 3,
+          "id": "head_hit"
+        },
+        {
+          "index": 4,
+          "row": 1,
+          "column": 4,
+          "id": "body_hit"
+        },
+        {
+          "index": 5,
+          "row": 2,
+          "column": 1,
+          "id": "airborne_knockback"
+        },
+        {
+          "index": 6,
+          "row": 2,
+          "column": 2,
+          "id": "knockdown"
+        },
+        {
+          "index": 7,
+          "row": 2,
+          "column": 3,
+          "id": "get_up_adjust_tie"
+        },
+        {
+          "index": 8,
+          "row": 2,
+          "column": 4,
+          "id": "exhausted_watch_check"
+        }
+      ],
+      "sha256": "93e39a61011294706099d1ae394871dd23e4923fda23af89f91252d09ee35641"
+    },
+    {
+      "file": "morgan_strikes_1.png",
+      "width_px": 1536,
+      "height_px": 1024,
+      "columns": 3,
+      "rows": 3,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "quick_ping_windup"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "quick_ping_contact"
+        },
+        {
+          "index": 3,
+          "row": 1,
+          "column": 3,
+          "id": "quick_ping_recovery"
+        },
+        {
+          "index": 4,
+          "row": 2,
+          "column": 1,
+          "id": "scope_creep_punch_windup"
+        },
+        {
+          "index": 5,
+          "row": 2,
+          "column": 2,
+          "id": "scope_creep_punch_contact"
+        },
+        {
+          "index": 6,
+          "row": 2,
+          "column": 3,
+          "id": "scope_creep_punch_recovery"
+        },
+        {
+          "index": 7,
+          "row": 3,
+          "column": 1,
+          "id": "trim_the_backlog_windup"
+        },
+        {
+          "index": 8,
+          "row": 3,
+          "column": 2,
+          "id": "trim_the_backlog_contact"
+        },
+        {
+          "index": 9,
+          "row": 3,
+          "column": 3,
+          "id": "trim_the_backlog_recovery"
+        }
+      ],
+      "sha256": "b050f9fb2d2b600105f229d9ddaf34a1ff413a1f2cf4a9c163aebc1e077bedde"
+    },
+    {
+      "file": "morgan_strikes_2.png",
+      "width_px": 1536,
+      "height_px": 1024,
+      "columns": 3,
+      "rows": 3,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "escalation_windup"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "escalation_contact"
+        },
+        {
+          "index": 3,
+          "row": 1,
+          "column": 3,
+          "id": "escalation_recovery"
+        },
+        {
+          "index": 4,
+          "row": 2,
+          "column": 1,
+          "id": "drop_in_meeting_windup"
+        },
+        {
+          "index": 5,
+          "row": 2,
+          "column": 2,
+          "id": "drop_in_meeting_contact"
+        },
+        {
+          "index": 6,
+          "row": 2,
+          "column": 3,
+          "id": "drop_in_meeting_recovery"
+        },
+        {
+          "index": 7,
+          "row": 3,
+          "column": 1,
+          "id": "quick_sync_reach"
+        },
+        {
+          "index": 8,
+          "row": 3,
+          "column": 2,
+          "id": "quick_sync_hip_toss"
+        },
+        {
+          "index": 9,
+          "row": 3,
+          "column": 3,
+          "id": "quick_sync_recovery"
+        }
+      ],
+      "sha256": "3c1cc32753316bf863896f9534fc9542512506d750805b6dd2a632591bd423d2"
+    },
+    {
+      "file": "morgan_specials.png",
+      "width_px": 1536,
+      "height_px": 1024,
+      "columns": 2,
+      "rows": 3,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "deadline_notice_prepare"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "deadline_notice_release"
+        },
+        {
+          "index": 3,
+          "row": 2,
+          "column": 1,
+          "id": "deadline_barrage_prepare"
+        },
+        {
+          "index": 4,
+          "row": 2,
+          "column": 2,
+          "id": "deadline_barrage_release"
+        },
+        {
+          "index": 5,
+          "row": 3,
+          "column": 1,
+          "id": "meeting_overload_prepare"
+        },
+        {
+          "index": 6,
+          "row": 3,
+          "column": 2,
+          "id": "meeting_overload_release"
+        }
+      ],
+      "sha256": "0b440ba6cc2774e5227325dac0bc9a22e9cfef498a8411271b41300846044a06"
+    },
+    {
+      "file": "morgan_ultimate.png",
+      "width_px": 1536,
+      "height_px": 1024,
+      "columns": 2,
+      "rows": 2,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "quarterly_review_apocalypse_glasses"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "quarterly_review_apocalypse_raise"
+        },
+        {
+          "index": 3,
+          "row": 2,
+          "column": 1,
+          "id": "quarterly_review_apocalypse_overhead"
+        },
+        {
+          "index": 4,
+          "row": 2,
+          "column": 2,
+          "id": "quarterly_review_apocalypse_point_down"
+        }
+      ],
+      "sha256": "7b7282a9a13ac68a3c95933cde72b267b4ab5d48ea485121d8b9672b95cafbf8"
+    },
+    {
+      "file": "morgan_story.png",
+      "width_px": 1536,
+      "height_px": 1024,
+      "columns": 2,
+      "rows": 2,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "intro_coffee_watch"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "taunt_any_blockers"
+        },
+        {
+          "index": 3,
+          "row": 2,
+          "column": 1,
+          "id": "victory"
+        },
+        {
+          "index": 4,
+          "row": 2,
+          "column": 2,
+          "id": "defeat"
+        }
+      ],
+      "sha256": "80f57b575ad885b99faf3de3f6baf8a5bfd71e43d38346a1bb613b4c83b03ec1"
+    },
+    {
+      "file": "morgan_effects.png",
+      "width_px": 1774,
+      "height_px": 887,
+      "columns": 4,
+      "rows": 2,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "sticky_note"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "clipboard"
+        },
+        {
+          "index": 3,
+          "row": 1,
+          "column": 3,
+          "id": "gold_clock"
+        },
+        {
+          "index": 4,
+          "row": 1,
+          "column": 4,
+          "id": "downward_chart_arrow"
+        },
+        {
+          "index": 5,
+          "row": 2,
+          "column": 1,
+          "id": "five_chart_columns"
+        },
+        {
+          "index": 6,
+          "row": 2,
+          "column": 2,
+          "id": "flying_papers"
+        },
+        {
+          "index": 7,
+          "row": 2,
+          "column": 3,
+          "id": "calendar_invite"
+        },
+        {
+          "index": 8,
+          "row": 2,
+          "column": 4,
+          "id": "clock_hands_impact"
+        }
+      ],
+      "sha256": "b86c0245192faf6f2a269916dd7ecbacf26e309635b5f8cbdc9b361bccb695e9"
+    },
+    {
+      "file": "morgan_faces.png",
+      "width_px": 1774,
+      "height_px": 887,
+      "columns": 4,
+      "rows": 2,
+      "poses": [
+        {
+          "index": 1,
+          "row": 1,
+          "column": 1,
+          "id": "neutral"
+        },
+        {
+          "index": 2,
+          "row": 1,
+          "column": 2,
+          "id": "smug"
+        },
+        {
+          "index": 3,
+          "row": 1,
+          "column": 3,
+          "id": "angry"
+        },
+        {
+          "index": 4,
+          "row": 1,
+          "column": 4,
+          "id": "hurt"
+        },
+        {
+          "index": 5,
+          "row": 2,
+          "column": 1,
+          "id": "shocked"
+        },
+        {
+          "index": 6,
+          "row": 2,
+          "column": 2,
+          "id": "triumphant"
+        },
+        {
+          "index": 7,
+          "row": 2,
+          "column": 3,
+          "id": "fake_smile"
+        },
+        {
+          "index": 8,
+          "row": 2,
+          "column": 4,
+          "id": "exhausted"
+        }
+      ],
+      "sha256": "fdda7c11ea791e1f821ede399cedd1ed55bec1f994972d48540b30147bf74871"
+    }
+  ]
+}
