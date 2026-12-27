@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+@font-face { font-family: Barlow; src: url(BarlowCondensed-ExtraBoldItalic.ttf); font-display: swap; }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #edf6ff; background: #0b0d1f; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+#status {
+	position: absolute; inset: 0; box-sizing: border-box; padding: 3vh 1rem;
+	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh;
+	background: linear-gradient(#0b0d1fcc, #0b0d1fcc), url(loading_background.webp) center / cover #0b0d1f;
+	font: 1.5rem/1.2 Barlow, "Arial Narrow", sans-serif; text-align: center;
+}
+#logo { width: min(34rem, 80vw); }
+#clock { height: 38vh; filter: drop-shadow(0 0 1.2rem #00e0d566); }
+#clock.done { animation: ring .12s linear 6 alternate; }
+#time { font-size: 2.4rem; color: #ffd66a; }
+#message { min-height: 1.2em; }
+#again { display: none; font: inherit; padding: .4rem 1.6rem; color: #10142c; background: #ffd66a; border: 0; border-radius: .3rem; cursor: pointer; }
+#again:focus-visible { outline: 3px solid #00e0d5; outline-offset: 3px; }
+#status.failed #again { display: block; }
+#status.failed #clock, #status.failed #time { display: none; }
+@keyframes ring { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { #clock.done { animation: none; } }
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+		<noscript>Your browser does not support JavaScript.</noscript>
+		<div id="status">
+			<img id="logo" src="loading_logo.webp" alt="OfficeWars">
+			<svg id="clock" viewBox="-110 -110 220 220" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+				<!-- Artwork for the clock body goes here as <image>; the hands stay drawn so they can move. -->
+				<circle r="104" fill="#2a2d4a" stroke="#0b0d1f" stroke-width="4"/>
+				<circle r="94" fill="none" stroke="#ffd66a" stroke-width="4"/>
+				<circle r="88" fill="#edf6ff"/>
+				<circle r="78" fill="none" stroke="#10142c" stroke-width="10" stroke-dasharray="4 36.84" stroke-dashoffset="2"/>
+				<line id="hour" y1="10" y2="-44" stroke="#10142c" stroke-width="9" stroke-linecap="round"/>
+				<line id="minute" y1="14" y2="-68" stroke="#d8353f" stroke-width="5" stroke-linecap="round"/>
+				<circle r="8" fill="#ffd66a" stroke="#10142c" stroke-width="3"/>
+			</svg>
+			<div id="time">9:00 AM</div>
+			<div id="message" role="status"></div>
+			<button id="again" onclick="location.reload()">Try again</button>
+		</div>
+		<script src="$GODOT_URL"></script>
+		<script>
+/* begin download */
+// Godot retries a download that fails to start, but waits forever for one that breaks off halfway.
+// This hands over a file only when it is complete, so a broken one counts as failed and Godot tries again (4 times).
+function completeDownloads(realFetch, sizes, onProgress, patience = 8000) {
+	const loaded = {}, tries = {};
+	return async function (file, options) {
+		const size = sizes[file];
+		if (!size) {
+			return realFetch(file, options);
+		}
+		tries[file] = (tries[file] || 0) + 1;
+		const abort = new AbortController();
+		let timer;
+		const wait = () => {
+			clearTimeout(timer);
+			timer = setTimeout(() => abort.abort(), patience);
+		};
+		try {
+			wait();
+			const response = await realFetch(file, { ...options, signal: abort.signal });
+			if (!response.ok) {
+				throw new Error(`${file}: ${response.status}`);
+			}
+			const chunks = [], reader = response.body.getReader();
+			let got = 0;
+			for (let part; !(part = await reader.read()).done;) {
+				wait();
+				chunks.push(part.value);
+				got += part.value.length;
+				loaded[file] = Math.max(loaded[file] || 0, got);  // the clock never runs backwards
+				onProgress(loaded, Math.max(...Object.values(tries)));
+			}
+			if (got !== size) {
+				throw new Error(`${file}: ${got} of ${size} bytes`);
+			}
+			return new Response(new Blob(chunks), { headers: { 'Content-Type': file.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' } });
+		} finally {
+			clearTimeout(timer);
+		}
+	};
+}
+/* end download */
+
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const JOKES = ['Reheating yesterday\u2019s coffee', 'Replying all', 'Looking for a free meeting room', 'Unjamming the printer',
+	'Circling back', 'Updating the update about the update', 'Finding out who took the stapler', 'Pretending to read the handbook'];
+
+(function () {
+	const get = (id) => document.getElementById(id);
+	const total = Object.values(GODOT_CONFIG.fileSizes).reduce((a, b) => a + b, 0);
+	let joke = Math.floor(Math.random() * JOKES.length);
+	let retrying = false;
+
+	function setClock(part) {
+		const minutes = Math.round(480 * part);  // 9:00 AM to 5:00 PM
+		const hour = 9 + Math.floor(minutes / 60);
+		get('hour').setAttribute('transform', `rotate(${270 + minutes / 2})`);
+		get('minute').setAttribute('transform', `rotate(${minutes * 6})`);
+		get('time').textContent = `${hour > 12 ? hour - 12 : hour}:${String(minutes % 60).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+		get('clock').setAttribute('aria-valuenow', Math.round(part * 100));
+	}
+
+	function nextJoke() {
+		if (!retrying) {
+			get('message').textContent = JOKES[joke++ % JOKES.length] + '\u2026';
+		}
+	}
+
+	function fail(text) {
+		clearInterval(jokes);
+		get('status').className = 'failed';
+		get('message').textContent = text;
+	}
+
+	setClock(0);
+	nextJoke();
+	const jokes = setInterval(nextJoke, 2500);
+	window.fetch = completeDownloads(window.fetch.bind(window), GODOT_CONFIG.fileSizes, (loaded, tries) => {
+		const part = Object.values(loaded).reduce((a, b) => a + b, 0) / total;
+		setClock(part);
+		retrying = tries > 1 && part < 1;
+		if (retrying) {
+			get('message').textContent = `The connection put us on hold. Trying again (${tries} of 4)\u2026`;
+		}
+		if (part === 1) {
+			get('clock').setAttribute('class', 'done');
+		}
+	});
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length) {
+		fail('This browser can\u2019t run the game. Missing: ' + missing.join(', '));
+		return;
+	}
+	new Engine(GODOT_CONFIG).startGame().then(() => {
+		clearInterval(jokes);
+		get('status').remove();
+	}, (error) => {
+		console.error(error);
+		fail('We lost the connection to the office.');
+	});
+}());
+		</script>
+	</body>
+</html>
