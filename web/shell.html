@@ -17,16 +17,28 @@ body { color: #edf6ff; background: #0b0d1f; overflow: hidden; touch-action: none
 	font: 1.5rem/1.2 Barlow, "Arial Narrow", sans-serif; text-align: center;
 }
 #logo { width: min(34rem, 80vw); }
-#clock { height: 48vh; filter: drop-shadow(0 0 1.2rem #00e0d566); }
+#clock { position: relative; height: 48vh; aspect-ratio: 746 / 962; filter: drop-shadow(0 0 1.2rem #00e0d566); }
+#clock svg { display: block; height: 100%; }
+/* Starting the game freezes the page. Only transform and opacity animations keep running then, so the second hand
+   and the messages below use nothing else. */
+#second {
+	position: absolute; left: 49.4%; top: 31%; width: 1%; height: 20.8%; border-radius: 99px; background: #00a39b;
+	transform-origin: 50% 100%; will-change: transform; animation: sweep 4s linear infinite;
+}
+@keyframes sweep { to { transform: rotate(360deg); } }
 #clock.done { animation: ring .1s linear 6 alternate; }
 #time { font-size: 62px; fill: #10142c; }
-#message { min-height: 1.2em; }
+#message { position: relative; min-height: 1.2em; width: 100%; }
+#message span { position: absolute; inset: 0; opacity: 0; will-change: opacity; animation: say 3s linear; }
+#message span:last-child { animation: arrive .3s linear forwards; }
+@keyframes say { 0%, 100% { opacity: 0; } 8%, 92% { opacity: 1; } }
+@keyframes arrive { to { opacity: 1; } }
 #again { display: none; font: inherit; padding: .4rem 1.6rem; color: #10142c; background: #ffd66a; border: 0; border-radius: .3rem; cursor: pointer; }
 #again:focus-visible { outline: 3px solid #00e0d5; outline-offset: 3px; }
 #status.failed #again { display: block; }
 #status.failed #clock { display: none; }
 @keyframes ring { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-@media (prefers-reduced-motion: reduce) { #clock.done { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #clock.done, #second { animation: none; } }
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -36,7 +48,8 @@ body { color: #edf6ff; background: #0b0d1f; overflow: hidden; touch-action: none
 		<div id="status">
 			<img id="logo" src="loading_logo.webp" alt="OfficeWars">
 			<!-- In the pixels of the original 1024 x 1024 artwork. The dial's centre is 512, 512. -->
-			<svg id="clock" viewBox="140 14 746 962" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+			<div id="clock">
+			<svg viewBox="140 14 746 962" id="dial" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
 				<image href="loading_clock.webp" x="140" y="14" width="746" height="962"/>
 				<g transform="translate(512 512)" stroke-linecap="round">
 					<line id="hour" y1="30" y2="-125" stroke="#10142c" stroke-width="24"/>
@@ -45,6 +58,8 @@ body { color: #edf6ff; background: #0b0d1f; overflow: hidden; touch-action: none
 				</g>
 				<text id="time" x="513" y="910" text-anchor="middle">9:00 AM</text>
 			</svg>
+			<div id="second"></div>
+			</div>
 			<div id="message" role="status"></div>
 			<button id="again" onclick="location.reload()">Try again</button>
 		</div>
@@ -98,6 +113,10 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const JOKES = ['Reheating yesterday\u2019s coffee', 'Replying all', 'Looking for a free meeting room', 'Unjamming the printer',
 	'Circling back', 'Updating the update about the update', 'Finding out who took the stapler', 'Pretending to read the handbook'];
 
+// Shown one after another, 3 seconds each, while the game starts. The last one stays.
+const FREEZE = ['Setting up your desk', 'Adjusting your chair', 'Printing your name badge', 'Assigning you a locker nobody can open',
+	'Introducing you to everyone twice', 'The first day is always the longest'];
+
 (function () {
 	const get = (id) => document.getElementById(id);
 	const total = Object.values(GODOT_CONFIG.fileSizes).reduce((a, b) => a + b, 0);
@@ -111,7 +130,7 @@ const JOKES = ['Reheating yesterday\u2019s coffee', 'Replying all', 'Looking for
 		get('hour').setAttribute('transform', `rotate(${270 + minutes / 2})`);
 		get('minute').setAttribute('transform', `rotate(${minutes * 6})`);
 		get('time').textContent = `${hour > 12 ? hour - 12 : hour}:${String(minutes % 60).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
-		get('clock').setAttribute('aria-valuenow', Math.round(part * 100));
+		get('dial').setAttribute('aria-valuenow', Math.round(part * 100));
 	}
 
 	function nextJoke() {
@@ -141,10 +160,15 @@ const JOKES = ['Reheating yesterday\u2019s coffee', 'Replying all', 'Looking for
 	window.fetch = async (file, options) => {
 		const response = await download(file, options);
 		if (finished) {
-			// Starting the game freezes the page (about 20 s on a first visit, while shaders compile), so let five o'clock ring first.
+			// Everything shown during the freeze must already be running before it starts.
 			clearInterval(jokes);
-			get('message').textContent = 'Setting up your desk. Your first day can take half a minute\u2026';
-			get('clock').setAttribute('class', 'done');
+			get('message').replaceChildren(...FREEZE.map((text, i) => {
+				const line = document.createElement('span');
+				line.textContent = text + '\u2026';
+				line.style.animationDelay = `${i * 3}s`;
+				return line;
+			}));
+			get('clock').className = 'done';
 			await new Promise((resolve) => setTimeout(resolve, 600));
 		}
 		return response;

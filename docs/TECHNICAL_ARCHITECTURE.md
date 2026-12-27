@@ -30,6 +30,19 @@ Sample mode has no runtime audio effects: no reverb, filters or doppler, and no 
 - Slow-motion audio is a prepared sound, not live processing.
 - Music intensity changes by cross-fading matching tracks. How well they stay in sync is tested in W4.
 
+### Keeping the first visit short
+
+A browser compiles every shader on a player's first visit and remembers them afterwards. Measured on a laptop with Radeon Vega 8 graphics, 27 December 2026:
+
+| | First visit, from a local server |
+|---|---|
+| Lighting per pixel | 22.4 s |
+| Lighting per vertex (`rendering/shading/overrides/force_vertex_shading`) | 8.9 s |
+
+- **Keep that setting on.** Six general lighting shaders took 15 of the 17 seconds of compiling.
+- Fighters, arenas and effects are unshaded pictures, so they look the same either way. Keep new ones unshaded.
+- The page freezes while Godot starts. In `web/shell.html`, only `transform` and `opacity` animations keep moving then.
+
 ## 2. Code structure
 
 ```
