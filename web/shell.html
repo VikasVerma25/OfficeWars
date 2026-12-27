@@ -17,14 +17,14 @@ body { color: #edf6ff; background: #0b0d1f; overflow: hidden; touch-action: none
 	font: 1.5rem/1.2 Barlow, "Arial Narrow", sans-serif; text-align: center;
 }
 #logo { width: min(34rem, 80vw); }
-#clock { height: 38vh; filter: drop-shadow(0 0 1.2rem #00e0d566); }
-#clock.done { animation: ring .12s linear 6 alternate; }
-#time { font-size: 2.4rem; color: #ffd66a; }
+#clock { height: 48vh; filter: drop-shadow(0 0 1.2rem #00e0d566); }
+#clock.done { animation: ring .1s linear 6 alternate; }
+#time { font-size: 62px; fill: #10142c; }
 #message { min-height: 1.2em; }
 #again { display: none; font: inherit; padding: .4rem 1.6rem; color: #10142c; background: #ffd66a; border: 0; border-radius: .3rem; cursor: pointer; }
 #again:focus-visible { outline: 3px solid #00e0d5; outline-offset: 3px; }
 #status.failed #again { display: block; }
-#status.failed #clock, #status.failed #time { display: none; }
+#status.failed #clock { display: none; }
 @keyframes ring { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { #clock.done { animation: none; } }
 		</style>
@@ -35,17 +35,16 @@ body { color: #edf6ff; background: #0b0d1f; overflow: hidden; touch-action: none
 		<noscript>Your browser does not support JavaScript.</noscript>
 		<div id="status">
 			<img id="logo" src="loading_logo.webp" alt="OfficeWars">
-			<svg id="clock" viewBox="-110 -110 220 220" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
-				<!-- Artwork for the clock body goes here as <image>; the hands stay drawn so they can move. -->
-				<circle r="104" fill="#2a2d4a" stroke="#0b0d1f" stroke-width="4"/>
-				<circle r="94" fill="none" stroke="#ffd66a" stroke-width="4"/>
-				<circle r="88" fill="#edf6ff"/>
-				<circle r="78" fill="none" stroke="#10142c" stroke-width="10" stroke-dasharray="4 36.84" stroke-dashoffset="2"/>
-				<line id="hour" y1="10" y2="-44" stroke="#10142c" stroke-width="9" stroke-linecap="round"/>
-				<line id="minute" y1="14" y2="-68" stroke="#d8353f" stroke-width="5" stroke-linecap="round"/>
-				<circle r="8" fill="#ffd66a" stroke="#10142c" stroke-width="3"/>
+			<!-- In the pixels of the original 1024 x 1024 artwork. The dial's centre is 512, 512. -->
+			<svg id="clock" viewBox="140 14 746 962" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
+				<image href="loading_clock.webp" x="140" y="14" width="746" height="962"/>
+				<g transform="translate(512 512)" stroke-linecap="round">
+					<line id="hour" y1="30" y2="-125" stroke="#10142c" stroke-width="24"/>
+					<line id="minute" y1="42" y2="-190" stroke="#d8353f" stroke-width="13"/>
+					<circle r="22" fill="#ffd66a" stroke="#10142c" stroke-width="7"/>
+				</g>
+				<text id="time" x="513" y="910" text-anchor="middle">9:00 AM</text>
 			</svg>
-			<div id="time">9:00 AM</div>
 			<div id="message" role="status"></div>
 			<button id="again" onclick="location.reload()">Try again</button>
 		</div>
@@ -104,6 +103,7 @@ const JOKES = ['Reheating yesterday\u2019s coffee', 'Replying all', 'Looking for
 	const total = Object.values(GODOT_CONFIG.fileSizes).reduce((a, b) => a + b, 0);
 	let joke = Math.floor(Math.random() * JOKES.length);
 	let retrying = false;
+	let finished = false;
 
 	function setClock(part) {
 		const minutes = Math.round(480 * part);  // 9:00 AM to 5:00 PM
@@ -129,17 +129,26 @@ const JOKES = ['Reheating yesterday\u2019s coffee', 'Replying all', 'Looking for
 	setClock(0);
 	nextJoke();
 	const jokes = setInterval(nextJoke, 2500);
-	window.fetch = completeDownloads(window.fetch.bind(window), GODOT_CONFIG.fileSizes, (loaded, tries) => {
+	const download = completeDownloads(window.fetch.bind(window), GODOT_CONFIG.fileSizes, (loaded, tries) => {
 		const part = Object.values(loaded).reduce((a, b) => a + b, 0) / total;
 		setClock(part);
 		retrying = tries > 1 && part < 1;
 		if (retrying) {
 			get('message').textContent = `The connection put us on hold. Trying again (${tries} of 4)\u2026`;
 		}
-		if (part === 1) {
-			get('clock').setAttribute('class', 'done');
-		}
+		finished = part === 1;
 	});
+	window.fetch = async (file, options) => {
+		const response = await download(file, options);
+		if (finished) {
+			// Starting the game freezes the page (about 20 s on a first visit, while shaders compile), so let five o'clock ring first.
+			clearInterval(jokes);
+			get('message').textContent = 'Setting up your desk. Your first day can take half a minute\u2026';
+			get('clock').setAttribute('class', 'done');
+			await new Promise((resolve) => setTimeout(resolve, 600));
+		}
+		return response;
+	};
 
 	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (missing.length) {

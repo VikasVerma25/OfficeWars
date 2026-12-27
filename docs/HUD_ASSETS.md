@@ -27,11 +27,10 @@ In Godot's Import tab set **Compress > Mode: Lossy, 0.85** and **Mipmaps > Gener
 
 ## Loading page
 
-`web/shell.html` shows a clock that runs from 9:00 AM to 5:00 PM as the game downloads. The game draws the hands. Players wait for these pictures too, so keep them small: WebP, under 150 KB each, in `web/`.
+`web/shell.html` shows a clock that runs from 9:00 AM to 5:00 PM as the game downloads. The clock is `web/loading_clock.webp`; the page draws the hands and prints the time on the card. Players wait for these pictures too, so keep them small: WebP, under 150 KB each, in `web/`.
 
 ## Wanted, most useful first
 
-0. Loading clock: a front-on office punch clock, 1024 x 1024, transparent, with an empty dial exactly in the middle and no hands
 1. Deadline Missed, Delivered on Time, Meeting Declined, and one for each ultimate's ending
 2. Button plates for the title screen
 3. Character select: card frame, locked card, VS screen (from three fighters on)
