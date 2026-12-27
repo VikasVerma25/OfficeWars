@@ -28,6 +28,17 @@ Approved on 27 December 2026. Keep all of this in later work. `tests/test_look.g
 - Camera shake, stronger on heavy hits.
 - Portraits change expression with the fight.
 
+## Screen display (HUD)
+
+Approved on 27 December 2026. New artwork follows [HUD_ASSETS.md](HUD_ASSETS.md).
+
+- Metal frames from the asset pack: **teal on the left, orange on the right**, whoever is fighting.
+- Health and power move smoothly. A bar hides part of its picture and never squeezes it. Health drains towards the centre, with a gold trail for recent damage, and turns red at 25%.
+- Diamonds show quarters won, the gold plate shows the current quarter, and the clock turns red from 5:50 PM.
+- Badges: a warning sign at low health, otherwise a shield while guarding.
+- Big moments use pictures, and **the office joke stays as the caption** (K.O.! with "OFFBOARDED").
+- All text uses Barlow Condensed. Glows pulse slower than three times per second.
+
 ## Ultimates (new, waiting for the owner's approval)
 
 - The camera pushes in on the attacker while the fight holds still. This is the one exception to the steady camera.

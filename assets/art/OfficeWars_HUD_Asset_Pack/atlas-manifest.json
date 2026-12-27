@@ -1,0 +1,770 @@
+[
+  {
+    "id": "health_frame_p1",
+    "path": "sprites/health/health_frame_p1.png",
+    "source": "atlases/hud-core.png",
+    "sourceRect": {
+      "y": 0,
+      "x": 0,
+      "height": 226,
+      "width": 887
+    },
+    "width": 887,
+    "height": 226,
+    "mirrored": false
+  },
+  {
+    "id": "health_frame_p2",
+    "path": "sprites/health/health_frame_p2.png",
+    "source": "atlases/hud-core.png",
+    "sourceRect": {
+      "y": 0,
+      "x": 887,
+      "height": 226,
+      "width": 887
+    },
+    "width": 887,
+    "height": 226,
+    "mirrored": false
+  },
+  {
+    "id": "health_fill_p1",
+    "path": "sprites/health/health_fill_p1.png",
+    "source": "atlases/hud-core.png",
+    "sourceRect": {
+      "y": 249,
+      "x": 0,
+      "height": 150,
+      "width": 887
+    },
+    "width": 887,
+    "height": 150,
+    "mirrored": false
+  },
+  {
+    "id": "health_fill_p2",
+    "path": "sprites/health/health_fill_p2.png",
+    "source": "atlases/hud-core.png",
+    "sourceRect": {
+      "y": 249,
+      "x": 887,
+      "height": 150,
+      "width": 887
+    },
+    "width": 887,
+    "height": 150,
+    "mirrored": false
+  },
+  {
+    "id": "health_fill_critical",
+    "path": "sprites/health/health_fill_critical.png",
+    "source": "atlases/hud-core.png",
+    "sourceRect": {
+      "y": 427,
+      "x": 0,
+      "height": 150,
+      "width": 887
+    },
+    "width": 887,
+    "height": 150,
+    "mirrored": false
+  },
+  {
+    "id": "health_fill_damage_trail",
+    "path": "sprites/health/health_fill_damage_trail.png",
+    "source": "atlases/hud-core.png",
+    "sourceRect": {
+      "y": 427,
+      "x": 887,
+      "height": 150,
+      "width": 887
+    },
+    "width": 887,
+    "height": 150,
+    "mirrored": false
+  },
+  {
+    "id": "portrait_nameplate_p1",
+    "path": "sprites/portrait/portrait_nameplate_p1.png",
+    "source": "atlases/hud-core.png",
+    "sourceRect": {
+      "y": 578,
+      "x": 0,
+      "height": 309,
+      "width": 887
+    },
+    "width": 887,
+    "height": 309,
+    "mirrored": false
+  },
+  {
+    "id": "portrait_nameplate_p2",
+    "path": "sprites/portrait/portrait_nameplate_p2.png",
+    "source": "atlases/hud-core.png",
+    "sourceRect": {
+      "y": 578,
+      "x": 887,
+      "height": 309,
+      "width": 887
+    },
+    "width": 887,
+    "height": 309,
+    "mirrored": false
+  },
+  {
+    "id": "power_p1_0",
+    "path": "sprites/power/power_p1_0.png",
+    "source": "atlases/power-states.png",
+    "sourceRect": {
+      "y": 14,
+      "x": 0,
+      "height": 215,
+      "width": 887
+    },
+    "width": 887,
+    "height": 215,
+    "mirrored": false
+  },
+  {
+    "id": "power_p1_1",
+    "path": "sprites/power/power_p1_1.png",
+    "source": "atlases/power-states.png",
+    "sourceRect": {
+      "y": 14,
+      "x": 887,
+      "height": 215,
+      "width": 887
+    },
+    "width": 887,
+    "height": 215,
+    "mirrored": false
+  },
+  {
+    "id": "power_p1_2",
+    "path": "sprites/power/power_p1_2.png",
+    "source": "atlases/power-states.png",
+    "sourceRect": {
+      "y": 226,
+      "x": 0,
+      "height": 215,
+      "width": 887
+    },
+    "width": 887,
+    "height": 215,
+    "mirrored": false
+  },
+  {
+    "id": "power_p1_3",
+    "path": "sprites/power/power_p1_3.png",
+    "source": "atlases/power-states.png",
+    "sourceRect": {
+      "y": 226,
+      "x": 887,
+      "height": 215,
+      "width": 887
+    },
+    "width": 887,
+    "height": 215,
+    "mirrored": false
+  },
+  {
+    "id": "power_p2_0",
+    "path": "sprites/power/power_p2_0.png",
+    "source": "atlases/power-states.png",
+    "sourceRect": {
+      "y": 440,
+      "x": 0,
+      "height": 215,
+      "width": 887
+    },
+    "width": 887,
+    "height": 215,
+    "mirrored": true
+  },
+  {
+    "id": "power_p2_1",
+    "path": "sprites/power/power_p2_1.png",
+    "source": "atlases/power-states.png",
+    "sourceRect": {
+      "y": 440,
+      "x": 887,
+      "height": 215,
+      "width": 887
+    },
+    "width": 887,
+    "height": 215,
+    "mirrored": true
+  },
+  {
+    "id": "power_p2_2",
+    "path": "sprites/power/power_p2_2.png",
+    "source": "atlases/power-states.png",
+    "sourceRect": {
+      "y": 652,
+      "x": 0,
+      "height": 215,
+      "width": 887
+    },
+    "width": 887,
+    "height": 215,
+    "mirrored": true
+  },
+  {
+    "id": "power_p2_3",
+    "path": "sprites/power/power_p2_3.png",
+    "source": "atlases/power-states.png",
+    "sourceRect": {
+      "y": 652,
+      "x": 887,
+      "height": 215,
+      "width": 887
+    },
+    "width": 887,
+    "height": 215,
+    "mirrored": true
+  },
+  {
+    "id": "timer_normal",
+    "path": "sprites/timer/timer_normal.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 0.0,
+      "x": 0,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "timer_urgent",
+    "path": "sprites/timer/timer_urgent.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 0.0,
+      "x": 362,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "quarter_label",
+    "path": "sprites/quarters/quarter_label.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 0.0,
+      "x": 724,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "quarter_empty",
+    "path": "sprites/quarters/quarter_empty.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 362.0,
+      "x": 0,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "quarter_won_p1",
+    "path": "sprites/quarters/quarter_won_p1.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 362.0,
+      "x": 362,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "quarter_won_p2",
+    "path": "sprites/quarters/quarter_won_p2.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 362.0,
+      "x": 724,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "status_guard",
+    "path": "sprites/status/status_guard.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 724.0,
+      "x": 0,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "status_attack",
+    "path": "sprites/status/status_attack.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 724.0,
+      "x": 362,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "status_critical",
+    "path": "sprites/status/status_critical.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 724.0,
+      "x": 724,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "ultimate_charging",
+    "path": "sprites/ultimate/ultimate_charging.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 1086.0,
+      "x": 0,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "ultimate_ready",
+    "path": "sprites/ultimate/ultimate_ready.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 1086.0,
+      "x": 362,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "ultimate_cooldown",
+    "path": "sprites/ultimate/ultimate_cooldown.png",
+    "source": "atlases/status-icons.png",
+    "sourceRect": {
+      "y": 1086.0,
+      "x": 724,
+      "height": 362,
+      "width": 362
+    },
+    "width": 362,
+    "height": 362,
+    "mirrored": false
+  },
+  {
+    "id": "quarter_1",
+    "path": "sprites/callouts/quarter_1.png",
+    "source": "atlases/combat-callouts.png",
+    "sourceRect": {
+      "y": 0,
+      "x": 0,
+      "height": 320,
+      "width": 623
+    },
+    "width": 623,
+    "height": 320,
+    "mirrored": false
+  },
+  {
+    "id": "fight",
+    "path": "sprites/callouts/fight.png",
+    "source": "atlases/combat-callouts.png",
+    "sourceRect": {
+      "y": 0,
+      "x": 623,
+      "height": 320,
+      "width": 623
+    },
+    "width": 623,
+    "height": 320,
+    "mirrored": false
+  },
+  {
+    "id": "counter",
+    "path": "sprites/callouts/counter.png",
+    "source": "atlases/combat-callouts.png",
+    "sourceRect": {
+      "y": 320,
+      "x": 0,
+      "height": 322,
+      "width": 623
+    },
+    "width": 623,
+    "height": 322,
+    "mirrored": false
+  },
+  {
+    "id": "critical",
+    "path": "sprites/callouts/critical.png",
+    "source": "atlases/combat-callouts.png",
+    "sourceRect": {
+      "y": 320,
+      "x": 623,
+      "height": 322,
+      "width": 623
+    },
+    "width": 623,
+    "height": 322,
+    "mirrored": false
+  },
+  {
+    "id": "combo",
+    "path": "sprites/callouts/combo.png",
+    "source": "atlases/combat-callouts.png",
+    "sourceRect": {
+      "y": 642,
+      "x": 0,
+      "height": 303,
+      "width": 623
+    },
+    "width": 623,
+    "height": 303,
+    "mirrored": false
+  },
+  {
+    "id": "ultimate_ready_text",
+    "path": "sprites/callouts/ultimate_ready_text.png",
+    "source": "atlases/combat-callouts.png",
+    "sourceRect": {
+      "y": 642,
+      "x": 623,
+      "height": 303,
+      "width": 623
+    },
+    "width": 623,
+    "height": 303,
+    "mirrored": false
+  },
+  {
+    "id": "time_up",
+    "path": "sprites/callouts/time_up.png",
+    "source": "atlases/combat-callouts.png",
+    "sourceRect": {
+      "y": 945,
+      "x": 0,
+      "height": 318,
+      "width": 623
+    },
+    "width": 623,
+    "height": 318,
+    "mirrored": false
+  },
+  {
+    "id": "ko",
+    "path": "sprites/callouts/ko.png",
+    "source": "atlases/combat-callouts.png",
+    "sourceRect": {
+      "y": 945,
+      "x": 623,
+      "height": 318,
+      "width": 623
+    },
+    "width": 623,
+    "height": 318,
+    "mirrored": false
+  },
+  {
+    "id": "you_win",
+    "path": "sprites/results/you_win.png",
+    "source": "atlases/result-banners.png",
+    "sourceRect": {
+      "y": 0,
+      "x": 0,
+      "height": 330,
+      "width": 768
+    },
+    "width": 768,
+    "height": 330,
+    "mirrored": false
+  },
+  {
+    "id": "you_lose",
+    "path": "sprites/results/you_lose.png",
+    "source": "atlases/result-banners.png",
+    "sourceRect": {
+      "y": 0,
+      "x": 768,
+      "height": 330,
+      "width": 768
+    },
+    "width": 768,
+    "height": 330,
+    "mirrored": false
+  },
+  {
+    "id": "draw",
+    "path": "sprites/results/draw.png",
+    "source": "atlases/result-banners.png",
+    "sourceRect": {
+      "y": 330,
+      "x": 0,
+      "height": 333,
+      "width": 768
+    },
+    "width": 768,
+    "height": 333,
+    "mirrored": false
+  },
+  {
+    "id": "perfect",
+    "path": "sprites/results/perfect.png",
+    "source": "atlases/result-banners.png",
+    "sourceRect": {
+      "y": 330,
+      "x": 768,
+      "height": 333,
+      "width": 768
+    },
+    "width": 768,
+    "height": 333,
+    "mirrored": false
+  },
+  {
+    "id": "exceeds_expectations",
+    "path": "sprites/results/exceeds_expectations.png",
+    "source": "atlases/result-banners.png",
+    "sourceRect": {
+      "y": 663,
+      "x": 0,
+      "height": 361,
+      "width": 768
+    },
+    "width": 768,
+    "height": 361,
+    "mirrored": false
+  },
+  {
+    "id": "needs_improvement",
+    "path": "sprites/results/needs_improvement.png",
+    "source": "atlases/result-banners.png",
+    "sourceRect": {
+      "y": 663,
+      "x": 768,
+      "height": 361,
+      "width": 768
+    },
+    "width": 768,
+    "height": 361,
+    "mirrored": false
+  },
+  {
+    "id": "health_p1_100",
+    "path": "sprites/health_stages/health_p1_100.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 100,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p1"
+  },
+  {
+    "id": "health_p1_75",
+    "path": "sprites/health_stages/health_p1_75.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 75,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p1"
+  },
+  {
+    "id": "health_p1_50",
+    "path": "sprites/health_stages/health_p1_50.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 50,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p1"
+  },
+  {
+    "id": "health_p1_25",
+    "path": "sprites/health_stages/health_p1_25.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 25,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p1"
+  },
+  {
+    "id": "health_p1_10",
+    "path": "sprites/health_stages/health_p1_10.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 10,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p1"
+  },
+  {
+    "id": "health_p1_0",
+    "path": "sprites/health_stages/health_p1_0.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 0,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p1"
+  },
+  {
+    "id": "health_p2_100",
+    "path": "sprites/health_stages/health_p2_100.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 100,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p2"
+  },
+  {
+    "id": "health_p2_75",
+    "path": "sprites/health_stages/health_p2_75.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 75,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p2"
+  },
+  {
+    "id": "health_p2_50",
+    "path": "sprites/health_stages/health_p2_50.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 50,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p2"
+  },
+  {
+    "id": "health_p2_25",
+    "path": "sprites/health_stages/health_p2_25.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 25,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p2"
+  },
+  {
+    "id": "health_p2_10",
+    "path": "sprites/health_stages/health_p2_10.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 10,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p2"
+  },
+  {
+    "id": "health_p2_0",
+    "path": "sprites/health_stages/health_p2_0.png",
+    "width": 887,
+    "height": 226,
+    "healthPercent": 0,
+    "source": "Composited from sprites/health original PNG layers",
+    "player": "p2"
+  },
+  {
+    "id": "portrait_p1_guard",
+    "path": "sprites/portrait_states/portrait_p1_guard.png",
+    "width": 887,
+    "height": 309,
+    "source": "Composited from original portrait and status PNG layers",
+    "state": "guard",
+    "player": "p1"
+  },
+  {
+    "id": "portrait_p1_attack",
+    "path": "sprites/portrait_states/portrait_p1_attack.png",
+    "width": 887,
+    "height": 309,
+    "source": "Composited from original portrait and status PNG layers",
+    "state": "attack",
+    "player": "p1"
+  },
+  {
+    "id": "portrait_p1_critical",
+    "path": "sprites/portrait_states/portrait_p1_critical.png",
+    "width": 887,
+    "height": 309,
+    "source": "Composited from original portrait and status PNG layers",
+    "state": "critical",
+    "player": "p1"
+  },
+  {
+    "id": "portrait_p1_ultimate",
+    "path": "sprites/portrait_states/portrait_p1_ultimate.png",
+    "width": 887,
+    "height": 309,
+    "source": "Composited from original portrait and status PNG layers",
+    "state": "ultimate",
+    "player": "p1"
+  },
+  {
+    "id": "portrait_p2_guard",
+    "path": "sprites/portrait_states/portrait_p2_guard.png",
+    "width": 887,
+    "height": 309,
+    "source": "Composited from original portrait and status PNG layers",
+    "state": "guard",
+    "player": "p2"
+  },
+  {
+    "id": "portrait_p2_attack",
+    "path": "sprites/portrait_states/portrait_p2_attack.png",
+    "width": 887,
+    "height": 309,
+    "source": "Composited from original portrait and status PNG layers",
+    "state": "attack",
+    "player": "p2"
+  },
+  {
+    "id": "portrait_p2_critical",
+    "path": "sprites/portrait_states/portrait_p2_critical.png",
+    "width": 887,
+    "height": 309,
+    "source": "Composited from original portrait and status PNG layers",
+    "state": "critical",
+    "player": "p2"
+  },
+  {
+    "id": "portrait_p2_ultimate",
+    "path": "sprites/portrait_states/portrait_p2_ultimate.png",
+    "width": 887,
+    "height": 309,
+    "source": "Composited from original portrait and status PNG layers",
+    "state": "ultimate",
+    "player": "p2"
+  }
+]

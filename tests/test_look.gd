@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement,
-			_impact, _camera, _blue_and_red, _portraits, _power_meter, _ultimate]:
+			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _ultimate]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -263,6 +263,51 @@ func _power_meter() -> void:
 	game.sim.fighters[0].meter = F.METER_MAX
 	play(1)
 	check("ULTIMATE" in game._hud._power_labels[0].text, "doesn't say when the ultimate is ready")
+
+
+## Bars hide part of their picture and never squeeze it; badges, diamonds and callouts follow the fight.
+func _hud_states() -> void:
+	fight()
+	var hud: Hud = game._hud
+	for i in 2:
+		var f: F = game.sim.fighters[i]
+		var bar: ColorRect = hud._bars[i]
+		var centre_end := func() -> float: return bar.offset_right if i == 0 else bar.offset_left
+		var before: float = centre_end.call()
+		for part: float in [0.5, 0.2]:
+			f.health = int(f.data.health * part)
+			f.wins = 1
+			play(1)
+			check(is_equal_approx(bar.size.x, Hud.FULL * part), "health bar shows %s at %s" % [bar.size.x / Hud.FULL, part])
+			check(is_equal_approx(bar.get_child(0).size.x, Hud.FULL), "the health picture is squeezed")
+			check(is_equal_approx(centre_end.call(), before), "health drains away from the centre")
+			check((bar.get_child(0).texture.atlas == Hud.HEALTH_LOW) == (part <= Hud.LOW), "wrong health colour at %s" % part)
+			check(hud._badges[i].visible == (part <= Hud.LOW), "wrong warning badge at %s" % part)
+		check(hud._wins[i].map(func(d: TextureRect) -> bool: return d.texture == Hud.QUARTER_WON[i]) == [true, false], "wrong quarters won")
+	check(hud._quarter.text == "Q3", "wrong quarter")
+	for who in [1, 0, -1]:
+		for ko in [true, false]:
+			game._on_event({type = &"round_end", who = who, ko = ko})
+			check(hud._shout_art[0].texture != null and hud._big.text != "", "the round ends without its picture or caption")
+		if who >= 0:
+			game._on_event({type = &"match_end", who = who})
+			check(hud._shout_art[0].visible and hud._shout_art[1].visible, "the match ends without its result")
+
+
+## Whatever a new fighter needs on screen, besides their drawings.
+func _every_fighter_fits_the_hud() -> void:
+	var names: Array[String] = ["NIGHT-SHIFT DEVIN"]
+	for file in ResourceLoader.list_directory("res://data/characters"):
+		var data := load("res://data/characters/" + file) as CharacterData
+		if data == null:
+			continue
+		names.append(data.display_name)
+		check(ResourceLoader.exists("res://assets/characters/%s/face_neutral.png" % data.id), "%s has no portrait" % data.id)
+		check(game.ENDINGS.has(data.id), "%s's ultimate has no ending in match.gd" % data.id)
+	check(names.size() > 2, "no fighters found")
+	for text in names:
+		var width := Hud.DISPLAY.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+		check(width <= 200, "'%s' is too long for the name plate" % text)
 
 
 ## Devin's scene: float and type, wave, corrupted world, stall at 99%, then the blow.

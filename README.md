@@ -30,4 +30,4 @@ The last one protects the approved look and movement. The first prints a fingerp
 - `scripts/combat/`: the fight rules, with no graphics.
 - `scripts/view/`: figures, arena, camera, effects, HUD.
 - `scripts/game/`: menus, match flow, input, CPU opponent.
-- `docs/`: design, combat system, architecture, roadmap, and [the approved look](docs/APPROVED_LOOK.md).
+- `docs/`: design, combat system, architecture, roadmap, [HUD artwork](docs/HUD_ASSETS.md), and [the approved look](docs/APPROVED_LOOK.md).

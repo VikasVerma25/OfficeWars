@@ -5,7 +5,8 @@ const F = preload("res://scripts/combat/fighter_state.gd")
 const PM := "res://data/characters/project_manager.tres"
 const DEV := "res://data/characters/developer.tres"
 const DUMMY: Array[String] = ["STANDS", "GUARDS HIGH", "GUARDS LOW", "ATTACKS"]
-const QUARTERS: Array[String] = ["Q1", "Q2", "Q3 - FINAL QUARTER"]
+## shortcut: only the first has a picture, use pictures for all three once the pack has them.
+const QUARTERS: Array[String] = ["QUARTER 1", "QUARTER 2", "FINAL QUARTER"]
 
 const CONTROLS := """MOVE   A D or arrows          JUMP   W          CROUCH   S
 GUARD   hold away from your opponent, add S against low attacks
@@ -83,11 +84,11 @@ func _start(as_training: bool) -> void:
 func _pause() -> void:
 	screen = Screen.PAUSED
 	_controls.release_all()
-	_hud.pause("ON MUTE\n\n%s\n\nEnter  resume          R  restart          Q  quit to title" % CONTROLS)
+	_hud.pause("%s\n\nEnter  resume          R  restart          Q  quit to title" % CONTROLS)
 
 
 func _show_hint() -> void:
-	_hud.hint("P pause and controls    M mute" + ("    T dummy: %s    F2 hitboxes" % DUMMY[dummy] if training else ""))
+	_hud.hint("P pause   M mute   T dummy: %s   F2 hitboxes" % DUMMY[dummy] if training else "P pause and controls    M mute")
 
 
 func _notification(what: int) -> void:
@@ -223,10 +224,14 @@ func _on_event(e: Dictionary) -> void:
 			for v in _views:
 				v.victory = false
 				v.snap()
-			_hud.announce(QUARTERS[mini(sim.fighters[0].wins + sim.fighters[1].wins, 2)], 1.5)
+			var quarter := mini(sim.fighters[0].wins + sim.fighters[1].wins, 2)
+			if quarter == 0:
+				_hud.announce("", 1.5, Color.WHITE, [&"quarter_1"])
+			else:
+				_hud.announce(QUARTERS[quarter], 1.5)
 			_stage.play(&"round")
 		&"fight":
-			_hud.announce("GET TO WORK!", 0.8, Color(1, 0.85, 0.3))
+			_hud.announce("GET TO WORK!", 0.8, Color(1, 0.85, 0.3), [&"fight"])
 		&"attack" when e.id == &"ultimate":
 			_stage.play(&"ult_start")
 		&"ultimate_hit":
@@ -246,6 +251,7 @@ func _on_event(e: Dictionary) -> void:
 			_hud.announce(ENDINGS[sim.fighters[i].data.id], 1.3, Hud.energy(sim.fighters[i]))
 		&"meter_full":
 			_stage.play(&"meter_full")
+			_hud.ultimate_ready(i)
 		&"attack", &"jump", &"dash":
 			_stage.play(&"whoosh", randf_range(0.9, 1.2))
 		&"land":
@@ -279,15 +285,17 @@ func _on_event(e: Dictionary) -> void:
 		&"round_end":
 			_stage.play(&"ko")
 			if i < 0:
-				_hud.announce("STALEMATE\nLET'S TAKE THIS OFFLINE", 3.0)
+				_hud.announce("LET'S TAKE THIS OFFLINE", 3.0, Color.WHITE, [&"draw"])
 			else:
 				_views[i].victory = true
-				_hud.announce("OFFBOARDED" if e.ko else "END OF BUSINESS DAY", 3.0, Color(1, 0.3, 0.2))
+				var flawless := sim.fighters[i].health == sim.fighters[i].data.health
+				_hud.announce("OFFBOARDED" if e.ko else "END OF BUSINESS DAY", 3.0, Color(1, 0.85, 0.3),
+					[&"perfect" if flawless else (&"ko" if e.ko else &"time_up")])
 		&"match_end":
 			if i == 0:
-				_hud.announce("YOU WIN\nEXCEEDS EXPECTATIONS", 9999.0, Color(1, 0.85, 0.3))
+				_hud.announce("", 9999.0, Color.WHITE, [&"you_win", &"exceeds_expectations"])
 			else:
-				_hud.announce("YOU LOSE\nNEEDS IMPROVEMENT", 9999.0, Color(1, 0.4, 0.35))
+				_hud.announce("", 9999.0, Color.WHITE, [&"you_lose", &"needs_improvement"])
 			_hud.hint("Enter rematch    P pause or quit")
 		_:
 			push_error("No reaction to event '%s'" % e.type)

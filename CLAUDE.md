@@ -3,4 +3,6 @@
 - The look and movement in `docs/APPROVED_LOOK.md` are approved by the owner. Don't remove or change them without asking.
 - After any change, run all three tests listed in `README.md`. Never loosen `tests/test_look.gd` just to make it pass.
 - Every character must have unique movements, abilities, actions, power and attitude (`docs/characters/README.md`). Never reuse Devin's motion for someone else.
+- The owner tests only in the browser: after a visible change, re-export `build/web` (command in `README.md`) and check that it runs in a browser.
+- New HUD or menu artwork follows `docs/HUD_ASSETS.md`.
 - `docs/characters/*.md` are generated: edit `art_source/tools/character_docs.py`.

@@ -1,18 +1,64 @@
 class_name Hud extends CanvasLayer
+## Everything drawn over the fight. Laid out for player 1 in a fixed 1280 x 720 screen and mirrored for player 2.
+## Frames are coloured by side, not by character, so a new fighter only needs portraits.
 
-const FULL := 390.0
-const EDGE := 120.0
-const PORTRAIT := 84.0
+const WIDTH := 1280.0
+const FULL := 351.0  ## length of a full health bar
+const LOW := 0.25  ## share of health at which the bar turns red
+const CELL := 92.0  ## length of a full power bar
+const DISPLAY := preload("res://assets/fonts/BarlowCondensed-ExtraBoldItalic.ttf")
+const BODY := preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
+
+const PACK := "res://assets/art/OfficeWars_HUD_Asset_Pack/sprites/"
+const PORTRAIT: Array[Texture2D] = [preload(PACK + "portrait/portrait_nameplate_p1.png"), preload(PACK + "portrait/portrait_nameplate_p2.png")]
+const HEALTH: Array[Texture2D] = [preload(PACK + "health/health_frame_p1.png"), preload(PACK + "health/health_frame_p2.png")]
+const HEALTH_FILL: Array[Texture2D] = [preload(PACK + "health/health_fill_p1.png"), preload(PACK + "health/health_fill_p2.png")]
+const HEALTH_LOW := preload(PACK + "health/health_fill_critical.png")
+const HEALTH_LOST := preload(PACK + "health/health_fill_damage_trail.png")
+const POWER: Array[Texture2D] = [preload(PACK + "power/power_p1_0.png"), preload(PACK + "power/power_p2_0.png")]
+const POWER_FULL: Array[Texture2D] = [preload(PACK + "power/power_p1_3.png"), preload(PACK + "power/power_p2_3.png")]
+const POWER_CELL: Array[Texture2D] = [preload(PACK + "power/power_p1_1.png"), preload(PACK + "power/power_p2_1.png")]
+const QUARTER_WON: Array[Texture2D] = [preload(PACK + "quarters/quarter_won_p1.png"), preload(PACK + "quarters/quarter_won_p2.png")]
+const QUARTER_EMPTY := preload(PACK + "quarters/quarter_empty.png")
+const QUARTER_LABEL := preload(PACK + "quarters/quarter_label.png")
+const TIMER := preload(PACK + "timer/timer_normal.png")
+const TIMER_URGENT := preload(PACK + "timer/timer_urgent.png")
+const ULTIMATE := preload(PACK + "ultimate/ultimate_charging.png")
+const ULTIMATE_READY := preload(PACK + "ultimate/ultimate_ready.png")
+const BADGE_GUARD := preload(PACK + "status/status_guard.png")
+const BADGE_LOW := preload(PACK + "status/status_critical.png")
+const COMBO := preload(PACK + "callouts/combo.png")
+const READY := preload(PACK + "callouts/ultimate_ready_text.png")
+## Pictures announce() can show.
+const CALLOUTS := {
+	&"quarter_1": preload(PACK + "callouts/quarter_1.png"),
+	&"fight": preload(PACK + "callouts/fight.png"),
+	&"ko": preload(PACK + "callouts/ko.png"),
+	&"time_up": preload(PACK + "callouts/time_up.png"),
+	&"perfect": preload(PACK + "results/perfect.png"),
+	&"draw": preload(PACK + "results/draw.png"),
+	&"you_win": preload(PACK + "results/you_win.png"),
+	&"you_lose": preload(PACK + "results/you_lose.png"),
+	&"exceeds_expectations": preload(PACK + "results/exceeds_expectations.png"),
+	&"needs_improvement": preload(PACK + "results/needs_improvement.png"),
+}
 
 var _bars: Array[ColorRect] = []
 var _ghosts: Array[ColorRect] = []
 var _names: Array[Label] = []
 var _portraits: Array[TextureRect] = []
-var _wins: Array[Label] = []
+var _wins: Array[Array] = [[], []]  ## one diamond for each quarter needed
+var _badges: Array[TextureRect] = []
 var _combos: Array[Label] = []
 var _combo_time := [0.0, 0.0]
+var _ready_art: Array[TextureRect] = []
+var _ready_time := [0.0, 0.0]
+var _timer: TextureRect
 var _clock: Label
+var _quarter: Label
 var _powers: Array[Array] = [[], []]  ## three bar fills for each fighter
+var _power_frames: Array[TextureRect] = []
+var _orbs: Array[TextureRect] = []
 var _power_labels: Array[Label] = []
 var _white: ColorRect
 var _scene: Control  ## title and progress of an ultimate
@@ -21,6 +67,8 @@ var _scene_text: Label
 var _scene_fill: ColorRect
 var _time := 0.0
 var _warming := 10
+var _shout: VBoxContainer  ## pictures with a caption, or big text alone
+var _shout_art: Array[TextureRect] = []
 var _big: Label
 var _big_time := 0.0
 var _hint: Label
@@ -33,39 +81,51 @@ var _panel_text: Label
 
 func _ready() -> void:
 	for i in 2:
-		var side := Control.PRESET_TOP_LEFT if i == 0 else Control.PRESET_TOP_RIGHT
-		_rect(side, i, 26, FULL + 8, 34, Color(0.05, 0.05, 0.08, 0.85))
-		_ghosts.append(_rect(side, i, 30, FULL, 26, Color(0.9, 0.2, 0.15)))
-		_bars.append(_rect(side, i, 30, FULL, 26, Color(1, 0.8, 0.2)))
-		_names.append(_text(side, i, 62, 22))
-		var frame := _rect(side, i, 24, PORTRAIT + 8, PORTRAIT + 8, Color(1, 0.8, 0.2))
-		var face := TextureRect.new()
-		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		face.position = Vector2(4, 4)
-		face.size = Vector2(PORTRAIT, PORTRAIT)
+		_sprite(HEALTH[i], i, Vector2(109, -21), 0.52)
+		_ghosts.append(_fill_rect(i, Rect2(187.5, 34, FULL, 35.5), _crop(HEALTH_LOST, Rect2(36, 47, 815, 74)), i == 0))
+		_bars.append(_fill_rect(i, Rect2(187.5, 34, FULL, 35.5), _crop(HEALTH_FILL[i], Rect2(38, 44, 813, 71)), i == 0))
+		for bar: ColorRect in [_ghosts[i], _bars[i]]:
+			bar.get_child(0).flip_h = i == 1
+		var face := _sprite(null, i, Vector2(36, 50), 1.0, Vector2(120, 100))
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		var paint := ShaderMaterial.new()
 		paint.shader = Shader.new()
 		paint.shader.code = "shader_type canvas_item;" + SpriteFigure.RECOLOUR + "void fragment() { COLOR.rgb = recolour(texture(TEXTURE, UV).rgb); }"
 		face.material = paint
-		frame.add_child(face)
-		frame.offset_left = 22.0 if i == 0 else -22.0 - PORTRAIT - 8
-		frame.offset_right = frame.offset_left + PORTRAIT + 8
 		_portraits.append(face)
-		_wins.append(_text(side, i, 90, 20))
-		_combos.append(_text(side, i, 200, 40))
-	_clock = _label(34)
-	_clock.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_clock.position += Vector2(-100, 22)
-	_clock.size = Vector2(200, 46)
+		_sprite(PORTRAIT[i], i, Vector2(-46, 16), 0.55)
+		_names.append(_text(i, Vector2(186, 93), 200, 25))
+		for n in CombatSim.WINS_NEEDED:
+			_wins[i].append(_sprite(QUARTER_EMPTY, i, Vector2(176 + n * 40, 129), 1.0, Vector2(56, 56)))
+		_badges.append(_sprite(BADGE_GUARD, i, Vector2(4, 118), 1.0, Vector2(72, 72)))
+		_combos.append(_text(i, Vector2(30, 196), 240, 48))
+		var combo_art := _sprite(COMBO, i, Vector2(20, 246), 0.25)
+		combo_art.reparent(_combos[i])
+	_timer = _sprite(TIMER, 0, Vector2(549, -48), 0.5)
+	_clock = _text(0, Vector2(540, 32), 200, 30)
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sprite(QUARTER_LABEL, 0, Vector2(588, 53), 0.28)
+	_quarter = _text(0, Vector2(590, 94), 100, 23)
+	_quarter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_shout = VBoxContainer.new()
+	add_child(_shout)
+	_shout.position = Vector2(0, 130)
+	_shout.size = Vector2(WIDTH, 200)
+	_shout.pivot_offset = _shout.size / 2
+	_shout.alignment = BoxContainer.ALIGNMENT_CENTER
+	_shout.add_theme_constant_override(&"separation", -6)
+	for height: float in [170.0, 120.0]:
+		var art := _sprite(null, 0, Vector2.ZERO, 1.0, Vector2.ZERO)
+		art.custom_minimum_size.y = height
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.reparent(_shout)
+		_shout_art.append(art)
 	_big = _label(84)
-	_big.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_big.offset_bottom = -390
+	_big.reparent(_shout)
 	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_hint = _label(18)
+	_hint = _label(19, BODY)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_hint.offset_top = -36
+	_hint.offset_top = -34
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_build_power()
 	_build_scene()
@@ -74,40 +134,31 @@ func _ready() -> void:
 	_panel.color = Color(0.04, 0.04, 0.09, 0.86)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_panel)
-	_panel_text = _label(23)
+	var heading := _label(72)
+	heading.reparent(_panel)
+	heading.text = "ON MUTE"
+	heading.position = Vector2(0, 70)
+	heading.size.x = WIDTH
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.modulate = Color(1, 0.86, 0.35)
+	_panel_text = _label(27, BODY)
 	_panel_text.reparent(_panel)
 	_panel_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_panel_text.offset_top = 90
 	_panel_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_panel_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
 func _build_power() -> void:
 	for i in 2:
+		_power_frames.append(_sprite(POWER[i], i, Vector2(52, 620), 0.46))
+		# One lit cell cut from the artwork serves all three bars.
+		var cell := _crop(POWER_CELL[i], Rect2(190, 82, 200, 80) if i == 0 else Rect2(498, 82, 200, 80))
 		for n in FighterState.METER_MAX / FighterState.BAR:
-			var back := _power_rect(i, n, 0, Color(0.05, 0.05, 0.08, 0.85))
-			back.name = "PowerBack"
-			_powers[i].append(_power_rect(i, n, 3, Color.WHITE))
-		var l := _label(20)
-		l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if i == 0 else Control.PRESET_BOTTOM_RIGHT)
-		l.offset_left = 26.0 if i == 0 else -326.0
-		l.offset_right = l.offset_left + 300
-		l.offset_top = -78
-		l.offset_bottom = -50
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-		_power_labels.append(l)
-
-
-## Bars count outwards from the screen edge.
-func _power_rect(i: int, n: int, inset: float, color: Color) -> ColorRect:
-	var r := ColorRect.new()
-	r.color = color
-	add_child(r)
-	r.set_anchors_preset(Control.PRESET_BOTTOM_LEFT if i == 0 else Control.PRESET_BOTTOM_RIGHT)
-	r.offset_left = 24.0 + n * 102 + inset if i == 0 else -24.0 - n * 102 - 98 + inset
-	r.offset_right = r.offset_left + 98 - inset * 2
-	r.offset_top = -46.0 + inset
-	r.offset_bottom = -24.0 - inset
-	return r
+			_powers[i].append(_fill_rect(i, Rect2(139.4 + n * 91, 657.7, CELL, 36.8), cell, i == 1))
+		_orbs.append(_sprite(ULTIMATE, i, Vector2(-4, 622), 1.0, Vector2(96, 96)))
+		_power_labels.append(_text(i, Vector2(88, 612), 300, 23))
+		_ready_art.append(_sprite(READY, i, Vector2(14, 520), 0.32))
 
 
 func _build_scene() -> void:
@@ -121,7 +172,7 @@ func _build_scene() -> void:
 	add_child(_scene)
 	_scene_title = _label(54)
 	_scene_text = _label(26)
-	for row: Array in [[_scene_title, 104.0, 70.0], [_scene_text, 590.0, 36.0]]:
+	for row: Array in [[_scene_title, 136.0, 70.0], [_scene_text, 590.0, 36.0]]:
 		var l: Label = row[0]
 		l.reparent(_scene)
 		l.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -134,8 +185,8 @@ func _build_scene() -> void:
 	back.color = Color(0.03, 0.04, 0.08, 0.9)
 	_scene.add_child(back)
 	back.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	back.offset_left = -260
-	back.offset_right = 260
+	back.offset_left = -185
+	back.offset_right = 185
 	back.offset_top = 632
 	back.offset_bottom = 660
 	_scene_fill = ColorRect.new()
@@ -164,11 +215,14 @@ func _draw_power(sim: CombatSim) -> void:
 			var fill: ColorRect = _powers[i][n]
 			var part := clampf(float(f.meter - n * FighterState.BAR) / FighterState.BAR, 0, 1)
 			if i == 0:
-				fill.offset_right = fill.offset_left + 92 * part
+				fill.offset_right = fill.offset_left + CELL * part
 			else:
-				fill.offset_left = fill.offset_right - 92 * part
-			var color := energy(f)
-			fill.color = color.lerp(Color.WHITE, 0.55 * glow) if full else (color if part == 1.0 else color.darkened(0.35))
+				fill.offset_left = fill.offset_right - CELL * part
+			fill.visible = not full  # the full frame has its own lit cells
+			fill.modulate = Color.WHITE if part == 1.0 else Color(0.6, 0.6, 0.65)
+		_power_frames[i].texture = POWER_FULL[i] if full else POWER[i]
+		_orbs[i].texture = ULTIMATE_READY if full else ULTIMATE
+		_orbs[i].modulate = Color.WHITE.lerp(Color(1.3, 1.3, 1.3), glow) if full else Color(0.65, 0.65, 0.7)
 		_power_labels[i].text = ("U  ULTIMATE READY" if i == 0 else "ULTIMATE READY") if full else "POWER"
 		_power_labels[i].modulate = energy(f).lerp(Color.WHITE, glow) if full else Color(0.85, 0.85, 0.9)
 
@@ -179,7 +233,11 @@ func _draw_scene(sim: CombatSim) -> void:
 		_warming -= 1
 		_scene_title.text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 		_scene.modulate.a = 0.01
-		announce(_scene_title.text if _warming > 0 else "", 0.1, Color(1, 1, 1, 0.01))
+		# Text alone is big, a caption is small: warm up both sizes.
+		var art: Array[StringName] = []
+		if _warming % 2:
+			art.append(&"fight")
+		announce(_scene_title.text if _warming > 0 else "", 0.1, Color(1, 1, 1, 0.01), art)
 		return
 	var by := sim.ultimate_by()
 	_scene.modulate.a = 1.0
@@ -205,7 +263,7 @@ func _draw_scene(sim: CombatSim) -> void:
 				_scene_text.text += "  ..."
 		&"project_manager":
 			_scene_text.text = "Let's review... your quarter." if t == 0 else ("Next slide." if done == f.attack.beats.size() else "Q%d results" % (done + 1))
-	_scene_fill.size.x = 512 * part
+	_scene_fill.size.x = 362 * part
 
 
 func _build_title() -> void:
@@ -215,8 +273,9 @@ func _build_title() -> void:
 	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_art)
-	_title_text("OFFICEWARS", 92, Vector2(290, 40), 700, Color(1, 0.86, 0.35))
-	_menu = _title_text("", 24, Vector2(290, 170), 700, Color.WHITE)
+	_title_text("OFFICEWARS", 120, Vector2(290, 24), 700, Color(1, 0.86, 0.35))
+	_menu = _title_text("", 28, Vector2(290, 170), 700, Color.WHITE)
+	_menu.add_theme_font_override(&"font", BODY)
 	_picks.append(_title_text("MORGAN GANTT\nProject Manager", 30, Vector2(30, 610), 420, Color(1, 0.8, 0.35)))
 	_picks.append(_title_text("DEVIN NULL\nSoftware Developer", 30, Vector2(830, 610), 420, Color(0.4, 1, 0.92)))
 
@@ -256,9 +315,17 @@ func hint(text: String) -> void:
 	_hint.text = text
 
 
-func announce(text: String, seconds := 1.4, color := Color.WHITE) -> void:
+## Shows pictures from CALLOUTS with `text` as a caption, or `text` alone in big letters.
+func announce(text: String, seconds := 1.4, color := Color.WHITE, art: Array[StringName] = []) -> void:
+	for n in _shout_art.size():
+		_shout_art[n].visible = n < art.size()
+		_shout_art[n].texture = CALLOUTS[art[n]] if n < art.size() else null
 	_big.text = text
-	_big.modulate = color
+	_big.visible = text != ""
+	_big.add_theme_font_size_override(&"font_size", 84 if art.is_empty() else 40)
+	_big.modulate = Color(color, 1)
+	_shout.modulate.a = color.a
+	_shout.scale = Vector2.ONE * 1.25
 	_big_time = seconds
 
 
@@ -269,30 +336,47 @@ func combo(attacker: int, hits: int) -> void:
 	_combo_time[attacker] = 1.2
 
 
+func ultimate_ready(who: int) -> void:
+	_ready_time[who] = 1.2
+
+
 func draw(delta: float, sim: CombatSim) -> void:
 	for i in 2:
 		var f := sim.fighters[i]
-		var width := FULL * f.health / f.data.health
+		var part := float(f.health) / f.data.health
+		var width := FULL * part
+		var low := part <= LOW
 		_fill(_bars[i], i, width)
+		_bars[i].get_child(0).texture.atlas = HEALTH_LOW if low else HEALTH_FILL[i]
+		_bars[i].modulate = Color.WHITE.lerp(Color(1.5, 1.5, 1.5), 0.5 + 0.5 * sin(_time * 7.0)) if low else Color.WHITE
 		if f.combo == 0:
 			_fill(_ghosts[i], i, move_toward(_ghosts[i].size.x, width, delta * 400.0) if _ghosts[i].size.x > width else width)
 		_names[i].text = f.data.display_name
 		_portraits[i].texture = _face(f.data.id, _mood(sim, i))
 		_portraits[i].material.set_shader_parameter(&"alternate", f.data.alternate)
-		_wins[i].text = "QUARTERS WON: %d" % f.wins
+		for n in _wins[i].size():
+			_wins[i][n].texture = QUARTER_WON[i] if n < f.wins else QUARTER_EMPTY
+		_badges[i].visible = low or f.state in [FighterState.S.BLOCK, FighterState.S.BLOCKSTUN]
+		_badges[i].texture = BADGE_LOW if low else BADGE_GUARD
 		_combo_time[i] -= delta
 		_combos[i].visible = _combo_time[i] > 0
+		_ready_time[i] -= delta
+		_ready_art[i].visible = _ready_time[i] > 0
 	# The working day's last hour passes in one round.
 	@warning_ignore("integer_division")
 	var minute := 60 - ceili(sim.clock / 60.0)
 	_clock.text = "6:00 PM" if minute >= 60 else "5:%02d PM" % minute
-	_clock.modulate = Color(1, 0.35, 0.3) if minute >= 50 else Color.WHITE
+	_clock.modulate = Color(1, 0.55, 0.5) if minute >= 50 else Color.WHITE
+	_timer.texture = TIMER_URGENT if minute >= 50 else TIMER
+	if sim.phase in [CombatSim.Phase.INTRO, CombatSim.Phase.FIGHT]:
+		_quarter.text = "Q%d" % (sim.fighters[0].wins + sim.fighters[1].wins + 1)
 	_time += delta
 	_white.color.a = move_toward(_white.color.a, 0.0, delta * 1.6)
 	_draw_power(sim)
 	_draw_scene(sim)
 	_big_time -= delta
-	_big.visible = _big_time > 0
+	_shout.visible = _big_time > 0
+	_shout.scale = _shout.scale.move_toward(Vector2.ONE, delta * 3.0)
 
 
 ## Which expression fits what is happening to this fighter right now.
@@ -324,39 +408,63 @@ func _face(character: StringName, mood: StringName) -> Texture2D:
 func _fill(bar: ColorRect, i: int, width: float) -> void:
 	# Both bars drain towards the centre of the screen.
 	if i == 0:
-		bar.offset_left = EDGE + FULL - width
-		bar.offset_right = EDGE + FULL
+		bar.offset_left = bar.offset_right - width
 	else:
-		bar.offset_left = -EDGE - FULL
-		bar.offset_right = -EDGE - FULL + width
+		bar.offset_right = bar.offset_left + width
 
 
-func _rect(preset: Control.LayoutPreset, i: int, top: float, width: float, height: float, color: Color) -> ColorRect:
-	var r := ColorRect.new()
-	r.color = color
+## Position of something `width` wide on player i's side.
+func _side(i: int, at: Vector2, width: float) -> Vector2:
+	return at if i == 0 else Vector2(WIDTH - at.x - width, at.y)
+
+
+func _sprite(texture: Texture2D, i: int, at: Vector2, zoom: float, size := Vector2.ZERO) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = texture
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	add_child(r)
-	_place(r, preset, i, top, width, height)
+	r.size = texture.get_size() * zoom if size == Vector2.ZERO and texture else size
+	r.position = _side(i, at, r.size.x)
 	return r
 
 
-func _text(preset: Control.LayoutPreset, i: int, top: float, size: int) -> Label:
+func _crop(texture: Texture2D, region: Rect2) -> AtlasTexture:
+	var a := AtlasTexture.new()
+	a.atlas = texture
+	a.region = region
+	return a
+
+
+## A window onto a full-length picture. Narrowing the window hides part of the picture instead of squeezing it.
+func _fill_rect(i: int, area: Rect2, texture: Texture2D, keep_right: bool) -> ColorRect:
+	var r := ColorRect.new()
+	r.color = Color.TRANSPARENT
+	r.clip_contents = true
+	add_child(r)
+	r.position = _side(i, area.position, area.size.x)
+	r.size = area.size
+	var picture := TextureRect.new()
+	picture.texture = texture
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.add_child(picture)
+	picture.set_anchors_preset(Control.PRESET_TOP_RIGHT if keep_right else Control.PRESET_TOP_LEFT)
+	picture.offset_left = -area.size.x if keep_right else 0.0
+	picture.offset_right = picture.offset_left + area.size.x
+	picture.offset_bottom = area.size.y
+	return r
+
+
+func _text(i: int, at: Vector2, width: float, size: int) -> Label:
 	var l := _label(size)
-	_place(l, preset, i, top, FULL, size * 1.4)
+	l.position = _side(i, at, width)
+	l.size.x = width
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 	return l
 
 
-func _place(c: Control, preset: Control.LayoutPreset, i: int, top: float, width: float, height: float) -> void:
-	c.set_anchors_preset(preset)
-	var edge := EDGE - (width - FULL) / 2
-	c.offset_left = edge if i == 0 else -edge - width
-	c.offset_right = c.offset_left + width
-	c.offset_top = top
-	c.offset_bottom = top + height
-
-
-func _label(size: int) -> Label:
+func _label(size: int, font: Font = DISPLAY) -> Label:
 	var l := Label.new()
+	l.add_theme_font_override(&"font", font)
 	l.add_theme_font_size_override(&"font_size", size)
 	l.add_theme_constant_override(&"outline_size", maxi(size / 5, 5))
 	l.add_theme_color_override(&"font_outline_color", Color(0.05, 0.04, 0.1))

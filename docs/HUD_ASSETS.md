@@ -1,0 +1,35 @@
+# HUD artwork
+
+The current pack is `assets/art/OfficeWars_HUD_Asset_Pack`. Code: `scripts/view/hud.gd`. The approved result is described in [APPROVED_LOOK.md](APPROVED_LOOK.md).
+
+## What new content needs
+
+| Adding | HUD needs |
+|---|---|
+| A fighter | `assets/characters/<id>/face_neutral.png`, 160 x 160. Also `angry`, `hurt`, `shocked`, `smug` and `triumphant`, or the portrait never reacts. An entry in `ENDINGS` in `match.gd`. A name that fits the plate |
+| An arena | Nothing |
+| A callout | One picture, one line in `Hud.CALLOUTS`, then pass its name to `announce()` |
+
+## Rules for new pictures
+
+- PNG with real transparency, no background and no characters.
+- Same sizes as the pack: callouts about 620 x 320, results 768 x 330, icons 362 x 362, bars 887 wide.
+- Same style: dark indigo metal, teal left, orange right, gold for victory, red for danger.
+- Player 2's frames mirror player 1's exactly.
+- No key names, numbers or fighter names in the picture. The game writes those.
+- Bars come as an empty frame plus a full fill. The game hides part of the fill, so no 25% or 50% versions are needed.
+- Large pictures sit in the middle, above the fighters' heads or between them.
+
+## Import settings
+
+In Godot's Import tab set **Compress > Mode: Lossy, 0.85** and **Mipmaps > Generate: on**. Without the first the browser download doubles; without the second the edges look jagged. Put an empty `.gdignore` file in any folder the game doesn't use, so it isn't exported.
+
+## Wanted, most useful first
+
+1. Quarter 2 and Final Quarter callouts, matching Quarter 1 (styled text for now)
+2. Deadline Missed, Delivered on Time, Meeting Declined, and one for each ultimate's ending
+3. OfficeWars logo and button plates for the title screen
+4. Character select: card frame, locked card, VS screen (from three fighters on)
+5. One emblem per fighter to replace the shared ultimate symbol
+6. Morgan's five missing expressions
+7. A name plate and thumbnail for each arena
