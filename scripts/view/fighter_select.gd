@@ -1,15 +1,8 @@
-class_name FighterSelect extends Control
+class_name FighterSelect extends MenuScreen
 ## The first screen: both fighters face to face, a card for everyone, the arena and the computer's level.
-## Laid out in the pixels of the reference picture, 1672 x 941. Everything clickable just presses its key.
 
-signal pressed(key: Key)
-
-const K := 1280.0 / 1672.0
 const HALF := 836.0
-const DIR := "res://assets/art/select/%s.png"
 const ART_HEIGHT := 520.0
-const DEEP := Color(0.03, 0.045, 0.12)
-const DIM := Color(0.27, 0.38, 0.68)
 const SLANT := 39.0  ## how far a card leans over its height
 const CARD := Vector2(224, 148)  ## including the slant
 const PITCH := 199.0
@@ -19,42 +12,6 @@ const LOOKS := {
 	&"project_manager": {role = "Project Manager", face = Rect2(262, 62, 290, 192)},
 	&"developer": {role = "Software Developer", face = Rect2(287, 75, 290, 192)},
 }
-
-## A leaning plate, card or button.
-class Slab extends Control:
-	var points: PackedVector2Array
-	var fill := Color.TRANSPARENT
-	var line := Color.TRANSPARENT
-	var glow := 0.0
-	var width := 2.0
-	var art: Texture2D
-	var area: Rect2  ## the part of `art` that is shown
-
-	func _has_point(at: Vector2) -> bool:
-		return Geometry2D.is_point_in_polygon(at, points)
-
-	func _draw() -> void:
-		var edge := points + PackedVector2Array([points[0], points[1]])
-		if glow > 0.0:  # underneath, so it only shows outside
-			for i in 5:
-				draw_polyline(edge, Color(line, 0.13 * glow), width + 2.0 + i * 3.0, true)
-		if fill.a > 0.0:
-			draw_colored_polygon(points, fill)
-			if fill.a == 1.0 and line.a == 0.0 and not art:
-				draw_polyline(edge, fill, 1.0, true)  # smooth edges
-		if art:
-			var uvs := PackedVector2Array()
-			for p in points:
-				uvs.append((area.position + p / size * area.size) / art.get_size())
-			draw_polygon(points, [Color.WHITE], uvs, art)
-		if line.a > 0.0:
-			draw_polyline(edge, line, width, true)
-
-	func paint(new_line: Color, new_glow: float, new_width := 2.0) -> void:
-		line = new_line
-		glow = new_glow
-		width = new_width
-		queue_redraw()
 
 var _back := TextureRect.new()
 var _floor := ColorRect.new()
@@ -153,11 +110,7 @@ func _show_side(i: int, fighter: CharacterData) -> void:
 	_tags[i].fill = colour
 	_tags[i].queue_redraw()
 	_names[i].text = fighter.display_name
-	# Long names get smaller letters instead of a longer plate.
-	var letters := 44
-	while _names[i].get_theme_font(&"font").get_string_size(fighter.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > _names[i].size.x - 6:
-		letters -= 1
-	_names[i].add_theme_font_size_override(&"font_size", letters)
+	_shrink(_names[i], 44)  # long names get smaller letters instead of a longer plate
 	_roles[i].text = LOOKS[fighter.id].role
 	_roles[i].add_theme_color_override(&"font_color", colour)
 	if _shown[i] != "" and is_inside_tree():
@@ -274,15 +227,7 @@ func _build_foot() -> void:
 func _hint(x: float, keys: Array, text: String, key: Key) -> float:
 	var from := x
 	for cap: String in keys:
-		var shape := _slab(self, [Vector2(x, 881), Vector2(x + 42, 881), Vector2(x + 42, 911), Vector2(x, 911)], DEEP)
-		shape.paint(Color(0.85, 0.9, 1), 0.0, 1.5)
-		if cap in ["←", "→", "↑", "↓"]:  # the font has no arrows
-			var way: Vector2 = {"←": Vector2.LEFT, "→": Vector2.RIGHT, "↑": Vector2.UP, "↓": Vector2.DOWN}[cap]
-			var mid := Vector2(x + 21, 896)
-			var across := way.orthogonal()
-			_slab(self, [mid + way * 10, mid + across * 7, mid + across * 2, mid - way * 10 + across * 2, mid - way * 10 - across * 2, mid - across * 2, mid - across * 7], Color.WHITE)
-		else:
-			_text(self, 19, Rect2(x, 880, 42, 32), Color.WHITE).text = cap
+		_cap(self, Rect2(x, 881, 42, 30), cap, 19)
 		x += 50
 	var label := _text(self, 23, Rect2(x + 6, 876, 200, 40), Color.WHITE)
 	label.text = text
@@ -290,73 +235,3 @@ func _hint(x: float, keys: Array, text: String, key: Key) -> float:
 	var end := x + 6 + label.get_theme_font(&"font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x / K
 	_slab(self, [Vector2(from, 872), Vector2(end, 872), Vector2(end, 920), Vector2(from, 920)], Color.TRANSPARENT, key)
 	return end
-
-
-func _arrow(area: Rect2, way: int, key: Key, colour: Color) -> void:
-	var mid := area.get_center()
-	var tall := minf(area.size.y * 0.32, 32)
-	var deep := tall * 0.62 * way
-	var thick := tall * 0.42 * way
-	_slab(self, [mid + Vector2(-deep, -tall), mid + Vector2(-deep + thick, -tall), mid + Vector2(deep, 0), mid + Vector2(-deep + thick, tall),
-		mid + Vector2(-deep, tall), mid + Vector2(deep - thick, 0)], colour)
-	_slab(self, [area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)], Color.TRANSPARENT, key)
-
-
-## `corners` are in the pixels of the reference picture. With a key, clicking it presses that key.
-func _slab(to: Control, corners: Array[Vector2], fill: Color, key := KEY_NONE) -> Slab:
-	var slab := Slab.new()
-	var box := Rect2(corners[0], Vector2.ZERO)
-	for corner in corners:
-		box = box.expand(corner)
-	for corner in corners:
-		slab.points.append((corner - box.position) * K)
-	slab.fill = fill
-	slab.size = box.size * K
-	slab.mouse_filter = MOUSE_FILTER_IGNORE
-	to.add_child(slab)
-	slab.position = box.position * K - _origin(to)
-	if key != KEY_NONE:
-		_listen(slab, key)
-	return slab
-
-
-func _listen(slab: Slab, key: Key) -> void:
-	slab.mouse_filter = MOUSE_FILTER_STOP
-	slab.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	slab.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			pressed.emit(key))
-
-
-func _text(to: Control, letters: int, area: Rect2, colour: Color) -> Label:
-	var label := Hud.lettering(letters)
-	label.add_theme_color_override(&"font_color", colour)
-	if colour == DEEP:
-		label.add_theme_constant_override(&"outline_size", 0)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	to.add_child(label)
-	label.position = area.position * K - _origin(to)
-	label.size = area.size * K
-	return label
-
-
-func _picture(file: String, area: Rect2) -> TextureRect:
-	var picture := TextureRect.new()
-	if file:
-		picture.texture = load(DIR % file)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(picture)
-	picture.position = area.position * K
-	picture.size = area.size * K
-	return picture
-
-
-## Where a holder sits on the screen before anything slides.
-func _origin(node: Control) -> Vector2:
-	var at := Vector2.ZERO
-	while node != self:
-		at += node.position
-		node = node.get_parent()
-	return at

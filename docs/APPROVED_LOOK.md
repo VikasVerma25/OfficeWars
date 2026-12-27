@@ -14,7 +14,7 @@ Approved on 27 December 2026. Keep all of this in later work. `tests/test_look.g
 
 | Moment | What happens |
 |---|---|
-| Attack | Lean back, snap forward, coloured after-image. The attacker is drawn in front |
+| Attack | Lean back, snap forward, coloured after-image. The attacker is drawn in front, and stays there until the other one attacks |
 | Heavy | Laptop wind-up, then the glowing shield on contact |
 | Rising heavy | The attacker leaves the floor |
 | Getting hit | White flash, lean back 3 to 12 degrees, return to guard |
@@ -31,7 +31,7 @@ Approved on 27 December 2026. Keep all of this in later work. `tests/test_look.g
 
 ## Trails
 
-**Every fighter leaves a glow in their own colour** when they dash or attack, plus something of their own (the "After-image" row in [characters/README.md](characters/README.md)). No two share a colour, and it must show in front of every arena: pale gold for Morgan, because deeper gold vanished in the sunset.
+**Every fighter leaves a glow in their own colour** when they dash or attack, once per move even when it hits several times, plus something of their own (the "After-image" row in [characters/README.md](characters/README.md)). No two share a colour, and it must show in front of every arena: pale gold for Morgan, because deeper gold vanished in the sunset.
 
 ## Shadows
 
@@ -49,6 +49,7 @@ Approved on 27 December 2026. New artwork follows [HUD_ASSETS.md](HUD_ASSETS.md)
 - Diamonds show quarters won, the gold plate shows the current quarter, and the clock turns red from 5:50 PM.
 - Badges: a warning sign at low health, otherwise a shield while guarding.
 - Big moments use pictures, and **the office joke stays as the caption** (K.O.! with "OFFBOARDED").
+- The keys at the bottom are gold caps with white words on a dark strip (`KeyHints`), between the power bars. The strip glows only after the match, when everything else is still.
 - All text uses Barlow Condensed. Glows pulse slower than three times per second.
 
 ## Ultimates

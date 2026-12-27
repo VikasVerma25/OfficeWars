@@ -99,11 +99,9 @@ var _shout: VBoxContainer  ## pictures with a caption, or big text alone
 var _shout_art: Array[TextureRect] = []
 var _big: Label
 var _big_time := 0.0
-var _hint: Label
-var _panel: Control
+var hints := KeyHints.new()
 var select := FighterSelect.new()
-var _panel_text: Label
-var _panel_back: ColorRect
+var paused := PauseMenu.new()
 var _wide := WIDTH  ## of the whole screen
 
 
@@ -111,10 +109,11 @@ func fit(wide: float) -> void:
 	_wide = wide
 	var margin := (wide - WIDTH) / 2
 	offset.x = margin
-	for cover: Control in [_white, _slide, _panel_back]:
+	for cover: Control in [_white, _slide]:
 		cover.position.x = -margin
 		cover.size = Vector2(wide, HEIGHT)
 	select.fit(margin)
+	paused.fit(margin)
 
 
 func _ready() -> void:
@@ -158,30 +157,12 @@ func _ready() -> void:
 	_big = _label(84)
 	_big.reparent(_shout)
 	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint = _label(19, BODY)
-	_hint.position.y = HEIGHT - 34
-	_hint.size.x = WIDTH
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(hints)
 	_build_power()
 	_build_scene()
 	add_child(select)
-	_panel = _screen()
-	_panel_back = ColorRect.new()
-	_panel_back.color = Color(0.04, 0.04, 0.09, 0.86)
-	_panel.add_child(_panel_back)
-	var heading := _label(72)
-	heading.reparent(_panel)
-	heading.text = "ON MUTE"
-	heading.position = Vector2(0, 70)
-	heading.size.x = WIDTH
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.modulate = Color(1, 0.86, 0.35)
-	_panel_text = _label(27, BODY)
-	_panel_text.reparent(_panel)
-	_panel_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_panel_text.offset_top = 90
-	_panel_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_panel_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	add_child(paused)
+	close()
 
 
 func _build_power() -> void:
@@ -286,7 +267,7 @@ func _draw_scene(sim: CombatSim) -> void:
 		return
 	var by := sim.ultimate_by()
 	_power_row.modulate.a = 0.0 if _scene.visible else 1.0
-	_hint.modulate.a = _power_row.modulate.a
+	hints.modulate.a = _power_row.modulate.a
 	_scene.modulate.a = 1.0
 	_scene.visible = by >= 0 and (sim.cinematic_by == by or sim.fighters[by].frame < sim.fighters[by].attack.startup)
 	if not _scene.visible:
@@ -373,24 +354,15 @@ func _screen() -> Control:
 
 func title(fighters: Array[CharacterData], me: int, rival: int, level: String, waiting: bool) -> void:
 	select.visible = true
-	_panel.visible = false
-	_hint.text = ""
+	paused.visible = false
+	hints.show_keys("")
 	_big_time = 0.0
 	select.show_choice(fighters, me, rival, level, waiting)
 
 
-func pause(text: String) -> void:
-	_panel.visible = true
-	_panel_text.text = text
-
-
 func close() -> void:
 	select.visible = false
-	_panel.visible = false
-
-
-func hint(text: String) -> void:
-	_hint.text = text
+	paused.visible = false
 
 
 ## Shows pictures from CALLOUTS with `text` as a caption, or `text` alone in big letters.

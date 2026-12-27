@@ -30,7 +30,7 @@ func _initialize() -> void:
 func _run() -> void:
 	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement, _shadows, _office,
 			_impact, _camera, _blue_and_red, _own_glow, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate,
-			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _ultimates_take_their_time, _fighter_select, _fills_the_window]:
+			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _ultimates_take_their_time, _fighter_select, _pause_menu, _key_line, _calm_up_close, _fills_the_window]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -723,6 +723,126 @@ func _fighter_select() -> void:
 		check(game.sim.fighters[i].data.display_name == expected[i], "the wrong fighter walked in")
 
 
+## The pause screen tells the truth: every move and combo on it is played, and its buttons do what they say.
+func _pause_menu() -> void:
+	var menu: PauseMenu = game._hud.paused
+	var slots: Array[StringName] = [&"light", &"heavy", &"low", &"rising", &"air", &"throw", &"special", &"special_forward", &"special_down", &"ultimate"]
+	for who in 2:
+		var id: StringName = game.fighters[who].id
+		var rows: Array = PauseMenu.MOVES[id][0] + PauseMenu.MOVES[id][1]
+		var has: Array = slots.filter(func(slot: StringName) -> bool: return game.fighters[who].attacks.has(slot))
+		for i in rows.size():
+			fight(900, who == 1)
+			game.sim.fighters[0].meter = game.sim.fighters[0].data.attacks[&"ultimate"].cost
+			var steps := _steps(rows[i][1])
+			var seen := _perform(steps)
+			if i < has.size():
+				check(seen.moves == [has[i]], "%s does %s, not %s" % [rows[i][0], seen.moves, has[i]])
+			else:
+				check(seen.moves.size() == steps.size() and not seen.escaped, "%s: %s breaks off after %s" % [id, rows[i][0], seen.moves])
+	fight()
+	game._pause()
+	check(menu.visible and menu._pages[menu.tab].visible, "the pause screen doesn't open")
+	for i in 3:
+		menu._tabs[i].gui_input.emit(_click())
+		check(menu.tab == i and menu._pages.filter(func(p: Control) -> bool: return p.visible).size() == 1, "tab %d doesn't open" % i)
+	game._menu_pressed(KEY_RIGHT)
+	check(menu.tab == 0, "the tabs don't go round")
+	var button := InputEventJoypadButton.new()
+	button.pressed = true
+	for press: Array in [[JOY_BUTTON_START, KEY_ENTER], [JOY_BUTTON_Y, KEY_R], [JOY_BUTTON_BACK, KEY_Q]]:
+		button.button_index = press[0]
+		check(game._menu_key(button) == press[1], "gamepad button %d does the wrong thing while paused" % press[0])
+	game._menu_pressed(KEY_ENTER)
+	check(game.screen == game.Screen.FIGHT and not menu.visible, "the fight doesn't resume")
+	game._pause()
+	game._menu_pressed(KEY_Q)
+	check(game.screen == game.Screen.TITLE and not menu.visible and game._hud.select.visible, "quitting doesn't lead to the first screen")
+
+
+## What to hold for each press of a row: keys joined by + go down together, "Jump," goes first.
+func _steps(what: String) -> Array[int]:
+	var steps: Array[int] = []
+	var joined := false
+	for part in MenuScreen._parts(what):
+		if part == "+":
+			joined = true
+			continue
+		var words := {"Jump,": F.UP, "Toward +": F.RIGHT}
+		var bits: int = words[part] if words.has(part) else PlayerInput.KEYS[OS.find_keycode_from_string(part.substr(1, part.length() - 2))]
+		if joined:
+			steps[-1] |= bits
+		else:
+			steps.append(bits)
+		joined = part.ends_with("+")
+	return steps
+
+
+## Presses each step as the one before it connects, and reports the moves that came out.
+func _perform(steps: Array[int]) -> Dictionary:
+	var me: FighterState = game.sim.fighters[0]
+	var foe: FighterState = game.sim.fighters[1]
+	var seen := {moves = [], escaped = false}
+	var next := 0
+	for t in 240:
+		var bits := 0
+		if next < steps.size() and (next == 0 or steps[next - 1] == F.UP and me.pos.y > 300 or me.contact and seen.moves.size() == next):
+			bits = steps[next]
+			next += 1
+		game.sim.step(bits, 0)
+		for event: Dictionary in game.sim.events:
+			if event.type == &"attack" and event.who == 0:
+				seen.moves.append(event.id)
+		if seen.moves.size() in range(1, steps.size()) and me.contact and foe.state == F.S.IDLE:
+			seen.escaped = true
+	return seen
+
+
+## The line of keys fits between the power bars, and glows only when the match is over.
+func _key_line() -> void:
+	fight()
+	var hints: KeyHints = game._hud.hints
+	for i in game.DUMMY.size():
+		game._menu_pressed(KEY_T)
+		check(hints._strip.size.x < 400, "the keys run into the power bars (%s, %.0f wide)" % [game.DUMMY[game.dummy], hints._strip.size.x])
+	game._start(false)
+	check(hints._strip != null and not hints.glowing, "the keys glow during the fight")
+	for winner in 2:
+		game._on_event({type = &"match_end", who = winner})
+		check(hints.glowing, "the keys don't glow after the match")
+		game._start(true)
+		check(not hints.glowing, "the keys still glow in the rematch")
+
+
+## Close together: one fighter stays in front until the other attacks, and a barrage doesn't flicker.
+func _calm_up_close() -> void:
+	for as_dev: bool in [true, false]:
+		fight(620, as_dev)
+		var front := -1
+		for t in 150:
+			play(1, F.LIGHT if t == 40 else (F.RIGHT if t < 30 else 0))
+			var now := 0 if figure(0).sorting_offset > figure(1).sorting_offset else 1
+			check(figure(0).sorting_offset != figure(1).sorting_offset, "nobody is in front at frame %d" % t)
+			check(now == front or front < 0 or t in range(40, 46), "the fighters swap places at frame %d" % t)
+			front = now
+		check(front == 0, "the attacker falls behind again after the attack")
+	fight(700, false)
+	game.sim._start_attack(0, &"special_forward")
+	var glows := 0
+	var before := 0.0
+	var lifted := 0
+	for t in 90:
+		play(1)
+		var morgan: MorganFigure = figure(0)
+		if morgan._ghost_life > before and morgan._ghost_life > 0.1:
+			glows += 1
+		before = morgan._ghost_life
+		if morgan._picture == &"special_forward_wind" and game.sim.fighters[0].attack and game.sim.fighters[0].is_active():
+			lifted += 1
+	check(glows == 1, "the barrage glows %d times" % glows)
+	check(lifted >= 12, "the clipboard only twitches between stamps")
+
+
 func _click() -> InputEventMouseButton:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -740,7 +860,7 @@ func _fills_the_window() -> void:
 		var shown := root.get_visible_rect().size
 		check(absf(shown.aspect() - float(window.x) / window.y) < 0.01, "bars beside the game at %s" % window)
 		check(is_equal_approx(game._hud.offset.x, (shown.x - 1280) / 2), "the HUD is off centre at %s" % window)
-		for cover: Control in [game._hud._white, game._hud._slide, game._hud._panel_back]:
+		for cover: Control in [game._hud._white, game._hud._slide, game._hud.paused._back]:
 			check(is_equal_approx(cover.size.x, shown.x) and is_equal_approx(cover.position.x, -game._hud.offset.x), "a full-screen picture has edges at %s" % window)
 		for at: Array in [[-6000, -5000], [5000, 6000], [-3500, 3500]]:
 			fight(1000)

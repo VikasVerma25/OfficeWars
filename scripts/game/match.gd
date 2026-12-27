@@ -10,15 +10,6 @@ const ROSTER: Array[Dictionary] = [{data = PM}, {data = DEV}, {data = DEV, other
 const DUMMY: Array[String] = ["STANDS", "GUARDS HIGH", "GUARDS LOW", "ATTACKS"]
 const QUARTERS: Array[StringName] = [&"quarter_1", &"quarter_2", &"final_quarter"]
 
-const CONTROLS := """MOVE   A D or arrows          JUMP   W          CROUCH   S
-GUARD   hold away from your opponent, add S against low attacks
-DASH   double-tap a direction, or Shift
-LIGHT   J or Z          HEAVY   K or X          SPECIAL   L or C          THROW   J+K
-ULTIMATE   U or V, when all three POWER bars are full. Hitting, blocking and getting hit fill them.
-Combo: light, light, heavy, special or ultimate.     S + heavy launches.     Throws beat guarding.
-MORGAN   toward + special: clipboard barrage          S + special: three meeting invites
-GAMEPAD   X light   Y heavy   B special   A jump   RB dash   LB throw   RT ultimate"""
-
 ## What the last blow of each ultimate announces.
 const ENDINGS := {&"developer": "DEPLOYED TO PRODUCTION", &"project_manager": "MEETS NO EXPECTATIONS"}
 
@@ -61,6 +52,7 @@ func _ready() -> void:
 	_load_roster()
 	_hud.select.open_cards(fighters.size())
 	_hud.select.pressed.connect(_clicked)
+	_hud.paused.pressed.connect(_clicked)
 	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("selftest"):
 		print("SELFTEST ", ReplayCheck.fingerprint())
 	_new_match()
@@ -125,11 +117,11 @@ func _pause() -> void:
 	screen = Screen.PAUSED
 	_stage.pause_music(true)
 	_controls.release_all()
-	_hud.pause("%s\n\nEnter  resume          R  restart          Q  quit to title" % CONTROLS)
+	_hud.paused.open(sim.fighters[0].data)
 
 
 func _show_hint() -> void:
-	_hud.hint("P pause   M mute   T dummy: %s   F2 hitboxes" % DUMMY[dummy] if training else "P pause and controls    M mute")
+	_hud.hints.show_keys("[P] Pause [M] Mute [T] Dummy %s" % DUMMY[dummy].to_lower() if training else "[P] Pause & controls [M] Mute")
 
 
 func _notification(what: int) -> void:
@@ -173,6 +165,12 @@ func _menu_pressed(key: Key) -> void:
 				_start(training)
 			elif key == KEY_Q:
 				_show_title()
+			elif key in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
+				_hud.paused.show_tab(_hud.paused.tab + (1 if key in [KEY_RIGHT, KEY_D] else -1))
+				_stage.play(&"tick")
+			elif key in [KEY_1, KEY_2, KEY_3]:
+				_hud.paused.show_tab(key - KEY_1)
+				_stage.play(&"tick")
 		Screen.FIGHT:
 			if key in [KEY_P, KEY_ESCAPE, KEY_H]:
 				_pause()
@@ -192,8 +190,10 @@ func _menu_key(event: InputEvent) -> Key:
 	if event is InputEventJoypadButton and event.pressed:
 		if event.button_index == JOY_BUTTON_START:
 			return KEY_P if screen == Screen.FIGHT and sim.phase != CombatSim.Phase.MATCH_END else KEY_ENTER
-		if screen == Screen.TITLE and event.button_index == JOY_BUTTON_Y:
+		if screen != Screen.FIGHT and event.button_index == JOY_BUTTON_Y:
 			return KEY_R
+		if screen == Screen.PAUSED and event.button_index == JOY_BUTTON_BACK:
+			return KEY_Q
 		if screen != Screen.FIGHT:
 			return {JOY_BUTTON_A: KEY_ENTER, JOY_BUTTON_DPAD_LEFT: KEY_LEFT, JOY_BUTTON_DPAD_RIGHT: KEY_RIGHT,
 				JOY_BUTTON_DPAD_UP: KEY_UP, JOY_BUTTON_DPAD_DOWN: KEY_DOWN}.get(event.button_index, KEY_NONE)
@@ -387,6 +387,6 @@ func _on_event(e: Dictionary) -> void:
 				_hud.announce("", 9999.0, Color.WHITE, [&"you_lose", &"needs_improvement"])
 				_stage.music(&"defeat")
 				_stage.play(&"announcer/you_lose")
-			_hud.hint("Enter rematch    P pause or quit")
+			_hud.hints.show_keys("[ENTER] Rematch [P] Pause or quit", true)
 		_:
 			push_error("No reaction to event '%s'" % e.type)
