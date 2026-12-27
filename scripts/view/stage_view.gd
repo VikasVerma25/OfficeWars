@@ -230,7 +230,7 @@ func draw(delta: float, views: Array[FighterView], sim: CombatSim, alpha: float)
 	var a := views[0].position
 	var b := views[1].position
 	# Holds still at normal range, so fighters keep their size. Pulls back only when they'd leave the screen.
-	var distance := maxf(5.2, (absf(a.x - b.x) + 1.4) / 1.29)
+	var distance := maxf(5.2, (absf(a.x - b.x) + 1.4) / (1.29 * UltimateScene.wider(self)))
 	var focus := Vector2(clampf((a.x + b.x) / 2, -4.2, 4.2), 1.3 + maxf(a.y, b.y) * 0.35 + (distance - 5.2) * 0.12 + 0.06)
 	var star := sim.ultimate_by()
 	if star >= 0 and sim.fighters[star].frame < sim.fighters[star].attack.startup:

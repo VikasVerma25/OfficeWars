@@ -2,6 +2,9 @@ class_name UltimateScene extends Node3D
 ## What every drawn ultimate needs: pictures that load before they are wanted, light, hits, and the last explosion.
 ## Each fighter's scene extends this and draws its own world: see ProductionDeployment and QuarterlyReview.
 
+const WORLD := Vector2(14.5, 8.16)  ## metres, on a 16:9 screen
+const WORLD_Y := 1.6
+const HORIZON := 0.06  ## share of its height below the middle
 const HIT_ENDS: Array[int] = [2, 5, 9, 13, 17, 20]  ## frames after a beat
 const BLAST_STARTS: Array[int] = [162, 170, 177]  ## scene frames; the fourth picture is the blow itself
 const BLAST_ENDS: Array[float] = [0.1, 0.21, 0.33, 0.47, 0.65]  ## seconds after the blow
@@ -100,6 +103,17 @@ func _follow(delta: float, sim: CombatSim, by: int, views: Array[FighterView]) -
 		if _after < 0.0:
 			_foe = views[1 - by].position
 	return true
+
+
+## How much wider than 16:9 the screen is.
+static func wider(node: Node) -> float:
+	return node.get_viewport().get_visible_rect().size.aspect() * 9.0 / 16.0
+
+
+## Grows with the screen around its own horizon, so the edges never show.
+func _show_world(world: MeshInstance3D, x: float, alpha: float) -> void:
+	var more := wider(self)
+	_show(world, Vector2(x, WORLD_Y + WORLD.y * HORIZON * (more - 1.0)), WORLD * more, alpha)
 
 
 func _draw_hit(since: float) -> void:

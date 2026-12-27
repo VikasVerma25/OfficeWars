@@ -170,7 +170,7 @@ func _draw_after(look: float) -> void:
 
 ## The slide comes in from Morgan's side and leaves ahead of it.
 func _draw_world(arrived: float, gone: float, look: float) -> void:
-	_show(_world, Vector2(look * 0.72, ProductionDeployment.WORLD_Y), ProductionDeployment.WORLD, float(arrived > gone))
+	_show_world(_world, look * 0.72, float(arrived > gone))
 	_world.set_instance_shader_parameter(&"shown_from", gone if _side > 0 else 1.0 - arrived)
 	_world.set_instance_shader_parameter(&"shown_to", arrived if _side > 0 else 1.0 - gone)
 

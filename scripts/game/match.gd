@@ -35,13 +35,26 @@ var _cpu: CpuPlayer
 var _views: Array[FighterView] = []
 var _stage := StageView.new()
 var _hud := Hud.new()
+var _wide := 0  ## of the picture, 720 high
 var _due := 0.0  ## part of the next simulation step that has already passed
 var _clocked_in := not OS.has_feature("web")  ## browsers stay silent until the first key or click
+
+
+## The picture is as wide as the window: more of the arena at the sides, never stretched. Beyond 21:9 the painting ends.
+## Asked every frame: the size_changed signal misses the last step when a browser window is resized.
+func _fit_window() -> void:
+	var window := get_window()
+	var wide := clampi(roundi(720.0 * window.size.x / maxi(window.size.y, 1)), 1280, 1728)
+	if wide != _wide:
+		_wide = wide
+		window.content_scale_size = Vector2i(wide, 720)
+		_hud.fit(wide)
 
 
 func _ready() -> void:
 	add_child(_stage)
 	add_child(_hud)
+	_fit_window()
 	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("selftest"):
 		print("SELFTEST ", ReplayCheck.fingerprint())
 	_new_match()
@@ -235,6 +248,7 @@ func _speed() -> float:
 
 
 func _process(delta: float) -> void:
+	_fit_window()
 	if screen == Screen.PAUSED:
 		return
 	var alpha := _due + _speed() * Engine.get_physics_interpolation_fraction()

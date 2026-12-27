@@ -1,8 +1,10 @@
 class_name Hud extends CanvasLayer
 ## Everything drawn over the fight. Laid out for player 1 in a fixed 1280 x 720 screen and mirrored for player 2.
+## A wider screen keeps that layout in the middle; only what covers everything reaches the edges: see fit().
 ## Frames are coloured by side, not by character, so a new fighter only needs portraits.
 
 const WIDTH := 1280.0
+const HEIGHT := 720.0
 const FULL := 351.0  ## length of a full health bar
 const LOW := 0.25  ## share of health at which the bar turns red
 const CELL := 92.0  ## length of a full power bar
@@ -98,11 +100,23 @@ var _shout_art: Array[TextureRect] = []
 var _big: Label
 var _big_time := 0.0
 var _hint: Label
-var _panel: ColorRect
-var _art: TextureRect
+var _panel: Control
+var _art: Control
 var _menu: Label
 var _picks: Array[Label] = []
 var _panel_text: Label
+var _panel_back: ColorRect
+var _art_back: TextureRect
+var _wide := WIDTH  ## of the whole screen
+
+
+func fit(wide: float) -> void:
+	_wide = wide
+	var margin := (wide - WIDTH) / 2
+	offset.x = margin
+	for cover: Control in [_white, _slide, _panel_back, _art_back]:
+		cover.position.x = -margin
+		cover.size = Vector2(wide, HEIGHT)
 
 
 func _ready() -> void:
@@ -147,16 +161,16 @@ func _ready() -> void:
 	_big.reparent(_shout)
 	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint = _label(19, BODY)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_hint.offset_top = -34
+	_hint.position.y = HEIGHT - 34
+	_hint.size.x = WIDTH
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_build_power()
 	_build_scene()
 	_build_title()
-	_panel = ColorRect.new()
-	_panel.color = Color(0.04, 0.04, 0.09, 0.86)
-	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_panel)
+	_panel = _screen()
+	_panel_back = ColorRect.new()
+	_panel_back.color = Color(0.04, 0.04, 0.09, 0.86)
+	_panel.add_child(_panel_back)
 	var heading := _label(72)
 	heading.reparent(_panel)
 	heading.text = "ON MUTE"
@@ -189,21 +203,16 @@ func _build_power() -> void:
 
 func _build_scene() -> void:
 	_white = ColorRect.new()
-	_white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_white.color = Color(1, 1, 1, 0)
 	_white.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_white)
-	_scene = Control.new()
-	_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_scene)
+	_scene = _screen()
 	_slide = TextureRect.new()
 	_slide.texture = preload(REVIEW + "slide_frame.png")
 	_slide.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_slide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_scene.add_child(_slide)
 	_cutin = TextureRect.new()
 	_cutin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_cutin.size = Vector2(WIDTH, WIDTH * 361.0 / 1400.0)
 	_cutin.material = _recoloured(CUTIN)
 	_scene.add_child(_cutin)
 	_deploy_bar = _sprite(BAR_FRAME, 0, Vector2(294, 632), 0.75)
@@ -334,7 +343,8 @@ func _draw_cutin(sim: CombatSim, by: int, f: FighterState) -> void:
 		var side := 1.0 if by == 0 else -1.0
 		var enter := 1.0 - smoothstep(0.0, 6.0, passed)
 		var leave := smoothstep(26.0, 32.0, passed)
-		_cutin.position = Vector2(side * (WIDTH * (leave - enter) + (passed - 16.0) * 1.2), 200)
+		_cutin.size = Vector2(_wide, _wide * 361.0 / 1400.0)
+		_cutin.position = Vector2((WIDTH - _wide) / 2 + side * (_wide * (leave - enter) + (passed - 16.0) * 1.2), 365 - _cutin.size.y / 2)
 		_cutin.flip_h = by == 1
 		_cutin.material.set_shader_parameter(&"alternate", f.data.alternate)
 		_cutin.material.set_shader_parameter(&"rim", Color(0.1, 0.95, 0.82) if f.data.id == &"developer" else energy(f))
@@ -350,13 +360,22 @@ func _cutin_art(character: StringName) -> Texture2D:
 	return _cutins[character]
 
 
+## Holds a layout of its own that can be hidden as a whole.
+func _screen() -> Control:
+	var screen := Control.new()
+	screen.size = Vector2(WIDTH, HEIGHT)
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(screen)
+	return screen
+
+
 func _build_title() -> void:
-	_art = TextureRect.new()
-	_art.texture = load("res://assets/art/title.jpg")
-	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_art)
+	_art = _screen()
+	_art_back = TextureRect.new()
+	_art_back.texture = load("res://assets/art/title.jpg")
+	_art_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_art_back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_art.add_child(_art_back)
 	_sprite(preload("res://assets/art/officewars_title_logo.png"), 0, Vector2(290, -30), 0.5).reparent(_art)
 	_menu = _title_text("", 28, Vector2(290, 186), 700, Color.WHITE)
 	_menu.add_theme_font_override(&"font", BODY)

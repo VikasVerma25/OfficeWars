@@ -30,7 +30,7 @@ func _initialize() -> void:
 func _run() -> void:
 	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement, _shadows, _office,
 			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate,
-			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _ultimates_take_their_time, _rivals]:
+			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _ultimates_take_their_time, _rivals, _fills_the_window]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -674,3 +674,30 @@ func _rivals() -> void:
 		fight(1000, row[0])
 		check(game.sim.fighters[1].data.display_name == row[2], "wrong rival: %s" % [row])
 	game.second_rival = false
+
+
+## Any window from 16:9 to 21:9 is filled: no bars, no edge of the painting, and the HUD in the middle.
+func _fills_the_window() -> void:
+	var before := root.size
+	var stage: StageView = game._stage
+	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 937), Vector2i(1728, 720)]:
+		root.size = window
+		play(1)
+		var shown := root.get_visible_rect().size
+		check(absf(shown.aspect() - float(window.x) / window.y) < 0.01, "bars beside the game at %s" % window)
+		check(is_equal_approx(game._hud.offset.x, (shown.x - 1280) / 2), "the HUD is off centre at %s" % window)
+		for cover: Control in [game._hud._white, game._hud._slide, game._hud._panel_back, game._hud._art_back]:
+			check(is_equal_approx(cover.size.x, shown.x) and is_equal_approx(cover.position.x, -game._hud.offset.x), "a full-screen picture has edges at %s" % window)
+		for at: Array in [[-6000, -5000], [5000, 6000], [-3500, 3500]]:
+			fight(1000)
+			game.sim.fighters[0].pos.x = at[0]
+			game.sim.fighters[1].pos.x = at[1]
+			play(90)
+			var half := tan(deg_to_rad(20)) * shown.aspect()
+			var wall: MeshInstance3D = stage._office._wall
+			var spare := CornerOffice.WIDTH / 2 - absf(stage._look.x - wall.position.x) - half * (stage._distance + CornerOffice.DEPTH)
+			check(spare > 0, "the arena ends %.2f m too early at %s" % [-spare, window])
+			for i in 2:
+				check(absf(at[i] / 1000.0 - stage._look.x) < half * stage._distance, "a fighter is off screen at %s" % window)
+	root.size = before
+	play(1)

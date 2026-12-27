@@ -5,8 +5,6 @@ class_name ProductionDeployment extends UltimateScene
 const STALL := 100  ## scene frames: the bar sticks
 const PUNCH := 152  ## scene frame: the laptop is hit and the bar jumps to 100%
 const LASER := Vector2(0.65, 1.2)  ## where the wave leaves the laptop
-const WORLD := Vector2(14.5, 8.16)
-const WORLD_Y := 1.6
 ## Middle in metres (x follows the camera), and size.
 const DEBRIS: Array[Vector3] = [Vector3(-3.2, 3.2, 1.0), Vector3(-1.5, 3.5, 0.7), Vector3(1.4, 3.3, 0.8), Vector3(3.4, 3.0, 1.1),
 	Vector3(-4.3, 1.6, 1.2), Vector3(2.5, 2.1, 0.5), Vector3(4.4, 1.5, 0.9)]
@@ -153,9 +151,9 @@ func _draw_world(reveal: float, look: float, blown: float) -> void:
 	if reveal <= 0.0:
 		return
 	var x := look * 0.72  # as far away as the arena's own wall
-	_show(_world, Vector2(x, WORLD_Y), WORLD, 1.0)
+	_show_world(_world, x, 1.0)
 	_paints[&"world_back"].set_shader_parameter(&"reveal", reveal)
-	_paints[&"world_back"].set_shader_parameter(&"middle", Vector2(0.5 + (_foe.x - x) / WORLD.x, 0.5))
+	_paints[&"world_back"].set_shader_parameter(&"middle", Vector2(0.5 + (_foe.x - x) / _world.scale.x, 0.5))
 	for i in DEBRIS.size():
 		var at := Vector2(DEBRIS[i].x, DEBRIS[i].y)
 		at += at.direction_to(Vector2(0, 1.2)) * -6.0 * blown

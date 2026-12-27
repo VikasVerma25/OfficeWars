@@ -30,7 +30,7 @@ Not used from the pack: chair, trophy, planter, plants, binder, paper stack and 
 
 ## A new arena needs
 
-1. One painting, 1672 x 941, with the wall meeting the floor 69% of the way down.
+1. One painting, 1672 x 941, with the wall meeting the floor 69% of the way down. Wide windows (up to 21:9) show almost all of its width, so finish it to the edges; `_fills_the_window` in `tests/test_look.gd` checks that it reaches.
 2. Masks for anything that moves in it.
 3. Four to six props that belong to that room, each with a cause. Fighters at the walls stand in front of x = 440 and x = 1230, so put wall reactions there.
 4. Its own fight music.

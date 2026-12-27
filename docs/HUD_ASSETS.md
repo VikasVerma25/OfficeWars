@@ -36,3 +36,7 @@ In Godot's Import tab set **Compress > Mode: Lossy, 0.85** and **Mipmaps > Gener
 3. Character select: card frame, locked card, VS screen (from three fighters on)
 4. One emblem per fighter to replace the shared ultimate symbol
 5. A name plate and thumbnail for each arena
+
+## Screen shapes
+
+The HUD keeps its 1280 x 720 layout in the middle of a wider window. Pictures that cover the whole screen are widened to the edges by `Hud.fit()`: up to 1728 x 720, so keep anything important in the middle.
