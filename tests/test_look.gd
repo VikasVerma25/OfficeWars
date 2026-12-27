@@ -521,7 +521,7 @@ func _morgan_drawings() -> void:
 
 ## The size rule: whatever Morgan does, sole to hair is always the same. Lying down, it is measured along the floor.
 func _morgan_keeps_one_size() -> void:
-	var standing: Array[StringName] = [&"idle", &"walk_a", &"walk_pass", &"walk_b", &"jump", &"dash", &"back_dash", &"block", &"hurt",
+	var standing: Array[StringName] = [&"idle", &"walk_a", &"walk_pass", &"walk_b", &"walk_pass_b", &"glance", &"jump", &"dash", &"back_dash", &"block", &"hurt",
 		&"light_wind", &"light_hit", &"light_end", &"low_wind", &"low_hit", &"low_end", &"rising_hit", &"rising_end", &"throw_wind", &"throw_end",
 		&"special_wind", &"special_down_wind", &"special_down_hit", &"intro", &"win",
 		&"ult_glasses", &"ult_lift", &"ult_raise", &"ult_present", &"ult_questions", &"ult_watch", &"ult_sky"]
@@ -534,7 +534,7 @@ func _morgan_keeps_one_size() -> void:
 		var allowed := 0.05 if picture in [&"jump", &"ult_sky"] else 0.025
 		check(absf(size / MorganFigure.HEIGHT - 1) < allowed, "%s is %.0f pixels tall, Morgan is %.0f" % [picture, size, MorganFigure.HEIGHT])
 	# Swapped on the spot while Morgan stands and checks the watch, so even a small step shows.
-	var glance := (SpriteFigure.FEET_Y - _hair(_on_canvas(&"light_end"))) / (SpriteFigure.FEET_Y - _hair(_on_canvas(&"idle")))
+	var glance := (SpriteFigure.FEET_Y - _hair(_on_canvas(&"glance"))) / (SpriteFigure.FEET_Y - _hair(_on_canvas(&"idle")))
 	check(absf(glance - 1) < 0.01, "Morgan changes size when checking the watch: %.3f" % glance)
 	# Bent and airborne poses have no full height to measure. These were matched to the guard's head.
 	var bent := {&"crouch": 366, &"block_low": 331, &"get_up": 374, &"tired": 470, &"hurt_body": 423, &"fall": 266,
@@ -582,13 +582,13 @@ func _morgan_moves() -> void:
 		fight(1000, false)
 		check(in_order(play(140, moves[id][0]), moves[id][1]), "Morgan's %s doesn't show %s" % [id, moves[id][1]])
 	fight(3400, false)
-	check(in_order(play(110, F.RIGHT, 0, 110), [&"walk_a", &"walk_pass", &"walk_b"]), "Morgan doesn't stride heel to toe")
+	check(in_order(play(110, F.RIGHT, 0, 110), [&"walk_a", &"walk_pass", &"walk_b", &"walk_pass_b"]), "Morgan doesn't stride heel to toe")
 	fight(3000, false)
 	check(shows(play(12, F.DASH), &"dash"), "no glide forward")
 	fight(3000, false)
 	check(shows(play(12, F.DASH | F.LEFT), &"back_dash"), "no polite step back")
 	fight(3000, false)
-	check(shows(play(300), &"light_end"), "Morgan never checks the watch")
+	check(shows(play(300), &"glance"), "Morgan never checks the watch")
 
 
 func _morgan_stays_upright() -> void:

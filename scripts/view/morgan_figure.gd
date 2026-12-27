@@ -7,9 +7,11 @@ const HEIGHT := 1.80 * PROFILE_METRE  ## pixels from sole to hair, standing up
 ## Printed by art_source/tools/morgan.py and morgan_ultimate.py, which also make every drawing the same size, so there is no RESIZE.
 const FEET: Dictionary[StringName, Vector2] = {
 	&"idle": Vector2(0.05, 0.59),
-	&"walk_a": Vector2(0.04, 0.77),
-	&"walk_pass": Vector2(0.09, 0.54),
-	&"walk_b": Vector2(0.01, 0.74),
+	&"walk_a": Vector2(-0.03, 0.73),
+	&"walk_pass": Vector2(-0.02, 0.35),
+	&"walk_b": Vector2(-0.02, 0.74),
+	&"walk_pass_b": Vector2(0.07, 0.21),
+	&"glance": Vector2(0.06, 0.60),
 	&"crouch": Vector2(0.07, 0.71),
 	&"jump": Vector2(0.05, 0.45),
 	&"dash": Vector2(-0.10, 0.51),
@@ -59,7 +61,7 @@ const FEET: Dictionary[StringName, Vector2] = {
 	&"ult_sky": Vector2(-0.06, 0.49),
 	&"ult_point": Vector2(-0.03, 1.11),
 }
-const STRIDE := 770.0  ## millimetres between two walking drawings: the feet stay planted because distance turns the page
+const STRIDE := 700.0  ## millimetres between two walking drawings: the feet stay planted because distance turns the page
 const PAGE_SIZE := 0.26
 const GLANCE_EVERY := 4.5  ## seconds of standing still before checking the watch
 const GLANCE := 0.9
@@ -116,13 +118,13 @@ func _motion(f: FighterState, pose: StringName, delta: float) -> Motion:
 	match pose:
 		&"idle":
 			if fmod(_waited, GLANCE_EVERY) > GLANCE_EVERY - GLANCE:
-				m.picture = &"tired" if f.health * 4 <= f.data.health else &"light_end"
+				m.picture = &"tired" if f.health * 4 <= f.data.health else &"glance"
 		&"intro":
 			if _introduced > 0.75:
 				m.picture = &"taunt"
 		&"walk_a", &"walk_b":
 			var step := fposmod(f.pos.x * f.facing / STRIDE, 4.0)
-			m.picture = [&"walk_a", &"walk_pass", &"walk_b", &"walk_pass"][int(step)]
+			m.picture = [&"walk_a", &"walk_pass", &"walk_b", &"walk_pass_b"][int(step)]
 		&"dash":
 			if f.vel.x * f.facing < 0:
 				m.picture = &"back_dash"

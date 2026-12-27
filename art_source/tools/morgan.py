@@ -5,6 +5,7 @@ The ultimate has a pack and a tool of its own: morgan_ultimate.py.
 Prints the FEET table for scripts/view/morgan_figure.gd. An argument names a folder for a check picture.
 """
 import sys
+import zipfile
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
@@ -29,7 +30,7 @@ CANVAS, FEET, PX_PER_METRE = (900, 640), (450, 590), 215
 SIZE = 1.2  # Morgan stands slightly taller than Devin does upright
 # sheet: (scale before SIZE, {name: (x of the hips on the sheet, pixels above the floor)}), in reading order; None is not used
 POSES = {
-    "move": (0.933, [("idle", 205, 0), ("walk_a", 652, 0), ("walk_pass", 1092, 0), ("walk_b", 1540, 0),
+    "move": (0.933, [("idle", 205, 0), (None, 652, 0), (None, 1092, 0), (None, 1540, 0),
                      ("crouch", 205, 0), ("jump", 652, 0), ("dash", 1080, 0), ("back_dash", 1540, 0)]),
     "react": (0.933, [("block", 247, 0), ("block_low", 672, 0), ("hurt", 1112, 0), ("hurt_body", 1505, 0),
                       ("fall", 220, 70), ("down", 670, 0), ("get_up", 1110, 0), ("tired", 1545, 0)]),
@@ -47,10 +48,7 @@ POSES = {
 # The drawings on a sheet are not equally big. This corrects each one, from its head and its body measured against the guard.
 # A new or redrawn pose must be measured again: see "One size" in docs/characters/README.md.
 FIT = {
-    "walk_b": 1.013,
     "tired": 1.034,
-    "walk_pass": 1.024,
-    "walk_a": 1.015,
     "jump": 1.06, "crouch": 0.97, "block_low": 0.95, "hurt": 0.977, "hurt_body": 0.915, "fall": 0.96, "down": 0.98, "get_up": 0.89,
     "light_wind": 1.006, "light_hit": 1.008, "light_end": 1.015, "heavy_wind": 0.95, "heavy_hit": 0.915, "heavy_end": 0.885,
     "low_wind": 0.98, "low_hit": 0.977, "low_end": 0.98, "rising_wind": 0.985, "rising_hit": 1.145, "rising_end": 1.066,
@@ -59,6 +57,9 @@ FIT = {
     "special_down_wind": 0.93, "special_down_hit": 0.935,
     "intro": 1.003, "taunt": 0.945, "win": 1.0, "lose": 0.73,
 }
+# morgan_walk.zip follows WALK_PROMPT.md: 1120 pixels tall, soles on y=1500, hips on x=800. Nothing to correct.
+WALK = ["walk_a", "walk_pass", "walk_b", "walk_pass_b", "glance"]
+WALK_SCALE = 1.80 * 260 / 1120
 EFFECTS = ["sticky_note", None, "clock", None, None, "papers", "invite", "clock_hands"]
 FACES = ["neutral", "smug", "angry", "hurt", "shocked", "triumphant", "fake_smile"]
 
@@ -115,6 +116,8 @@ check = []
 for sheet, (sheet_scale, poses) in POSES.items():
     ROWS = 3 if sheet in ("strikes_1", "strikes_2", "specials") else 2
     for (name, hips, up), piece in zip(poses, pieces(key(sheet), len(poses))):
+        if name is None:  # drawn again since
+            continue
         scale = sheet_scale * SIZE * FIT.get(name, 1.0)
         biggest, _ = ndimage.label(piece[..., 3] > 90, np.ones((3, 3)))
         body = biggest == np.argmax(np.bincount(biggest.ravel())[1:]) + 1
@@ -128,6 +131,18 @@ for sheet, (sheet_scale, poses) in POSES.items():
         airborne = name in ("jump", "fall") or name.startswith("air_")
         across = np.where((body if airborne else body[floor - 40:floor]).any(axis=0))[0]
         left, right = (across.min() - hips) * scale / PX_PER_METRE, (across.max() - hips) * scale / PX_PER_METRE
+        print(f'\t&"{name}": Vector2({(left + right) / 2:.2f}, {(right - left) / 2:.2f}),')
+        check.append((name, canvas))
+
+with zipfile.ZipFile(SHEETS / "morgan_walk.zip") as pack:
+    for i, name in enumerate(WALK):
+        art = Image.open(pack.open(f"morgan_walk_{i + 1}.png")).convert("RGBA")
+        across = np.where((np.asarray(art)[1405:1501, :, 3] > 90).any(axis=0))[0]
+        left, right = ((n - 800) * WALK_SCALE / PX_PER_METRE for n in (across.min(), across.max()))
+        art = art.resize([round(1600 * WALK_SCALE)] * 2, Image.LANCZOS)
+        canvas = Image.new("RGBA", CANVAS)
+        canvas.paste(art, (round(FEET[0] - 800 * WALK_SCALE), round(FEET[1] - 1501 * WALK_SCALE)))
+        save(canvas, name)
         print(f'\t&"{name}": Vector2({(left + right) / 2:.2f}, {(right - left) / 2:.2f}),')
         check.append((name, canvas))
 
