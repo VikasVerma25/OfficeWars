@@ -12,7 +12,7 @@ godot_console --headless --path . --export-release Web build/web/index.html
 python -m http.server 8123 --bind 127.0.0.1 -d build/web
 ```
 
-Then open http://localhost:8123. Press P in a fight for the controls. If `build/web` is missing, create it before exporting.
+Then open http://localhost:8123. Or run `vercel dev` in this folder and open http://localhost:3000: `vercel.json` points it at `build/web`. Press P in a fight for the controls. If `build/web` is missing, create it before exporting.
 
 ## Test
 
@@ -30,4 +30,4 @@ The last one protects the approved look and movement. The first prints a fingerp
 - `scripts/combat/`: the fight rules, with no graphics.
 - `scripts/view/`: figures, arena, camera, effects, HUD.
 - `scripts/game/`: menus, match flow, input, CPU opponent.
-- `docs/`: design, combat system, architecture, roadmap, [HUD artwork](docs/HUD_ASSETS.md), and [the approved look](docs/APPROVED_LOOK.md).
+- `docs/`: design, combat system, architecture, roadmap, [HUD artwork](docs/HUD_ASSETS.md), [sounds and music](docs/AUDIO_ASSETS.md), and [the approved look](docs/APPROVED_LOOK.md).

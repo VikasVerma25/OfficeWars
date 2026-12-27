@@ -1,0 +1,4 @@
+# Upload only the exported game, never the project's source files.
+/*
+!/build
+!/vercel.json
