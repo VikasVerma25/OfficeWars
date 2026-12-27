@@ -5,6 +5,8 @@ const ULTIMATE_SPEED := 0.75  ## of normal, so that there is time to enjoy it
 const F = preload("res://scripts/combat/fighter_state.gd")
 const PM := "res://data/characters/project_manager.tres"
 const DEV := "res://data/characters/developer.tres"
+## Everyone who can be picked, in the order of their cards. `other` is the second colour scheme, under its own name.
+const ROSTER: Array[Dictionary] = [{data = PM}, {data = DEV}, {data = DEV, other = "NIGHT-SHIFT DEVIN"}]
 const DUMMY: Array[String] = ["STANDS", "GUARDS HIGH", "GUARDS LOW", "ATTACKS"]
 const QUARTERS: Array[StringName] = [&"quarter_1", &"quarter_2", &"final_quarter"]
 
@@ -25,8 +27,9 @@ enum Screen { TITLE, FIGHT, PAUSED }
 var sim: CombatSim
 var screen := Screen.TITLE
 var training := false
-var player_is_dev := true
-var second_rival := false  ## the other choice of opponent for the chosen fighter
+var fighters: Array[CharacterData] = []  ## ROSTER, loaded
+var player := 1  ## places in the roster; never the same. The game opens with Devin
+var rival := 0
 var level := 1
 var dummy := 0
 
@@ -55,6 +58,9 @@ func _ready() -> void:
 	add_child(_stage)
 	add_child(_hud)
 	_fit_window()
+	_load_roster()
+	_hud.select.open_cards(fighters.size())
+	_hud.select.pressed.connect(_clicked)
 	if OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("selftest"):
 		print("SELFTEST ", ReplayCheck.fingerprint())
 	_new_match()
@@ -66,7 +72,7 @@ func _new_match() -> void:
 	for v in _views:
 		v.queue_free()
 	_views.clear()
-	sim = CombatSim.new(load(DEV if player_is_dev else PM), _rival())
+	sim = CombatSim.new(fighters[player], fighters[rival])
 	_cpu = CpuPlayer.new(1, level, randi())
 	for f in sim.fighters:
 		var v := FighterView.new()
@@ -75,25 +81,33 @@ func _new_match() -> void:
 		_views.append(v)
 
 
-## Playing Devin: Night-Shift Devin, or Morgan. Playing Morgan: Devin, or Night-Shift Devin.
-func _rival() -> CharacterData:
-	if player_is_dev and second_rival:
-		return load(PM)
-	var rival: CharacterData = load(DEV)
-	if player_is_dev or second_rival:
-		rival = rival.duplicate()
-		rival.display_name = "NIGHT-SHIFT DEVIN"
-		rival.alternate = true
-	return rival
+func _load_roster() -> void:
+	for entry in ROSTER:
+		var fighter: CharacterData = load(entry.data)
+		if entry.has("other"):
+			fighter = fighter.duplicate()
+			fighter.display_name = entry.other
+			fighter.alternate = true
+		fighters.append(fighter)
+
+
+func _pick(who: int) -> void:
+	player = posmod(who, fighters.size())
+	if rival == player:
+		_next_rival()
+
+
+func _next_rival() -> void:
+	rival = (rival + 1) % fighters.size()
+	if rival == player:
+		_next_rival()
 
 
 func _show_title() -> void:
 	screen = Screen.TITLE
-	_hud.title(player_is_dev, CpuPlayer.LEVELS[level].name, _rival().display_name)
+	_hud.title(fighters, player, rival, CpuPlayer.LEVELS[level].name, not _clocked_in)
 	if _clocked_in:
 		_stage.music(&"title")
-	else:
-		_hud.clock_in()
 
 
 func _start(as_training: bool) -> void:
@@ -131,7 +145,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if screen == Screen.FIGHT:
 		_controls.handle(event)
-	var key := _menu_key(event)
+	_menu_pressed(_menu_key(event))
+
+
+func _clicked(key: Key) -> void:
+	if _clocked_in:
+		_menu_pressed(key)
+	else:
+		_clocked_in = true
+		_show_title()
+
+
+func _menu_pressed(key: Key) -> void:
 	if key == KEY_NONE:
 		return
 	if key == KEY_M:
@@ -178,15 +203,19 @@ func _menu_key(event: InputEvent) -> Key:
 func _title_key(key: Key) -> void:
 	match key:
 		KEY_LEFT, KEY_A:
-			player_is_dev = false
+			_pick(player - 1)
 		KEY_RIGHT, KEY_D:
-			player_is_dev = true
+			_pick(player + 1)
 		KEY_UP, KEY_W:
 			level = mini(level + 1, CpuPlayer.LEVELS.size() - 1)
 		KEY_DOWN, KEY_S:
 			level = maxi(level - 1, 0)
 		KEY_R:
-			second_rival = not second_rival
+			_next_rival()
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
+			if key - KEY_1 >= fighters.size():
+				return
+			_pick(key - KEY_1)
 		KEY_ENTER, KEY_SPACE:
 			_start(false)
 			return

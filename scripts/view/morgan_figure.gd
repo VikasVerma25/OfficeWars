@@ -1,6 +1,6 @@
 class_name MorganFigure extends SpriteFigure
 ## Morgan never hurries, never bounces and never bends their back. The drawings do the acting; the body stays upright.
-## Leaves calendar pages behind instead of a coloured after-image.
+## Leaves a gold after-image and calendar pages behind.
 
 const HEIGHT := 1.80 * PROFILE_METRE  ## pixels from sole to hair, standing up
 
@@ -84,7 +84,7 @@ func _init(character: StringName, alternate: bool) -> void:
 	super(character, alternate)
 	_lies_as_drawn = true
 	_softness = 0.3
-	_ghost_shader.set_shader_parameter(&"tint", Color.TRANSPARENT)
+	_ghost_shader.set_shader_parameter(&"tint", Color(1, 0.88, 0.35, 0.92))  # bright, to show in front of a sunset
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * PAGE_SIZE
 	for i in 14:
@@ -194,11 +194,13 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 		page.paint.set_shader_parameter(&"opacity", clampf((page.life - page.age) * 4.0, 0, 1))
 
 
-## Fast moves tear pages off the calendar.
+## Fast moves leave a gold glow a step behind, which lingers, and tear pages off the calendar.
 func _leave_ghost(strong: bool) -> void:
-	super(false)
+	super(strong)
 	if not strong or not is_inside_tree():
 		return
+	_ghost.global_position.x -= 0.2 * signf(scale.x)  # upright poses would hide it
+	_ghost_life = 0.3
 	for i in 4:
 		_throw_page(_calendar, Vector2(-0.15 - i * 0.16, 0.75 + i * 0.27), Vector2(-0.9 - i * 0.3, 0.5), 0.45)
 

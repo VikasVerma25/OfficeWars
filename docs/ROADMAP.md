@@ -55,7 +55,7 @@ HR and QA come first in Stage 5 because they reuse statuses and counters already
 
 Fighters are the drawings themselves, one per pose, moved by `SpriteFigure` (leaning, squashing, tumbling, bouncing, after-images). More drawings per move make it smoother.
 
-- Night-Shift Devin (red and gold) is a permanent second version. R on the title screen chooses between them and the other fighter.
+- Night-Shift Devin (red and gold) is a permanent second version. On the first screen they have their own card, and can be played or fought.
 - The approved look is described in [APPROVED_LOOK.md](APPROVED_LOOK.md) and protected by `tests/test_look.gd`.
 
 ## 3. Risks and experiments

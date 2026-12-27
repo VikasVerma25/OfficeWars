@@ -91,7 +91,7 @@ var _deploy_bar: TextureRect  ## progress of an ultimate, in its owner's style
 var _deploy_fill: ColorRect
 var _cutin: TextureRect  ## close-up that crosses the screen as an ultimate begins
 var _cutins := {}
-var _shaders := {}
+static var _shaders := {}
 var _power_row := Control.new()
 var _time := 0.0
 var _warming := 10
@@ -101,12 +101,9 @@ var _big: Label
 var _big_time := 0.0
 var _hint: Label
 var _panel: Control
-var _art: Control
-var _menu: Label
-var _picks: Array[Label] = []
+var select := FighterSelect.new()
 var _panel_text: Label
 var _panel_back: ColorRect
-var _art_back: TextureRect
 var _wide := WIDTH  ## of the whole screen
 
 
@@ -114,9 +111,10 @@ func fit(wide: float) -> void:
 	_wide = wide
 	var margin := (wide - WIDTH) / 2
 	offset.x = margin
-	for cover: Control in [_white, _slide, _panel_back, _art_back]:
+	for cover: Control in [_white, _slide, _panel_back]:
 		cover.position.x = -margin
 		cover.size = Vector2(wide, HEIGHT)
+	select.fit(margin)
 
 
 func _ready() -> void:
@@ -128,7 +126,7 @@ func _ready() -> void:
 			bar.get_child(0).flip_h = i == 1
 		var face := _sprite(null, i, Vector2(36, 50), 1.0, Vector2(120, 100))
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		face.material = _recoloured()
+		face.material = recoloured()
 		_portraits.append(face)
 		_sprite(PORTRAIT[i], i, Vector2(-46, 16), 0.55)
 		_names.append(_text(i, Vector2(186, 93), 200, 25))
@@ -166,7 +164,7 @@ func _ready() -> void:
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_build_power()
 	_build_scene()
-	_build_title()
+	add_child(select)
 	_panel = _screen()
 	_panel_back = ColorRect.new()
 	_panel_back.color = Color(0.04, 0.04, 0.09, 0.86)
@@ -213,14 +211,14 @@ func _build_scene() -> void:
 	_scene.add_child(_slide)
 	_cutin = TextureRect.new()
 	_cutin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_cutin.material = _recoloured(CUTIN)
+	_cutin.material = recoloured(CUTIN)
 	_scene.add_child(_cutin)
 	_deploy_bar = _sprite(BAR_FRAME, 0, Vector2(294, 632), 0.75)
 	_deploy_bar.reparent(_scene)
 	_deploy_fill = _fill_rect(0, Rect2(323, 653.6, BAR_WIDTH, 43.2), BAR_FILL, false)
 	_deploy_fill.reparent(_scene)
-	_deploy_bar.material = _recoloured()
-	_deploy_fill.get_child(0).material = _recoloured()
+	_deploy_bar.material = recoloured()
+	_deploy_fill.get_child(0).material = recoloured()
 	_scene_title = _label(54)
 	_scene_title.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_scene_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -243,8 +241,12 @@ func whiteout() -> void:
 
 ## Main colour of a fighter's energy.
 static func energy(f: FighterState) -> Color:
-	if f.data.id == &"developer":
-		return Color(1, 0.42, 0.15) if f.data.alternate else Color(0.1, 0.95, 0.82)
+	return colour(f.data)
+
+
+static func colour(fighter: CharacterData) -> Color:
+	if fighter.id == &"developer":
+		return Color(1, 0.42, 0.15) if fighter.alternate else Color(0.1, 0.95, 0.82)
 	return Color(1, 0.8, 0.25)
 
 
@@ -369,43 +371,12 @@ func _screen() -> Control:
 	return screen
 
 
-func _build_title() -> void:
-	_art = _screen()
-	_art_back = TextureRect.new()
-	_art_back.texture = load("res://assets/art/title.jpg")
-	_art_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art_back.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_art.add_child(_art_back)
-	_sprite(preload("res://assets/art/officewars_title_logo.png"), 0, Vector2(290, -30), 0.5).reparent(_art)
-	_menu = _title_text("", 28, Vector2(290, 186), 700, Color.WHITE)
-	_menu.add_theme_font_override(&"font", BODY)
-	_picks.append(_title_text("MORGAN GANTT\nProject Manager", 30, Vector2(30, 610), 420, Color(1, 0.8, 0.35)))
-	_picks.append(_title_text("DEVIN NULL\nSoftware Developer", 30, Vector2(830, 610), 420, Color(0.4, 1, 0.92)))
-
-
-func _title_text(text: String, size: int, at: Vector2, width: float, color: Color) -> Label:
-	var l := _label(size)
-	l.reparent(_art)
-	l.text = text
-	l.position = at
-	l.size.x = width
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_color_override(&"font_color", color)
-	return l
-
-
-func title(right_side: bool, level: String, rival: String) -> void:
-	_art.visible = true
+func title(fighters: Array[CharacterData], me: int, rival: int, level: String, waiting: bool) -> void:
+	select.visible = true
 	_panel.visible = false
 	_hint.text = ""
 	_big_time = 0.0
-	_picks[0].modulate.a = 0.35 if right_side else 1.0
-	_picks[1].modulate.a = 1.0 if right_side else 0.35
-	_menu.text = "AGAINST  %s     CPU  %s\n\nLeft / Right  fighter     R  rival     Up / Down  difficulty\nEnter  FIGHT     T  training" % [rival, level]
-
-
-func clock_in() -> void:
-	_menu.text = "Press any key to clock in"
+	select.show_choice(fighters, me, rival, level, waiting)
 
 
 func pause(text: String) -> void:
@@ -414,7 +385,7 @@ func pause(text: String) -> void:
 
 
 func close() -> void:
-	_art.visible = false
+	select.visible = false
 	_panel.visible = false
 
 
@@ -538,7 +509,7 @@ func _sprite(texture: Texture2D, i: int, at: Vector2, zoom: float, size := Vecto
 
 
 ## Lets a HUD picture follow its fighter's colours, through the `alternate` parameter.
-func _recoloured(fragment := "void fragment() { COLOR.rgb = recolour(texture(TEXTURE, UV).rgb); }") -> ShaderMaterial:
+static func recoloured(fragment := "void fragment() { COLOR.rgb = recolour(texture(TEXTURE, UV).rgb); }") -> ShaderMaterial:
 	var paint := ShaderMaterial.new()
 	if not _shaders.has(fragment):
 		_shaders[fragment] = Shader.new()
@@ -582,10 +553,15 @@ func _text(i: int, at: Vector2, width: float, size: int) -> Label:
 
 
 func _label(size: int, font: Font = DISPLAY) -> Label:
+	var l := lettering(size, font)
+	add_child(l)
+	return l
+
+
+static func lettering(size: int, font: Font = DISPLAY) -> Label:
 	var l := Label.new()
 	l.add_theme_font_override(&"font", font)
 	l.add_theme_font_size_override(&"font_size", size)
 	l.add_theme_constant_override(&"outline_size", maxi(size / 5, 5))
 	l.add_theme_color_override(&"font_outline_color", Color(0.05, 0.04, 0.1))
-	add_child(l)
 	return l

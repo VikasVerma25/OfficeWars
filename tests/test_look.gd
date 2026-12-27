@@ -29,8 +29,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement, _shadows, _office,
-			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate,
-			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _ultimates_take_their_time, _rivals, _fills_the_window]:
+			_impact, _camera, _blue_and_red, _own_glow, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate,
+			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _ultimates_take_their_time, _fighter_select, _fills_the_window]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -45,8 +45,10 @@ func check(ok: bool, message: String) -> void:
 
 
 ## A fresh training fight between blue and red Devin.
-func fight(gap := 1000, as_dev := true) -> void:
-	game.player_is_dev = as_dev
+func fight(gap := 1000, as_dev := true, keep_rival := false) -> void:
+	game.player = 1 if as_dev else 0
+	if game.rival == game.player or not keep_rival:
+		game.rival = 2 if as_dev else 1
 	game._start(true)
 	play(130)
 	game.sim.fighters[0].pos.x = -gap / 2
@@ -307,6 +309,23 @@ func _camera() -> void:
 
 
 # --- Blue and red versions --------------------------------------------------
+
+## Everyone who can be picked leaves a glow behind their attacks, in a colour nobody else has.
+func _own_glow() -> void:
+	var colours: Array[Color] = []
+	for i in game.fighters.size():
+		game.player = i
+		game.rival = (i + 1) % game.fighters.size()
+		game._start(true)
+		play(130)
+		var who: String = game.fighters[i].display_name
+		var glow: Color = figure(0)._ghost_shader.get_shader_parameter(&"tint")
+		check(glow.a >= 0.6, "%s has no coloured glow" % who)
+		for other in colours:
+			check(Vector3(glow.r - other.r, glow.g - other.g, glow.b - other.b).length() > 0.3, "%s shares a glow colour" % who)
+		colours.append(glow)
+		check(play(20, F.LIGHT).any(func(l: Look) -> bool: return l.trail), "%s attacks without a glow" % who)
+
 
 func _blue_and_red() -> void:
 	fight(3400)
@@ -668,12 +687,47 @@ func _ultimates_take_their_time() -> void:
 		check(ticks.travelling <= attack.startup + attack.active, "the attack travels in slow motion: %s" % ticks)
 
 
-func _rivals() -> void:
-	for row: Array in [[true, false, "NIGHT-SHIFT DEVIN"], [true, true, "MORGAN GANTT"], [false, false, "DEVIN NULL"], [false, true, "NIGHT-SHIFT DEVIN"]]:
-		game.second_rival = row[1]
-		fight(1000, row[0])
-		check(game.sim.fighters[1].data.display_name == row[2], "wrong rival: %s" % [row])
-	game.second_rival = false
+## The first screen: every pair can meet, nobody meets themselves, and the picture always matches the fight.
+func _fighter_select() -> void:
+	var select: FighterSelect = game._hud.select
+	game.player = 0
+	game.rival = 1
+	game._show_title()
+	var met := {}
+	for turn in 3:
+		for again in 2:
+			var names := [game.fighters[game.player].display_name, game.fighters[game.rival].display_name]
+			met[names] = true
+			check(names[0] != names[1], "%s would fight themselves" % names[0])
+			check([select._names[0].text, select._names[1].text] == names, "the names don't match the choice")
+			for i in 2:
+				check(select._names[i].get_minimum_size().x <= select._plates[i].size.x - 100, "%s doesn't fit its plate" % names[i])
+			var tags := range(FighterSelect.SLOTS).filter(func(i: int) -> bool: return select._card_tags[i].visible)
+			check(tags.size() == 2 and game.player in tags and game.rival in tags, "the wrong cards are marked: %s" % [tags])
+			game._title_key(KEY_R)
+		game._title_key(KEY_RIGHT)
+	check(met.size() == 6, "only %d of 6 pairs can meet" % met.size())
+	check(select.mouse_filter == Control.MOUSE_FILTER_IGNORE, "a click beside the buttons is swallowed")
+	select._frames[2].gui_input.emit(_click())
+	check(game.player == 2 and game.rival != 2, "clicking a card doesn't pick that fighter")
+	check(select._frames[3].mouse_filter == Control.MOUSE_FILTER_IGNORE, "a locked card can be clicked")
+	game._title_key(KEY_7)
+	check(game.player == 2, "a locked fighter was picked")
+	var before: int = game.rival
+	select._plates[1].gui_input.emit(_click())
+	check(game.rival != before and game.rival != game.player, "clicking the rival doesn't change them")
+	var expected: Array = [game.fighters[game.player].display_name, game.fighters[game.rival].display_name]
+	select._fight.gui_input.emit(_click())
+	check(game.screen == game.Screen.FIGHT and not select.visible, "clicking FIGHT doesn't start")
+	for i in 2:
+		check(game.sim.fighters[i].data.display_name == expected[i], "the wrong fighter walked in")
+
+
+func _click() -> InputEventMouseButton:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	return click
 
 
 ## Any window from 16:9 to 21:9 is filled: no bars, no edge of the painting, and the HUD in the middle.
@@ -686,7 +740,7 @@ func _fills_the_window() -> void:
 		var shown := root.get_visible_rect().size
 		check(absf(shown.aspect() - float(window.x) / window.y) < 0.01, "bars beside the game at %s" % window)
 		check(is_equal_approx(game._hud.offset.x, (shown.x - 1280) / 2), "the HUD is off centre at %s" % window)
-		for cover: Control in [game._hud._white, game._hud._slide, game._hud._panel_back, game._hud._art_back]:
+		for cover: Control in [game._hud._white, game._hud._slide, game._hud._panel_back]:
 			check(is_equal_approx(cover.size.x, shown.x) and is_equal_approx(cover.position.x, -game._hud.offset.x), "a full-screen picture has edges at %s" % window)
 		for at: Array in [[-6000, -5000], [5000, 6000], [-3500, 3500]]:
 			fight(1000)

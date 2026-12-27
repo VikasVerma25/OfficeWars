@@ -29,6 +29,10 @@ Approved on 27 December 2026. Keep all of this in later work. `tests/test_look.g
 - Camera shake, stronger on heavy hits.
 - Portraits change expression with the fight.
 
+## Trails
+
+**Every fighter leaves a glow in their own colour** when they dash or attack, plus something of their own (the "After-image" row in [characters/README.md](characters/README.md)). No two share a colour, and it must show in front of every arena: pale gold for Morgan, because deeper gold vanished in the sunset.
+
 ## Shadows
 
 A soft, dark plum ellipse under each fighter (`StageView.SHADOW`): two triangles, no texture and no shadow map.
