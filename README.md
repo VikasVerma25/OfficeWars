@@ -6,7 +6,7 @@
 
 A 2D fighting game about office life: deadlines explode, meetings block your way, and deployments go out on a Friday.
 
-[![Play now](https://img.shields.io/badge/PLAY_NOW-in_your_browser-FFC21F?style=for-the-badge&labelColor=0B1020)](https://office-wars-alpha.vercel.app)
+<a href="https://office-wars-alpha.vercel.app"><img src="docs/media/play-now.png" alt="Play now in your browser" width="300"></a>
 
 [![Tests](https://github.com/VikasVerma25/OfficeWars/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/VikasVerma25/OfficeWars/actions/workflows/deploy.yml)
 ![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478CBF?logo=godotengine&logoColor=white)
