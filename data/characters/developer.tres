@@ -164,8 +164,8 @@ hit = SubResource("Resource_ulthit")
 title = "PRODUCTION DEPLOYMENT"
 cost = 3000
 freeze = 45
-cinematic = 165
-beats = Array[Vector2i]([Vector2i(18, 20), Vector2i(34, 20), Vector2i(50, 20), Vector2i(66, 20), Vector2i(82, 20)])
+cinematic = 184
+beats = Array[Vector2i]([Vector2i(16, 20), Vector2i(36, 20), Vector2i(56, 20), Vector2i(76, 20), Vector2i(96, 20)])
 
 [resource]
 script = ExtResource("4_2pn4u")

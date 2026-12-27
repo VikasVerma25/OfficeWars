@@ -2,23 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcnlbb5hje5wr"
-path="res://.godot/imported/ultimate.png-e27e6804ef0242d2f0406af5b1cb9563.ctex"
+uid="uid://dq14qcvoag0io"
+path="res://.godot/imported/hit_05.png-862c9fc5f1cdc0e8f9087bd0a5dcbfae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/developer/ultimate.png"
-dest_files=["res://.godot/imported/ultimate.png-e27e6804ef0242d2f0406af5b1cb9563.ctex"]
+source_file="res://assets/characters/developer/deployment/hit_05.png"
+dest_files=["res://.godot/imported/hit_05.png-862c9fc5f1cdc0e8f9087bd0a5dcbfae.ctex"]
 
 [params]
 
 compress/mode=1
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=0.9
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -40,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

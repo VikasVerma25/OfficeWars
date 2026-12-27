@@ -52,6 +52,7 @@ var _material: StandardMaterial3D
 var _flash := 0.0
 var _stride := 0.0
 var _countdown: Label3D
+var act := &""  ## drawing chosen by an ultimate, in place of the usual one
 var _sprite: SpriteFigure  ## null while a character still uses the mannequin
 
 
@@ -71,9 +72,9 @@ func after_step() -> void:
 	target = Vector2(fighter.pos) / 1000.0
 
 
-func corrupt(amount: float) -> void:
+func corrupt(amount: float, energy: Color) -> void:
 	if _sprite:
-		_sprite.corrupt(amount)
+		_sprite.corrupt(amount, energy)
 
 
 func flash() -> void:
@@ -116,6 +117,8 @@ func height() -> float:
 
 
 func _pose_name() -> StringName:
+	if act != &"":
+		return act
 	if fighter.attack:
 		var a := fighter.attack
 		if fighter.frame < a.startup - 2:

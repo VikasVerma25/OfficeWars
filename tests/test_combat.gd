@@ -219,7 +219,7 @@ func _ultimate() -> void:
 	check(not &"ultimate_hit" in run(sim, 40, 0, F.UP), "jumping should avoid it")
 	sim = ultimate(dev, 2500)
 	sim.fighters[1].health = 60
-	seen = run(sim, 260)
+	seen = run(sim, 280)
 	check(seen.count(&"ultimate_beat") == 5 and &"round_end" in seen, "only the last blow should win the round")
 	sim = ultimate(pm, 1000)
 	sim.fighters[1].status = pm.attacks[&"special"].projectile.hit.status

@@ -31,10 +31,6 @@ void fragment() {
 	vec2 leaf = vec2(uv.x - up * (sway + plant.x), uv.y);
 	vec3 room = mix(texture(art, uv).rgb, texture(behind, uv).rgb, smoothstep(0.0, 0.3, texture(masks, uv).b));
 	vec3 c = mix(room, texture(art, leaf).rgb, texture(masks, leaf).b) * vec3(0.8, 0.8, 0.86);
-	// Blocks of the office lose their texture. Changes slowly: fast full-screen flicker is unsafe.
-	if (hash(floor(UV * vec2(32.0, 18.0)) + floor(TIME * 1.5)) < corruption * 0.4) {
-		c = mod(floor(UV.x * 128.0) + floor(UV.y * 72.0), 2.0) < 1.0 ? vec3(0.02) : vec3(0.5, 0.0, 0.45);
-	}
 	ALBEDO = c * mix(1.0, 0.28, dark);
 }
 """

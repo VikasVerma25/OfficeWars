@@ -1,0 +1,947 @@
+{
+  "pack": "OfficeWars_Devin_Ultimate_Pack",
+  "character": "Devin",
+  "move": "Production Deployment",
+  "facing": "right",
+  "asset_count": 49,
+  "units": "Pixels. Coordinates start at the upper left. Size is [width, height]. Center is [x, y] on the full untrimmed canvas.",
+  "rendering": {
+    "poses": "Keep the shared anchor fixed. Laptop centers are approximate effect attachment points.",
+    "energy": "Use screen blending or convert black to transparent. The bright teal is #26D9C7. Set horizontal repeat only where repeat_x is true.",
+    "animation": "Play hit and blast once in ascending order at a fixed center. Hold the last frame briefly and fade it out. Timing is optional.",
+    "screen": "Add text at runtime. Use a left-aligned clip for the progress fill."
+  },
+  "preview": {
+    "name": "preview.jpg",
+    "size": [
+      2400,
+      5850
+    ],
+    "purpose": "Example composition and overview of all 49 sprites and layers.",
+    "center": [
+      1200,
+      2925
+    ]
+  },
+  "assets": [
+    {
+      "name": "pose_01_open.png",
+      "path": "poses/pose_01_open.png",
+      "size": [
+        1400,
+        1200
+      ],
+      "size_bytes": 623066,
+      "purpose": "Snap the laptop open from a standing position.",
+      "center": [
+        700,
+        600
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "anchor": [
+        600,
+        1154
+      ],
+      "laptop_center": [
+        807,
+        409
+      ]
+    },
+    {
+      "name": "pose_02_float.png",
+      "path": "poses/pose_02_float.png",
+      "size": [
+        1400,
+        1200
+      ],
+      "size_bytes": 634667,
+      "purpose": "Levitate cross-legged with hands over the keyboard.",
+      "center": [
+        700,
+        600
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "anchor": [
+        600,
+        1154
+      ],
+      "laptop_center": [
+        840,
+        496
+      ]
+    },
+    {
+      "name": "pose_03_type.png",
+      "path": "poses/pose_03_type.png",
+      "size": [
+        1400,
+        1200
+      ],
+      "size_bytes": 557106,
+      "purpose": "Lean forward and type furiously.",
+      "center": [
+        700,
+        600
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "anchor": [
+        600,
+        1154
+      ],
+      "laptop_center": [
+        839,
+        510
+      ]
+    },
+    {
+      "name": "pose_04_windup.png",
+      "path": "poses/pose_04_windup.png",
+      "size": [
+        1400,
+        1200
+      ],
+      "size_bytes": 598911,
+      "purpose": "Raise one hand for the Enter strike.",
+      "center": [
+        700,
+        600
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "anchor": [
+        600,
+        1154
+      ],
+      "laptop_center": [
+        832,
+        500
+      ]
+    },
+    {
+      "name": "pose_05_enter.png",
+      "path": "poses/pose_05_enter.png",
+      "size": [
+        1400,
+        1200
+      ],
+      "size_bytes": 505899,
+      "purpose": "Slam the keyboard and emit the code wave.",
+      "center": [
+        700,
+        600
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "anchor": [
+        600,
+        1154
+      ],
+      "laptop_center": [
+        849,
+        549
+      ]
+    },
+    {
+      "name": "pose_06_stuck.png",
+      "path": "poses/pose_06_stuck.png",
+      "size": [
+        1400,
+        1200
+      ],
+      "size_bytes": 549155,
+      "purpose": "Hold a blank stare at the stalled deployment.",
+      "center": [
+        700,
+        600
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "anchor": [
+        600,
+        1154
+      ],
+      "laptop_center": [
+        835,
+        500
+      ]
+    },
+    {
+      "name": "pose_07_punch.png",
+      "path": "poses/pose_07_punch.png",
+      "size": [
+        1400,
+        1200
+      ],
+      "size_bytes": 582130,
+      "purpose": "Punch the screen to release the final blast.",
+      "center": [
+        700,
+        600
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "anchor": [
+        600,
+        1154
+      ],
+      "laptop_center": [
+        907,
+        506
+      ]
+    },
+    {
+      "name": "pose_08_done.png",
+      "path": "poses/pose_08_done.png",
+      "size": [
+        1400,
+        1200
+      ],
+      "size_bytes": 631089,
+      "purpose": "Land and close the laptop.",
+      "center": [
+        700,
+        600
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "anchor": [
+        600,
+        1154
+      ],
+      "laptop_center": [
+        789,
+        490
+      ]
+    },
+    {
+      "name": "cutin_eyes.png",
+      "path": "cutin/cutin_eyes.png",
+      "size": [
+        2048,
+        768
+      ],
+      "size_bytes": 2177558,
+      "purpose": "Show the screen reflections in Devin’s eyes before the attack.",
+      "center": [
+        1024,
+        384
+      ],
+      "format": "RGB8",
+      "blend": "opaque"
+    },
+    {
+      "name": "beam_start.png",
+      "path": "energy/beam_start.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 728846,
+      "purpose": "Place the ignition spark at the laptop and overlap the beam body on the right.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "source": [
+        323,
+        511
+      ]
+    },
+    {
+      "name": "beam_body.png",
+      "path": "energy/beam_body.png",
+      "size": [
+        2048,
+        768
+      ],
+      "size_bytes": 699840,
+      "purpose": "Scroll the continuous bright code stream to the right.",
+      "center": [
+        1024,
+        384
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "repeat_x": true
+    },
+    {
+      "name": "beam_head.png",
+      "path": "energy/beam_head.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 624447,
+      "purpose": "Lead the code wave with a crest of blocks.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "tip": [
+        1002,
+        524
+      ]
+    },
+    {
+      "name": "beam_stuck.png",
+      "path": "energy/beam_stuck.png",
+      "size": [
+        2048,
+        512
+      ],
+      "size_bytes": 129470,
+      "purpose": "Replace the moving beam with dim interrupted slices during the stall.",
+      "center": [
+        1024,
+        256
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "repeat_x": true
+    },
+    {
+      "name": "aura_floor.png",
+      "path": "energy/aura_floor.png",
+      "size": [
+        1536,
+        512
+      ],
+      "size_bytes": 585305,
+      "purpose": "Place the light pillars and ring below Devin.",
+      "center": [
+        768,
+        256
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "ground_center": [
+        768,
+        397
+      ]
+    },
+    {
+      "name": "aura_back.png",
+      "path": "energy/aura_back.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 1461598,
+      "purpose": "Frame the hovering fighter with two pixel arcs.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen"
+    },
+    {
+      "name": "hit_01.png",
+      "path": "energy/hit_01.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 32971,
+      "purpose": "Code wave impact. First contact.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 1,
+      "suggested_hold_ms": 55
+    },
+    {
+      "name": "hit_02.png",
+      "path": "energy/hit_02.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 198659,
+      "purpose": "Code wave impact. Impact opens.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 2,
+      "suggested_hold_ms": 60
+    },
+    {
+      "name": "hit_03.png",
+      "path": "energy/hit_03.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 440892,
+      "purpose": "Code wave impact. Maximum contact.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 3,
+      "suggested_hold_ms": 80
+    },
+    {
+      "name": "hit_04.png",
+      "path": "energy/hit_04.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 379448,
+      "purpose": "Code wave impact. Core breaks apart.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 4,
+      "suggested_hold_ms": 70
+    },
+    {
+      "name": "hit_05.png",
+      "path": "energy/hit_05.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 113547,
+      "purpose": "Code wave impact. Block scatter.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 5,
+      "suggested_hold_ms": 90
+    },
+    {
+      "name": "hit_06.png",
+      "path": "energy/hit_06.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 31179,
+      "purpose": "Code wave impact. Last falling sparks.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 6,
+      "suggested_hold_ms": 120
+    },
+    {
+      "name": "blast_01.png",
+      "path": "energy/blast_01.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 22982,
+      "purpose": "Final deployment blast. Ignition point.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 1,
+      "suggested_hold_ms": 70
+    },
+    {
+      "name": "blast_02.png",
+      "path": "energy/blast_02.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 205185,
+      "purpose": "Final deployment blast. Core blooms.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 2,
+      "suggested_hold_ms": 70
+    },
+    {
+      "name": "blast_03.png",
+      "path": "energy/blast_03.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 758506,
+      "purpose": "Final deployment blast. Rapid expansion.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 3,
+      "suggested_hold_ms": 85
+    },
+    {
+      "name": "blast_04.png",
+      "path": "energy/blast_04.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 1396322,
+      "purpose": "Final deployment blast. Peak detonation.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 4,
+      "suggested_hold_ms": 110
+    },
+    {
+      "name": "blast_05.png",
+      "path": "energy/blast_05.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 1145210,
+      "purpose": "Final deployment blast. Shattered shell.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 5,
+      "suggested_hold_ms": 115
+    },
+    {
+      "name": "blast_06.png",
+      "path": "energy/blast_06.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 562828,
+      "purpose": "Final deployment blast. Ring disperses.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 6,
+      "suggested_hold_ms": 125
+    },
+    {
+      "name": "blast_07.png",
+      "path": "energy/blast_07.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 242983,
+      "purpose": "Final deployment blast. Fragment drift.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 7,
+      "suggested_hold_ms": 145
+    },
+    {
+      "name": "blast_08.png",
+      "path": "energy/blast_08.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 123727,
+      "purpose": "Final deployment blast. Last fragments.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "frame": 8,
+      "suggested_hold_ms": 180
+    },
+    {
+      "name": "shockwave.png",
+      "path": "energy/shockwave.png",
+      "size": [
+        1536,
+        1536
+      ],
+      "size_bytes": 102012,
+      "purpose": "Expand a thin broken ripple around the impact point.",
+      "center": [
+        768,
+        768
+      ],
+      "format": "RGB8",
+      "blend": "screen"
+    },
+    {
+      "name": "bits.png",
+      "path": "energy/bits.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "size_bytes": 60500,
+      "purpose": "Sample one isolated fragment per particle.",
+      "center": [
+        512,
+        512
+      ],
+      "format": "RGB8",
+      "blend": "screen",
+      "columns": 4,
+      "rows": 4,
+      "cell_size": [
+        256,
+        256
+      ],
+      "cell_center": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "world_back.png",
+      "path": "world/world_back.png",
+      "size": [
+        2048,
+        1152
+      ],
+      "size_bytes": 2290185,
+      "purpose": "Place the broken simulation behind the fighters.",
+      "center": [
+        1024,
+        576
+      ],
+      "format": "RGB8",
+      "blend": "opaque",
+      "horizon_y": 576
+    },
+    {
+      "name": "world_floor.png",
+      "path": "world/world_floor.png",
+      "size": [
+        2048,
+        512
+      ],
+      "size_bytes": 941898,
+      "purpose": "Scroll the broken tiles beneath the fighters.",
+      "center": [
+        1024,
+        256
+      ],
+      "format": "RGB8",
+      "blend": "opaque",
+      "repeat_x": true
+    },
+    {
+      "name": "world_debris_01.png",
+      "path": "world/world_debris_01.png",
+      "size": [
+        512,
+        512
+      ],
+      "size_bytes": 134894,
+      "purpose": "Float a detached office desk in the void.",
+      "center": [
+        256,
+        256
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "world_debris_02.png",
+      "path": "world/world_debris_02.png",
+      "size": [
+        512,
+        512
+      ],
+      "size_bytes": 158436,
+      "purpose": "Float a detached swivel chair in the void.",
+      "center": [
+        256,
+        256
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "world_debris_03.png",
+      "path": "world/world_debris_03.png",
+      "size": [
+        512,
+        512
+      ],
+      "size_bytes": 155546,
+      "purpose": "Float a detached monitor in the void.",
+      "center": [
+        256,
+        256
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "world_debris_04.png",
+      "path": "world/world_debris_04.png",
+      "size": [
+        512,
+        512
+      ],
+      "size_bytes": 177752,
+      "purpose": "Float a detached server rack in the void.",
+      "center": [
+        256,
+        256
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "world_debris_05.png",
+      "path": "world/world_debris_05.png",
+      "size": [
+        512,
+        512
+      ],
+      "size_bytes": 192815,
+      "purpose": "Float a detached wall fragment in the void.",
+      "center": [
+        256,
+        256
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "world_debris_06.png",
+      "path": "world/world_debris_06.png",
+      "size": [
+        512,
+        512
+      ],
+      "size_bytes": 204405,
+      "purpose": "Float a detached checker cube in the void.",
+      "center": [
+        256,
+        256
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "world_debris_07.png",
+      "path": "world/world_debris_07.png",
+      "size": [
+        512,
+        512
+      ],
+      "size_bytes": 202225,
+      "purpose": "Float a detached wireframe cube in the void.",
+      "center": [
+        256,
+        256
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "world_debris_08.png",
+      "path": "world/world_debris_08.png",
+      "size": [
+        512,
+        512
+      ],
+      "size_bytes": 200072,
+      "purpose": "Float a detached filing cabinet in the void.",
+      "center": [
+        256,
+        256
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "bar_frame.png",
+      "path": "screen/bar_frame.png",
+      "size": [
+        1536,
+        192
+      ],
+      "size_bytes": 26377,
+      "purpose": "Place over the deployment fill.",
+      "center": [
+        768,
+        96
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "aperture_xywh": [
+        64,
+        48,
+        1408,
+        96
+      ]
+    },
+    {
+      "name": "bar_fill.png",
+      "path": "screen/bar_fill.png",
+      "size": [
+        1408,
+        96
+      ],
+      "size_bytes": 51715,
+      "purpose": "Reveal from left to right inside the frame. Hold at 99% until the punch.",
+      "center": [
+        704,
+        48
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "offset_in_frame": [
+        64,
+        48
+      ],
+      "stalled_width": 1394
+    },
+    {
+      "name": "bar_broken.png",
+      "path": "screen/bar_broken.png",
+      "size": [
+        1536,
+        192
+      ],
+      "size_bytes": 50836,
+      "purpose": "Swap in the damaged frame when Devin hits the laptop.",
+      "center": [
+        768,
+        96
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha",
+      "aperture_xywh": [
+        64,
+        48,
+        1408,
+        96
+      ]
+    },
+    {
+      "name": "panel_01.png",
+      "path": "screen/panel_01.png",
+      "size": [
+        512,
+        384
+      ],
+      "size_bytes": 9483,
+      "purpose": "Blank floating window.",
+      "center": [
+        256,
+        192
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "panel_02.png",
+      "path": "screen/panel_02.png",
+      "size": [
+        512,
+        384
+      ],
+      "size_bytes": 10957,
+      "purpose": "Blank window with corner guides.",
+      "center": [
+        256,
+        192
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "panel_03.png",
+      "path": "screen/panel_03.png",
+      "size": [
+        512,
+        384
+      ],
+      "size_bytes": 30677,
+      "purpose": "Fractured window.",
+      "center": [
+        256,
+        192
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "panel_04.png",
+      "path": "screen/panel_04.png",
+      "size": [
+        512,
+        384
+      ],
+      "size_bytes": 27838,
+      "purpose": "Empty warning triangle.",
+      "center": [
+        256,
+        192
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    },
+    {
+      "name": "crack_overlay.png",
+      "path": "screen/crack_overlay.png",
+      "size": [
+        2048,
+        1152
+      ],
+      "size_bytes": 1013012,
+      "purpose": "Overlay the centered glass fracture during the transition.",
+      "center": [
+        1024,
+        576
+      ],
+      "format": "RGBA8",
+      "blend": "straight_alpha"
+    }
+  ]
+}

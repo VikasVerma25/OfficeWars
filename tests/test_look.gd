@@ -425,35 +425,50 @@ func _sounds() -> void:
 	check(said.call({type = &"match_end", who = 1}) == "you_lose" and stage._music.stream == StageView.MUSIC.defeat, "wrong sound for a loss")
 
 
-## Devin's scene: float and type, wave, corrupted world, stall at 99%, then the blow.
+## Devin's scene: eyes, float and type, wave, a world of its own, stall at 99%, the punch, then the office again.
 func _ultimate() -> void:
 	for by in 2:
 		fight(2400)
 		game.sim._start_attack(by, &"ultimate")
 		var seen := {}
-		for t in 300:
+		var drawn := {}
+		var scene: ProductionDeployment = game._stage._ultimate.deployment
+		var hud: Hud = game._hud
+		for t in 330:
 			play(1)
 			var sim: CombatSim = game.sim
-			var text: String = game._hud._scene_text.text
-			var wave: MeshInstance3D = game._stage._ultimate._wave
-			if figure(by)._picture == &"ultimate" and figure(by).position.y > 0.05:
+			if sim.ultimate_by() == by:
+				drawn[figure(by)._picture] = true
+			if hud._scene.visible and hud._cutin.visible and hud._cutin.flip_h == (by == 1):
+				seen.eyes = true
+			if figure(by)._picture == &"ult_type" and figure(by).position.y > 0.3:
 				seen.floats = true
 			if sim.hitstop > 0 and sim.cinematic_by < 0 and game._stage._mood.x > 0.8:
 				seen.darkens = true
-			if wave.visible:
-				var tint: Color = wave.material_override.get_shader_parameter(&"tint")
-				seen.wave = (tint.r > tint.b) == (by == 1)
+			if scene._beam.visible:
+				seen.wave = scene._beam.material_override.get_shader_parameter(&"alternate") == (by == 1)
+				if scene._beam.sorting_offset >= figure(1 - by).sorting_offset:
+					seen.hidden = true
 			if sim.cinematic_by == by:
-				if game._stage._mood.y > 0.9 and figure(1 - by)._shader.get_shader_parameter(&"glitch") > 0.9:
-					seen.corrupts = true
-				if "99%" in text and game._hud._scene.visible:
+				if scene._world.visible and figure(1 - by)._shader.get_shader_parameter(&"glitch") > 0.35:
+					seen.world = true
+				if "99%" in hud._scene_text.text and hud._scene.visible:
 					seen.stalls = seen.get("stalls", 0) + 1
-			elif seen.has("stalls") and game._hud._white.color.a > 0.3:
-				seen.flash = true
-		for part: String in ["floats", "darkens", "wave", "corrupts", "flash"]:
+				if "100%" in hud._scene_text.text and figure(by)._picture == &"ult_punch":
+					seen.punch = true
+				if hud._deploy_bar.visible and hud._deploy_bar.material.get_shader_parameter(&"alternate") == (by == 1):
+					seen.bar = true
+			elif seen.has("stalls") and hud._white.color.a > 0.3 and scene._blast.visible:
+				seen.blast = true
+		for part: String in ["eyes", "floats", "darkens", "wave", "world", "punch", "bar", "blast"]:
 			check(seen.get(part, false), "%s Devin's ultimate: '%s' is missing or wrong" % [["blue", "red"][by], part])
-		check(seen.get("stalls", 0) > 50, "the bar doesn't stick at 99%")
-		check(game._stage._mood.length() < 0.05 and not game._hud._scene.visible, "the office doesn't return to normal")
+		check(not seen.has("hidden"), "the wave hides the opponent")
+		for picture: StringName in SpriteFigure.DRAWN:
+			check(not picture.begins_with("ult_") or drawn.has(picture), "the ultimate never shows %s" % picture)
+		check(seen.get("stalls", 0) >= 50, "the bar doesn't stick at 99%")
+		check(not game._stage._music.stream_paused, "the music stays silent after the wait")
+		check(game._stage._mood.length() < 0.05 and not hud._scene.visible and not scene._world.visible and hud._power_row.modulate.a == 1,
+				"the office doesn't return to normal")
 
 
 func _portraits() -> void:

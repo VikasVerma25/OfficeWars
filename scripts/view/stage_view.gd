@@ -176,6 +176,11 @@ func react(e: Dictionary, sim: CombatSim) -> void:
 	_office.react(e, sim)
 
 
+## The drawing a fighter needs at this moment of their ultimate, or nothing.
+func act(sim: CombatSim, i: int) -> StringName:
+	return _ultimate.deployment.act(sim, i)
+
+
 func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
 
@@ -191,16 +196,20 @@ func draw(delta: float, views: Array[FighterView], sim: CombatSim) -> void:
 		# Push in on whoever is about to unleash it.
 		distance = 4.1
 		focus = Vector2(views[star].position.x + sim.fighters[star].facing * 0.4, 1.5)
+	var close := _ultimate.deployment.camera(sim)
+	if close != Vector3.ZERO:
+		focus = Vector2(close.x, close.y)
+		distance = close.z
 	var weight := 1.0 - exp(-9.0 * delta)
 	_look = _look.lerp(focus, weight)
 	_distance = lerpf(_distance, distance, weight)
 	_shake = maxf(_shake - delta * 0.9, 0.0)
 	var jolt := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * _shake * 2.0
 	_camera.position = Vector3(_look.x + jolt.x, _look.y + jolt.y, _distance)
-	_mood = _mood.lerp(_ultimate.draw(sim, views), 1.0 - exp(-12.0 * delta))
+	_mood = _mood.lerp(_ultimate.draw(delta, sim, views, _look.x), 1.0 - exp(-12.0 * delta))
 	_office.draw(delta, _look.x, _distance, _mood, sim)
 	for i in 2:
-		views[i].corrupt(_mood.y if star == 1 - i else 0.0)
+		views[i].corrupt(_mood.y * 0.4 if star == 1 - i else 0.0, Hud.energy(sim.fighters[1 - i]))
 		_ground(i, views[i], delta)
 	_draw_projectiles(delta, sim)
 	_draw_boxes(sim)

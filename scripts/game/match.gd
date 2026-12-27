@@ -193,6 +193,16 @@ func _physics_process(_delta: float) -> void:
 		v.after_step()
 	for e in sim.events:
 		_on_event(e)
+	if sim.cinematic_by >= 0 and sim.fighters[sim.cinematic_by].data.id == &"developer":
+		match sim.cinematic_frame:
+			ProductionDeployment.STALL:  # everything stops, even the music
+				_stage.play(&"ult_stuck")
+				_stage.pause_music(true)
+			ProductionDeployment.PUNCH:
+				_stage.play(&"hit_heavy", 0.8)
+				_stage.play(&"ult_start", 1.3)
+				_stage.shake(0.35)
+				_stage.pause_music(false)
 	for f in sim.fighters:
 		if f.status and f.status_left <= 180 and f.status_left % 30 == 0 and sim.hitstop == 0 and sim.cinematic_by < 0:
 			_stage.play(&"tick", 1.0 + (180 - f.status_left) / 300.0)
@@ -210,6 +220,7 @@ func _process(delta: float) -> void:
 		alpha = (_skip + alpha) / 3.0
 	for v in _views:
 		v.introducing = screen == Screen.FIGHT and sim.phase == CombatSim.Phase.INTRO and sim.phase_timer > 25
+		v.act = _stage.act(sim, _views.find(v))
 		var star := sim.ultimate_by()
 		# Whoever is unleashing an ultimate keeps moving while the fight holds still.
 		v.draw(delta, alpha, sim.hitstop > 0 and not (star >= 0 and v.fighter == sim.fighters[star]))
@@ -251,11 +262,9 @@ func _on_event(e: Dictionary) -> void:
 		&"ultimate_beat":
 			_views[i].flash()
 			_stage.play(&"ult_beam", randf_range(0.95, 1.1))
-			_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]), 1.1)
 			_stage.shake(0.2)
-			var star := sim.fighters[1 - i]
-			if star.data.id == &"developer" and sim.cinematic_frame == star.attack.beats[-1].x:
-				_stage.play(&"ult_stuck")
+			if sim.fighters[1 - i].data.id != &"developer":  # Devin's scene draws its own impacts
+				_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]), 1.1)
 		&"ultimate_end":
 			_hud.whiteout()
 			_stage.play(&"ult_end")
@@ -272,7 +281,8 @@ func _on_event(e: Dictionary) -> void:
 			_views[i].flash()
 			_hud.combo(1 - i, e.combo)
 			_stage.play(&"hit_heavy" if e.heavy else &"hit_light", randf_range(0.93, 1.07))
-			_stage.spark(e.pos, -sim.fighters[i].facing, Color(1, 0.75, 0.25), 1.6 if e.heavy else 1.0)
+			var unleashed := sim.fighters[1 - i].attack and sim.fighters[1 - i].attack.id == &"ultimate"
+			_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]) if unleashed else Color(1, 0.75, 0.25), 1.6 if e.heavy else 1.0)
 			_stage.shake(0.32 if e.heavy else 0.16)
 		&"block":
 			_stage.play(&"block", randf_range(0.95, 1.05))

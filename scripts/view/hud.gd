@@ -28,6 +28,19 @@ const ULTIMATE_READY := preload(PACK + "ultimate/ultimate_ready.png")
 const BADGE_GUARD := preload(PACK + "status/status_guard.png")
 const BADGE_LOW := preload(PACK + "status/status_critical.png")
 const COMBO := preload(PACK + "callouts/combo.png")
+const DEPLOY := "res://assets/characters/developer/deployment/"
+const BAR_FRAME := preload(DEPLOY + "bar_frame.png")
+const BAR_FILL := preload(DEPLOY + "bar_fill.png")
+const BAR_BROKEN := preload(DEPLOY + "bar_broken.png")
+const BAR_WIDTH := 633.6
+const CUTIN := """
+void fragment() {
+	float slant = (UV.x - 0.5) * 0.12;
+	float edge = min(UV.y - 0.07 - slant, 0.93 - slant - UV.y);
+	COLOR.rgb = mix(recolour(vec3(0.1, 0.95, 0.82)), recolour(COLOR.rgb), step(0.018, edge));
+	COLOR.a *= step(0.0, edge);
+}
+"""
 const READY := preload(PACK + "callouts/ultimate_ready_text.png")
 ## Pictures announce() can show.
 const CALLOUTS := {
@@ -67,6 +80,12 @@ var _scene: Control  ## title and progress of an ultimate
 var _scene_title: Label
 var _scene_text: Label
 var _scene_fill: ColorRect
+var _deploy_bar: TextureRect  ## Devin's progress bar
+var _deploy_fill: ColorRect
+var _cutin: TextureRect  ## close-up that crosses the screen as an ultimate begins
+var _cutins := {}
+var _shaders := {}
+var _power_row := Control.new()
 var _time := 0.0
 var _warming := 10
 var _shout: VBoxContainer  ## pictures with a caption, or big text alone
@@ -90,10 +109,7 @@ func _ready() -> void:
 			bar.get_child(0).flip_h = i == 1
 		var face := _sprite(null, i, Vector2(36, 50), 1.0, Vector2(120, 100))
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		var paint := ShaderMaterial.new()
-		paint.shader = Shader.new()
-		paint.shader.code = "shader_type canvas_item;" + SpriteFigure.RECOLOUR + "void fragment() { COLOR.rgb = recolour(texture(TEXTURE, UV).rgb); }"
-		face.material = paint
+		face.material = _recoloured()
 		_portraits.append(face)
 		_sprite(PORTRAIT[i], i, Vector2(-46, 16), 0.55)
 		_names.append(_text(i, Vector2(186, 93), 200, 25))
@@ -161,6 +177,9 @@ func _build_power() -> void:
 		_orbs.append(_sprite(ULTIMATE, i, Vector2(-4, 622), 1.0, Vector2(96, 96)))
 		_power_labels.append(_text(i, Vector2(88, 612), 300, 23))
 		_ready_art.append(_sprite(READY, i, Vector2(14, 520), 0.32))
+	add_child(_power_row)
+	for node: Control in _power_frames + _powers[0] + _powers[1] + _orbs + _power_labels + _ready_art:
+		node.reparent(_power_row)
 
 
 func _build_scene() -> void:
@@ -172,9 +191,22 @@ func _build_scene() -> void:
 	_scene = Control.new()
 	_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_scene)
+	_cutin = TextureRect.new()
+	_cutin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cutin.size = Vector2(WIDTH, WIDTH * 361.0 / 1400.0)
+	_cutin.material = _recoloured(CUTIN)
+	_scene.add_child(_cutin)
+	_deploy_bar = _sprite(BAR_FRAME, 0, Vector2(294, 632), 0.75)
+	_deploy_bar.reparent(_scene)
+	_deploy_fill = _fill_rect(0, Rect2(323, 653.6, BAR_WIDTH, 43.2), BAR_FILL, false)
+	_deploy_fill.reparent(_scene)
+	_deploy_bar.material = _recoloured()
+	_deploy_fill.get_child(0).material = _recoloured()
 	_scene_title = _label(54)
+	_scene_title.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_scene_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_scene_text = _label(26)
-	for row: Array in [[_scene_title, 136.0, 70.0], [_scene_text, 590.0, 36.0]]:
+	for row: Array in [[_scene_title, 136.0, 70.0], [_scene_text, 656.0, 36.0]]:
 		var l: Label = row[0]
 		l.reparent(_scene)
 		l.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -183,14 +215,15 @@ func _build_scene() -> void:
 		l.offset_top = row[1]
 		l.offset_bottom = row[1] + row[2]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_scene_title.set_anchors_preset(Control.PRESET_TOP_LEFT)  # it moves beside the close-up
 	var back := ColorRect.new()
 	back.color = Color(0.03, 0.04, 0.08, 0.9)
 	_scene.add_child(back)
 	back.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	back.offset_left = -185
 	back.offset_right = 185
-	back.offset_top = 632
-	back.offset_bottom = 660
+	back.offset_top = 660
+	back.offset_bottom = 688
 	_scene_fill = ColorRect.new()
 	_scene_fill.position = Vector2(4, 4)
 	_scene_fill.size = Vector2(0, 20)
@@ -235,6 +268,7 @@ func _draw_scene(sim: CombatSim) -> void:
 		_warming -= 1
 		_scene_title.text = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 		_scene.modulate.a = 0.01
+		_cutin.texture = _cutin_art(sim.fighters[_warming % 2].data.id)
 		# Text alone is big, a caption is small: warm up both sizes.
 		var art: Array[StringName] = []
 		if _warming % 2:
@@ -242,6 +276,8 @@ func _draw_scene(sim: CombatSim) -> void:
 		announce(_scene_title.text if _warming > 0 else "", 0.1, Color(1, 1, 1, 0.01), art)
 		return
 	var by := sim.ultimate_by()
+	_power_row.modulate.a = 0.0 if _scene.visible else 1.0
+	_hint.modulate.a = _power_row.modulate.a
 	_scene.modulate.a = 1.0
 	_scene.visible = by >= 0 and (sim.cinematic_by == by or sim.fighters[by].frame < sim.fighters[by].attack.startup)
 	if not _scene.visible:
@@ -254,18 +290,52 @@ func _draw_scene(sim: CombatSim) -> void:
 	var part := float(done) / f.attack.beats.size()
 	_scene_title.text = f.attack.title
 	_scene_title.modulate = energy(f)
+	_scene_title.visible = t < 60 or f.data.id != &"developer"  # leaves the wait at 99% to the picture
 	_scene_fill.color = energy(f)
-	_scene_fill.get_parent().visible = t > 0
+	_scene_fill.get_parent().visible = t > 0 and f.data.id != &"developer"
+	_deploy_bar.visible = t > 0 and f.data.id == &"developer"
+	_deploy_fill.visible = _deploy_bar.visible
+	_draw_cutin(sim, by, f)
 	match f.data.id:
 		&"developer":
 			# The joke: everything waits at 99%.
-			part = minf(clampf(float(t) / f.attack.beats[-1].x, 0, 1), 0.99)
+			var forced := t >= ProductionDeployment.PUNCH
+			part = 1.0 if forced else minf(float(t) / ProductionDeployment.STALL, 0.99)
 			_scene_text.text = "Deploying on a Friday..." if t == 0 else "Deploying to production  %d%%" % int(part * 100)
-			if t > f.attack.beats[-1].x + 24:
+			if t > ProductionDeployment.STALL + 20 and not forced:
 				_scene_text.text += "  ..."
+			_deploy_bar.texture = BAR_BROKEN if forced else BAR_FRAME
+			_deploy_fill.size.x = BAR_WIDTH * part
+			for bar: CanvasItem in [_deploy_bar, _deploy_fill.get_child(0)]:
+				(bar.material as ShaderMaterial).set_shader_parameter(&"alternate", f.data.alternate)
 		&"project_manager":
 			_scene_text.text = "Let's review... your quarter." if t == 0 else ("Next slide." if done == f.attack.beats.size() else "Q%d results" % (done + 1))
 	_scene_fill.size.x = 362 * part
+
+
+## The close-up rushes in from behind the attacker, drifts, and leaves ahead of them. The title sits in its quiet side.
+func _draw_cutin(sim: CombatSim, by: int, f: FighterState) -> void:
+	var passed := float(f.attack.freeze - sim.hitstop) if f.frame == 0 else 99.0
+	_cutin.texture = _cutin_art(f.data.id)
+	_cutin.visible = _cutin.texture != null and passed < 32
+	var beside := _cutin.visible
+	if beside:
+		var side := 1.0 if by == 0 else -1.0
+		var enter := 1.0 - smoothstep(0.0, 6.0, passed)
+		var leave := smoothstep(26.0, 32.0, passed)
+		_cutin.position = Vector2(side * (WIDTH * (leave - enter) + (passed - 16.0) * 1.2), 200)
+		_cutin.flip_h = by == 1
+		_cutin.material.set_shader_parameter(&"alternate", f.data.alternate)
+		beside = passed < 26
+	_scene_title.position = Vector2((20.0 if by == 0 else WIDTH - 420.0) if beside else 0.0, 290.0 if beside else 136.0)
+	_scene_title.size = Vector2(400.0 if beside else WIDTH, 150.0 if beside else 70.0)
+
+
+func _cutin_art(character: StringName) -> Texture2D:
+	if not _cutins.has(character):
+		var path := "res://assets/characters/%s/cutin.png" % character
+		_cutins[character] = load(path) if ResourceLoader.exists(path) else null
+	return _cutins[character]
 
 
 func _build_title() -> void:
@@ -432,6 +502,16 @@ func _sprite(texture: Texture2D, i: int, at: Vector2, zoom: float, size := Vecto
 	r.size = texture.get_size() * zoom if size == Vector2.ZERO and texture else size
 	r.position = _side(i, at, r.size.x)
 	return r
+
+
+## Lets a HUD picture follow its fighter's colours, through the `alternate` parameter.
+func _recoloured(fragment := "void fragment() { COLOR.rgb = recolour(texture(TEXTURE, UV).rgb); }") -> ShaderMaterial:
+	var paint := ShaderMaterial.new()
+	if not _shaders.has(fragment):
+		_shaders[fragment] = Shader.new()
+		_shaders[fragment].code = "shader_type canvas_item;" + SpriteFigure.RECOLOUR + fragment
+	paint.shader = _shaders[fragment]
+	return paint
 
 
 func _crop(texture: Texture2D, region: Rect2) -> AtlasTexture:

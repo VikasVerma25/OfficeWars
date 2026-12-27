@@ -13,11 +13,13 @@ const WAIST := 0.85  ## metres; airborne fighters tumble around this point
 ## shortcut: heavy_hit.png is the Hotfix special's drawing; replace both when a real laptop contact is drawn.
 const BORROWED: Dictionary[StringName, StringName] = {
 	&"light_wind": &"walk_b", &"low_wind": &"crouch", &"rising_wind": &"crouch", &"air_wind": &"jump",
-	&"throw_wind": &"walk_a", &"special_wind": &"crouch", &"ultimate_wind": &"ultimate", &"ultimate_hit": &"ultimate", &"block_low": &"crouch", &"fall": &"hurt",
+	&"throw_wind": &"walk_a", &"special_wind": &"crouch", &"ultimate_wind": &"ult_float", &"ultimate_hit": &"ult_enter", &"block_low": &"crouch", &"fall": &"hurt",
 }
 const DRAWN: Array[StringName] = [&"idle", &"walk_a", &"walk_b", &"crouch", &"jump", &"dash", &"block", &"hurt",
 	&"light_hit", &"heavy_wind", &"heavy_hit", &"low_hit", &"rising_hit", &"air_hit", &"throw_hit", &"special_hit",
-	&"intro", &"win", &"down", &"ultimate"]
+	&"intro", &"win", &"down",
+	&"ult_open", &"ult_float", &"ult_type", &"ult_windup", &"ult_enter", &"ult_stuck", &"ult_punch", &"ult_done"]
+const FLOATING := 0.37  ## metres that Devin hovers while typing
 
 ## Drawings made at a larger scale than the guard, and what brings them back in line. Measured on the head.
 const RESIZE: Dictionary[StringName, float] = {
@@ -33,7 +35,10 @@ const FOOTPRINT: Dictionary[StringName, Vector2] = {
 	&"light_hit": Vector2(-0.01, 0.92), &"heavy_wind": Vector2(0, 0.85), &"heavy_hit": Vector2(0.04, 1.08),
 	&"low_hit": Vector2(0.4, 0.99), &"rising_hit": Vector2(-0.1, 0.45), &"air_hit": Vector2(0, 0.5),
 	&"throw_hit": Vector2(-0.14, 1.07), &"special_hit": Vector2(0.07, 0.95), &"intro": Vector2(-0.01, 0.63),
-	&"win": Vector2(0.05, 0.63), &"down": Vector2(0.14, 1.29), &"ultimate": Vector2(-0.02, 1.1),
+	&"win": Vector2(0.05, 0.63), &"down": Vector2(0.14, 1.29),
+	&"ult_open": Vector2(0, 0.42), &"ult_float": Vector2(0.1, 0.45), &"ult_type": Vector2(0.1, 0.45),
+	&"ult_windup": Vector2(0.1, 0.45), &"ult_enter": Vector2(0.1, 0.45), &"ult_stuck": Vector2(0.1, 0.45),
+	&"ult_punch": Vector2(0.1, 0.45), &"ult_done": Vector2(0, 0.42),
 }
 
 ## Shared by fighters, their projectiles and their portraits, so one version always matches itself.
@@ -57,7 +62,8 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 uniform sampler2D art : source_color, filter_linear_mipmap;
 uniform float flash = 0.0;
 uniform float opacity = 1.0;
-uniform float glitch = 0.0;  // rows slip sideways and blocks lose their picture
+uniform float glitch = 0.0;  // rows slip sideways and bands of the attacker's energy run up the body
+uniform vec3 surge : source_color = vec3(0.1, 0.95, 0.82);
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
 uniform vec4 tint : source_color = vec4(0.0);
 void fragment() {
@@ -65,13 +71,13 @@ void fragment() {
 	uv.x += (hash(vec2(floor(UV.y * 48.0), floor(TIME * 12.0))) - 0.5) * 0.09 * glitch;
 	vec4 c = texture(art, uv);
 	c.rgb = recolour(c.rgb);
-	if (hash(floor(UV * vec2(45.0, 32.0)) + floor(TIME * 3.0)) < glitch * 0.45) {
-		c.rgb = mod(floor(UV.x * 180.0) + floor(UV.y * 128.0), 2.0) < 1.0 ? vec3(0.03) : vec3(0.85, 0.0, 0.75);
-	}
+	c.rgb = mix(c.rgb, surge, smoothstep(0.55, 1.0, sin(UV.y * 45.0 + TIME * 7.0)) * glitch);
 	ALBEDO = mix(mix(c.rgb, tint.rgb, tint.a), vec3(1.0), flash);
 	ALPHA = c.a * opacity;
 }
 """
+
+static var _shared: Shader  ## one for every drawing: browsers take long to prepare each shader
 
 var _textures: Dictionary[StringName, Texture2D] = {}
 var _picture := &""
@@ -80,6 +86,7 @@ var _squash := 0.0  ## positive is flattened, negative is stretched tall
 var _lean := 0.0
 var _shift := 0.0
 var _tumble := 0.0
+var _hover := 0.0
 var _bounce := 1.0  ## 0 to 1 through the hop after hitting the floor
 var _was_high := false
 var _was_down := false
@@ -96,8 +103,10 @@ static func exists_for(character: StringName) -> bool:
 ## Material for any drawing that belongs to a fighter.
 static func paint(art: Texture2D, alternate: bool) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
-	material.shader = Shader.new()
-	material.shader.code = SHADER
+	if _shared == null:
+		_shared = Shader.new()
+		_shared.code = SHADER
+	material.shader = _shared
 	material.set_shader_parameter(&"art", art)
 	material.set_shader_parameter(&"alternate", alternate)
 	return material
@@ -123,7 +132,8 @@ func _init(character: StringName, alternate: bool) -> void:
 
 
 ## Breaks the picture up, for an opponent caught in a corrupted world. 0 is off.
-func corrupt(amount: float) -> void:
+func corrupt(amount: float, energy: Color) -> void:
+	_shader.set_shader_parameter(&"surge", energy)
 	_shader.set_shader_parameter(&"glitch", amount)
 
 
@@ -164,8 +174,28 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 		&"fall":
 			tumble = remap(clampf(f.vel.y, -160, 180), 180, -160, 25, 100)
 			speed = 14.0
-	if pose.begins_with("ultimate"):
-		lift = 0.12 + sin(_time * 5.0) * 0.04
+	var floats := pose.begins_with("ult_") and not pose in [&"ult_open", &"ult_done"]
+	_hover = lerpf(_hover, FLOATING if floats else 0.0, 1.0 - exp(-11.0 * delta))
+	lift += _hover
+	if floats:
+		speed = 30.0
+		match pose:
+			&"ult_float":
+				lift += sin(_time * 5.0) * 0.03
+			&"ult_type":
+				lift += sin(_time * 5.0) * 0.03
+				lean = 2.0 + sin(_time * 38.0) * 0.7  # hammering the keys
+			&"ult_windup":
+				lean = -7.0
+				shift = -0.08
+			&"ult_enter":
+				lean = 5.0
+				shift = 0.08
+			&"ult_punch":
+				lean = 9.0
+				shift = 0.18
+				speed = 60.0
+			# ult_stuck: perfectly still. That is the joke.
 	elif pose.ends_with("_wind"):
 		lean = -4.0
 		shift = -0.08
@@ -195,7 +225,7 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 		speed = 60.0
 
 	if picture != _picture:
-		_leave_ghost(pose.ends_with("_hit") or pose == &"dash")
+		_leave_ghost(pose.ends_with("_hit") or pose in [&"dash", &"ult_enter", &"ult_punch"])
 		_picture = picture
 		_shader.set_shader_parameter(&"art", _textures[picture])
 		if pose.ends_with("_hit"):

@@ -46,10 +46,13 @@ Approved on 27 December 2026. New artwork follows [HUD_ASSETS.md](HUD_ASSETS.md)
 - Big moments use pictures, and **the office joke stays as the caption** (K.O.! with "OFFBOARDED").
 - All text uses Barlow Condensed. Glows pulse slower than three times per second.
 
-## Ultimates (new, waiting for the owner's approval)
+## Ultimates
+
+Production Deployment was approved on 27 December 2026. Morgan's waits for Morgan's drawings.
 
 - The camera pushes in on the attacker while the fight holds still. This is the one exception to the steady camera.
-- **Production Deployment:** Devin floats, the wave flows, the office and opponent lose their textures, the bar sticks at 99%, then the final blow. The glitch effect appears only here.
+- **Production Deployment** (`ProductionDeployment`): a close-up of the eyes, Devin floats and types, the wave drags the fight into a broken world, everything stops at 99% while the camera leans in, then a punch forces it to 100% and the blast brings the arena back. The glitch effect appears only here: rows of the opponent slip and bands of energy run up the body. No black and magenta checkers: the owner rejected them.
+- Every character's ultimate has **its own world**, so it works in any arena. The opponent is never hidden by the energy.
 - Screen-wide changes stay slower than three per second, with a single soft flash at the end, because fast flashing can trigger seizures.
 
 ## Every character is one of a kind
