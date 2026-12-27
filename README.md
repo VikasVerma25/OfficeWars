@@ -24,6 +24,12 @@ godot_console --headless --path . -s tests/test_look.gd
 
 The last one protects the approved look and movement. The first prints a fingerprint of simulated fights. Opening the browser build with `?selftest` prints the same value in the console; they must match.
 
+## Publish
+
+Every push to `main` runs the tests, exports the game and publishes it on Vercel (`.github/workflows/deploy.yml`). A failed test stops it. Work on a branch and merge when it is ready for players.
+
+It needs three secrets in GitHub under Settings > Secrets and variables > Actions: `VERCEL_TOKEN`, and `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` (the `orgId` and `projectId` in `.vercel/project.json`).
+
 ## Original artwork and audio
 
 The source drawings, 3D models, sprite atlases and audio pack are not in this repository; `.gitignore` keeps them on the owner's computer. The finished pictures and sounds in `assets/` are all the game needs. The scripts in `art_source/tools/` only work with the originals.
