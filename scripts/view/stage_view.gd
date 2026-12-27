@@ -3,7 +3,17 @@ class_name StageView extends Node3D
 
 const SOUNDS: Array[StringName] = [&"hit_light", &"hit_heavy", &"block", &"whoosh", &"grab", &"tick",
 	&"attach", &"cleared", &"explode", &"place", &"round", &"ko",
-	&"meter_full", &"ult_start", &"ult_beam", &"ult_stuck", &"ult_end"]
+	&"meter_full", &"ult_start", &"ult_beam", &"ult_stuck", &"ult_end",
+	&"announcer/quarter_1", &"announcer/quarter_2", &"announcer/final_quarter", &"announcer/fight", &"announcer/ko",
+	&"announcer/time_up", &"announcer/perfect", &"announcer/you_win", &"announcer/you_lose"]
+
+## The arena track belongs to this arena only: each new arena brings its own.
+const MUSIC := {
+	&"title": preload("res://assets/audio/music/title.ogg"),
+	&"arena": preload("res://assets/audio/music/arena_corner_office.ogg"),
+	&"victory": preload("res://assets/audio/music/victory.ogg"),
+	&"defeat": preload("res://assets/audio/music/defeat.ogg"),
+}
 
 ## Wide enough to fill the view at the furthest zoom and camera position.
 const BACKDROP_WIDTH := 17.0
@@ -38,6 +48,7 @@ var _next_spark := 0
 var _streams: Dictionary[StringName, AudioStream] = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next_player := 0
+var _music := AudioStreamPlayer.new()
 var _shots: Array[Node3D] = []
 var _boxes: MeshInstance3D
 var _backdrop: MeshInstance3D
@@ -80,6 +91,12 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+	add_child(_music)
+	AudioServer.set_bus_volume_db(0, -3.0)  # music, voice and a heavy hit together would distort
+	if OS.has_feature("web"):
+		# Browsers unpack a whole track before playing it. Do it while loading, not when the fight starts.
+		for id: StringName in MUSIC:
+			AudioServer.register_stream_as_sample(MUSIC[id])
 	_boxes = MeshInstance3D.new()
 	_boxes.mesh = ImmediateMesh.new()
 	_boxes.material_override = _flat(Color.WHITE, true)
@@ -102,6 +119,20 @@ func play(id: StringName, pitch := 1.0) -> void:
 	p.stream = _streams[id]
 	p.pitch_scale = pitch
 	p.play()
+
+
+## Starts a track, or carries on with it if it is already playing.
+func music(id: StringName) -> void:
+	_music.stream_paused = false
+	if _music.stream == MUSIC[id] and _music.playing:
+		return
+	_music.stream = MUSIC[id]
+	_music.volume_db = -9.0 if id == &"arena" else -5.0  # hits and the announcer stay on top
+	_music.play()
+
+
+func pause_music(paused: bool) -> void:
+	_music.stream_paused = paused
 
 
 func spark(at: Vector2i, dir: int, color: Color, strength: float) -> void:

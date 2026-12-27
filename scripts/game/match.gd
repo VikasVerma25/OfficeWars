@@ -5,8 +5,7 @@ const F = preload("res://scripts/combat/fighter_state.gd")
 const PM := "res://data/characters/project_manager.tres"
 const DEV := "res://data/characters/developer.tres"
 const DUMMY: Array[String] = ["STANDS", "GUARDS HIGH", "GUARDS LOW", "ATTACKS"]
-## shortcut: only the first has a picture, use pictures for all three once the pack has them.
-const QUARTERS: Array[String] = ["QUARTER 1", "QUARTER 2", "FINAL QUARTER"]
+const QUARTERS: Array[StringName] = [&"quarter_1", &"quarter_2", &"final_quarter"]
 
 const CONTROLS := """MOVE   A D or arrows          JUMP   W          CROUCH   S
 GUARD   hold away from your opponent, add S against low attacks
@@ -34,6 +33,7 @@ var _views: Array[FighterView] = []
 var _stage := StageView.new()
 var _hud := Hud.new()
 var _skip := 0
+var _clocked_in := not OS.has_feature("web")  ## browsers stay silent until the first key or click
 
 
 func _ready() -> void:
@@ -69,6 +69,10 @@ func _new_match() -> void:
 func _show_title() -> void:
 	screen = Screen.TITLE
 	_hud.title(player_is_dev, CpuPlayer.LEVELS[level].name)
+	if _clocked_in:
+		_stage.music(&"title")
+	else:
+		_hud.clock_in()
 
 
 func _start(as_training: bool) -> void:
@@ -77,12 +81,14 @@ func _start(as_training: bool) -> void:
 	_controls.release_all()
 	_new_match()
 	_hud.close()
+	_stage.music(&"arena")
 	_show_hint()
 	_on_event({type = &"round_start", who = -1})
 
 
 func _pause() -> void:
 	screen = Screen.PAUSED
+	_stage.pause_music(true)
 	_controls.release_all()
 	_hud.pause("%s\n\nEnter  resume          R  restart          Q  quit to title" % CONTROLS)
 
@@ -97,6 +103,11 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not _clocked_in:
+		if event.is_pressed():
+			_clocked_in = true
+			_show_title()
+		return
 	if screen == Screen.FIGHT:
 		_controls.handle(event)
 	var key := _menu_key(event)
@@ -110,6 +121,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Screen.PAUSED:
 			if key in [KEY_ENTER, KEY_P, KEY_ESCAPE]:
 				screen = Screen.FIGHT
+				_stage.pause_music(false)
 				_hud.close()
 			elif key == KEY_R:
 				_start(training)
@@ -224,14 +236,13 @@ func _on_event(e: Dictionary) -> void:
 			for v in _views:
 				v.victory = false
 				v.snap()
-			var quarter := mini(sim.fighters[0].wins + sim.fighters[1].wins, 2)
-			if quarter == 0:
-				_hud.announce("", 1.5, Color.WHITE, [&"quarter_1"])
-			else:
-				_hud.announce(QUARTERS[quarter], 1.5)
+			var quarter := QUARTERS[mini(sim.fighters[0].wins + sim.fighters[1].wins, 2)]
+			_hud.announce("", 1.5, Color.WHITE, [quarter])
 			_stage.play(&"round")
+			_stage.play("announcer/" + quarter)
 		&"fight":
 			_hud.announce("GET TO WORK!", 0.8, Color(1, 0.85, 0.3), [&"fight"])
+			_stage.play(&"announcer/fight")
 		&"attack" when e.id == &"ultimate":
 			_stage.play(&"ult_start")
 		&"ultimate_hit":
@@ -289,13 +300,18 @@ func _on_event(e: Dictionary) -> void:
 			else:
 				_views[i].victory = true
 				var flawless := sim.fighters[i].health == sim.fighters[i].data.health
-				_hud.announce("OFFBOARDED" if e.ko else "END OF BUSINESS DAY", 3.0, Color(1, 0.85, 0.3),
-					[&"perfect" if flawless else (&"ko" if e.ko else &"time_up")])
+				var verdict := &"perfect" if flawless else (&"ko" if e.ko else &"time_up")
+				_hud.announce("OFFBOARDED" if e.ko else "END OF BUSINESS DAY", 3.0, Color(1, 0.85, 0.3), [verdict])
+				_stage.play("announcer/" + verdict)
 		&"match_end":
 			if i == 0:
 				_hud.announce("", 9999.0, Color.WHITE, [&"you_win", &"exceeds_expectations"])
+				_stage.music(&"victory")
+				_stage.play(&"announcer/you_win")
 			else:
 				_hud.announce("", 9999.0, Color.WHITE, [&"you_lose", &"needs_improvement"])
+				_stage.music(&"defeat")
+				_stage.play(&"announcer/you_lose")
 			_hud.hint("Enter rematch    P pause or quit")
 		_:
 			push_error("No reaction to event '%s'" % e.type)

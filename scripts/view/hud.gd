@@ -32,6 +32,8 @@ const READY := preload(PACK + "callouts/ultimate_ready_text.png")
 ## Pictures announce() can show.
 const CALLOUTS := {
 	&"quarter_1": preload(PACK + "callouts/quarter_1.png"),
+	&"quarter_2": preload(PACK + "callouts/quarter_2.png"),
+	&"final_quarter": preload(PACK + "callouts/final_quarter.png"),
 	&"fight": preload(PACK + "callouts/fight.png"),
 	&"ko": preload(PACK + "callouts/ko.png"),
 	&"time_up": preload(PACK + "callouts/time_up.png"),
@@ -273,8 +275,8 @@ func _build_title() -> void:
 	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_art)
-	_title_text("OFFICEWARS", 120, Vector2(290, 24), 700, Color(1, 0.86, 0.35))
-	_menu = _title_text("", 28, Vector2(290, 170), 700, Color.WHITE)
+	_sprite(preload("res://assets/art/officewars_title_logo.png"), 0, Vector2(290, -30), 0.5).reparent(_art)
+	_menu = _title_text("", 28, Vector2(290, 186), 700, Color.WHITE)
 	_menu.add_theme_font_override(&"font", BODY)
 	_picks.append(_title_text("MORGAN GANTT\nProject Manager", 30, Vector2(30, 610), 420, Color(1, 0.8, 0.35)))
 	_picks.append(_title_text("DEVIN NULL\nSoftware Developer", 30, Vector2(830, 610), 420, Color(0.4, 1, 0.92)))
@@ -299,6 +301,10 @@ func title(right_side: bool, level: String) -> void:
 	_picks[0].modulate.a = 0.35 if right_side else 1.0
 	_picks[1].modulate.a = 1.0 if right_side else 0.35
 	_menu.text = "CPU:  %s\n\nLeft / Right  fighter     Up / Down  difficulty\nEnter  FIGHT     T  training" % level
+
+
+func clock_in() -> void:
+	_menu.text = "Press any key to clock in"
 
 
 func pause(text: String) -> void:

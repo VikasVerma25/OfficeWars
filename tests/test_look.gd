@@ -29,7 +29,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement,
-			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _ultimate]:
+			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -285,6 +285,12 @@ func _hud_states() -> void:
 			check(hud._badges[i].visible == (part <= Hud.LOW), "wrong warning badge at %s" % part)
 		check(hud._wins[i].map(func(d: TextureRect) -> bool: return d.texture == Hud.QUARTER_WON[i]) == [true, false], "wrong quarters won")
 	check(hud._quarter.text == "Q3", "wrong quarter")
+	for wins in 3:
+		game.sim.fighters[0].wins = wins
+		game.sim.fighters[1].wins = 0
+		game._on_event({type = &"round_start", who = -1})
+		var picture: String = hud._shout_art[0].texture.resource_path.get_file()
+		check(picture == ["quarter_1.png", "quarter_2.png", "final_quarter.png"][wins], "quarter %d opens with %s" % [wins + 1, picture])
 	for who in [1, 0, -1]:
 		for ko in [true, false]:
 			game._on_event({type = &"round_end", who = who, ko = ko})
@@ -308,6 +314,34 @@ func _every_fighter_fits_the_hud() -> void:
 	for text in names:
 		var width := Hud.DISPLAY.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
 		check(width <= 200, "'%s' is too long for the name plate" % text)
+
+
+## Every sound exists, the announcer says what the picture shows, and music follows the match.
+func _sounds() -> void:
+	var stage: StageView = game._stage
+	for id in StageView.SOUNDS:
+		check(stage._streams[id] != null, "sound '%s' is missing" % id)
+	for id: StringName in StageView.MUSIC:
+		check(StageView.MUSIC[id].loop == (id in [&"title", &"arena"]), "'%s' loops wrongly" % id)
+	var said := func(event: Dictionary) -> String:
+		game._on_event(event)
+		return stage._players[posmod(stage._next_player - 1, stage._players.size())].stream.resource_path.get_file().get_basename()
+	fight()
+	check(stage._music.stream == StageView.MUSIC.arena, "the fight has the wrong music")
+	game._pause()
+	check(stage._music.stream_paused, "music plays on while paused")
+	game._start(true)
+	check(not stage._music.stream_paused, "music stays paused after a restart")
+	for wins in 3:
+		game.sim.fighters[0].wins = wins
+		check(said.call({type = &"round_start", who = -1}) == game.QUARTERS[wins], "the announcer names the wrong quarter")
+	check(said.call({type = &"fight", who = -1}) == "fight", "nobody says fight")
+	check(said.call({type = &"round_end", who = 0, ko = true}) == "perfect", "nobody says perfect")
+	game.sim.fighters[0].health -= 1
+	check(said.call({type = &"round_end", who = 0, ko = true}) == "ko", "nobody says K.O.")
+	check(said.call({type = &"round_end", who = 0, ko = false}) == "time_up", "nobody says time up")
+	check(said.call({type = &"match_end", who = 0}) == "you_win" and stage._music.stream == StageView.MUSIC.victory, "wrong sound for a win")
+	check(said.call({type = &"match_end", who = 1}) == "you_lose" and stage._music.stream == StageView.MUSIC.defeat, "wrong sound for a loss")
 
 
 ## Devin's scene: float and type, wave, corrupted world, stall at 99%, then the blow.

@@ -7,7 +7,7 @@ The current pack is `assets/art/OfficeWars_HUD_Asset_Pack`. Code: `scripts/view/
 | Adding | HUD needs |
 |---|---|
 | A fighter | `assets/characters/<id>/face_neutral.png`, 160 x 160. Also `angry`, `hurt`, `shocked`, `smug` and `triumphant`, or the portrait never reacts. An entry in `ENDINGS` in `match.gd`. A name that fits the plate |
-| An arena | Nothing |
+| An arena | Nothing on screen, but its own fight music: see [AUDIO_ASSETS.md](AUDIO_ASSETS.md) |
 | A callout | One picture, one line in `Hud.CALLOUTS`, then pass its name to `announce()` |
 
 ## Rules for new pictures
@@ -18,6 +18,7 @@ The current pack is `assets/art/OfficeWars_HUD_Asset_Pack`. Code: `scripts/view/
 - Player 2's frames mirror player 1's exactly.
 - No key names, numbers or fighter names in the picture. The game writes those.
 - Bars come as an empty frame plus a full fill. The game hides part of the fill, so no 25% or 50% versions are needed.
+- Finished pictures go in `sprites/`, not `atlases/`, which the game ignores.
 - Large pictures sit in the middle, above the fighters' heads or between them.
 
 ## Import settings
@@ -26,10 +27,8 @@ In Godot's Import tab set **Compress > Mode: Lossy, 0.85** and **Mipmaps > Gener
 
 ## Wanted, most useful first
 
-1. Quarter 2 and Final Quarter callouts, matching Quarter 1 (styled text for now)
-2. Deadline Missed, Delivered on Time, Meeting Declined, and one for each ultimate's ending
-3. OfficeWars logo and button plates for the title screen
-4. Character select: card frame, locked card, VS screen (from three fighters on)
-5. One emblem per fighter to replace the shared ultimate symbol
-6. Morgan's five missing expressions
-7. A name plate and thumbnail for each arena
+1. Deadline Missed, Delivered on Time, Meeting Declined, and one for each ultimate's ending
+2. Button plates for the title screen
+3. Character select: card frame, locked card, VS screen (from three fighters on)
+4. One emblem per fighter to replace the shared ultimate symbol
+5. A name plate and thumbnail for each arena
