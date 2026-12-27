@@ -22,7 +22,7 @@ Nobody may be a repaint of somebody else. Each fighter needs their own stance, w
 | **Getting hit** | Leans only 3 to 6 degrees and snaps back upright, where Devin whips back | Whips far backwards | Turns the cheek, barely moves | Small sharp recoil, eyes never leave the opponent | Light hits don't move him at all | Spins right round |
 | **Fall** | Stiff as a plank, one heavy thud, no bounce, papers settle afterwards | Tumbles, bounces, lands face down on the laptop | Slow graceful faint | Spins sideways | Topples like a tree, the whole screen shakes | Cartwheels and bounces twice |
 | **Getting up** | Straightens the tie first | One hand on the floor, springs up | Rises like a lift, already composed | Puts her glasses on, then stands | Slow, but can't be stopped | Kips up by accident |
-| **After-image** | Trail of gold calendar pages, not a coloured ghost | Teal ghost, or red for Night-Shift Devin | Royal blue ribbon | Green scan line | Black marble shards | Orange blur with coffee drops |
+| **After-image** | Gold glow one step behind, with torn-off calendar pages | Teal glow, or red for Night-Shift Devin | Royal blue glow, drawn out like a ribbon | Green glow with a scan line | Black glow that breaks into marble shards | Orange glow with coffee drops |
 | **Impact** | Gold clock-face burst | White and gold star, flying keycaps | Gold wax seal stamp | Small precise target ring | Shower of gold coins | Coffee splash |
 | **Power** | The deadline countdown: every move should threaten or shorten it | Bugs on the floor and a deployment that stalls at 99% | Punishes repetition: the more a move is used, the more she has on file | Files moves she has seen; filed moves are weaker against her | Spends and steals power bars like money | A visible list of random tasks |
 | **Attitude** | Smiles wider as health drops | Tired until it gets dangerous, then delighted | Politer the angrier she gets | More delighted the more goes wrong | Laughs at damage until he is losing | Happier the worse it goes |
@@ -42,6 +42,8 @@ Nobody may be a repaint of somebody else. Each fighter needs their own stance, w
 
 Devin is approved as drawn: 458 px, because of the bun.
 
+**In every image prompt**, for every fighter: one file per pose, 1600 x 1600, standing height exactly 1120 px from soles to hair, soles on y = 1500, hips on x = 800. The fighter's own height comes from the game, so a tall fighter is not drawn larger. The same rule goes into every ultimate pack: see `art_source/morgan/ULTIMATE_PACK_PROMPT.md`.
+
 - Measure **every drawing on its own**, never one for the whole sheet: drawings on one sheet differed by up to 35%.
 - Standing: from the soles to the top of the hair, ignoring raised hands. Lying down: along the floor. Both stay within 2.5% of the personal height, and within 1% when two drawings swap while standing still.
 - Bent, kneeling or in the air: compare the head with the head in the guard.
@@ -57,7 +59,7 @@ Devin and Morgan are in the game and approved. **Polly is next.**
 4. **Expression sheet (4.3).** These become the live portraits.
 5. **Voice (section 5).** Any time.
 
-Put everything in `art_source/<name>/`, for example `art_source/morgan/morgan_move.png`.
+Put everything in `art_source/<name>/`, for example `art_source/polly/polly_move.zip`.
 
 ## What we learned from Devin
 
@@ -65,8 +67,8 @@ Each of these went wrong once, and the prompts now ask for it. Check every sheet
 
 | Check | Because |
 |---|---|
-| **The head is the same size in every drawing**, on every sheet | Devin grew and shrank between moves; some heads were 30% bigger |
-| **Flat background in a colour the clothes don't have**, never dark, no gradient | Devin's black T-shirt vanished with the dark background |
+| **The head and body are the same size in every drawing.** Lay the standing poses over each other: soles, hips and hair line up | Devin grew and shrank between moves, some of Morgan's drawings were 35% too big, and even 3.4% was visible in a pose Morgan holds while standing still |
+| **Real transparency** for poses; for faces, effects and the master a flat background in a colour the clothes don't have, never dark, no gradient | Devin's black T-shirt vanished with the dark background |
 | **No glow or energy on the body.** Effects go on their own sheet | Glow is cut out as half see-through and can't be moved separately |
 | **At the moment of contact, the fist or foot is furthest right** and the eyes look at it | Devin's heavy attack faced away from the opponent |
 | **Wind-up, contact and follow-through** for each attack | One drawing per move makes the motion snap |
@@ -79,6 +81,7 @@ Each of these went wrong once, and the prompts now ask for it. Check every sheet
 
 - Always attach the master image. Text alone gives a different person each time.
 - If one drawing is wrong, attach the sheet and ask to change that drawing only.
-- If a tool can't manage 8 or 9 good drawings at once, ask for one row at a time, always with the master attached.
+- If a tool can't manage 8 or 9 good drawings at once, ask for two or three files at a time, always with the master and the first finished pose attached. That pose is the ruler for size.
+- If a tool can't make transparent files, ask for the plain background colour of the master instead. Keep one pose per file and the same measurements.
 - Don't add "Street Fighter" or an artist's name to a prompt. It pulls the design towards someone else's characters.
 - Use a plan that allows commercial use, and keep a note of the tool, plan and date for each file.

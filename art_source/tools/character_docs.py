@@ -4,6 +4,11 @@ OUT='docs/characters/'
 STYLE="Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design"
 NO="No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic"
 REF="Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors"
+# Exact pixels worked for Morgan's ultimate pack, where "identical scale" had failed on every sheet before it.
+SIZE=("STRICT SIZE RULE: the character is exactly the same size in every file. Standing upright is exactly 1120 pixels from the soles to the top of the hair, with the soles on y=1500 and the hips centred on x=800. "
+"The head is the ruler: draw the first pose, measure its head, and give every other pose a head of exactly that size. Bent, kneeling and crouching poses are lower because the body bends, never because it is drawn smaller. "
+"Lying flat, the body is 1120 pixels long from hair to soles. Airborne poses keep the same head and body size and leave empty space below the feet. Raised hands and props may reach above the hair and do not count. "
+"Never enlarge a small pose to fill the canvas and never shrink a wide one to fit. No zoom, no foreshortening")
 C=[]
 def ch(**k): C.append(k)
 
@@ -123,21 +128,21 @@ morgan=dict(rule="Morgan never hurries, never bounces and never bends their back
   "lying flat on the back, arms neatly at the sides, tie over the face, head on the LEFT and feet on the RIGHT",
   "rising on one knee while straightening the necktie with both hands, furious polite smile",
   "exhausted, hair messy, tie loosened, still upright, one eye twitching, checking the watch"],
- game=[("Walk","Even heel-to-toe strides, no bob"),("Dash / back-dash","Glides without moving the legs / one polite step with a raised finger"),("Getting hit","Leans only 3 to 6 degrees and snaps back upright, where Devin whips back"),("Fall","Stiff as a plank, one heavy thud, no bounce, papers settle afterwards"),("Getting up","Straightens the tie first"),("After-image","Trail of gold calendar pages, not a coloured ghost"),("Impact","Gold clock-face burst"),("Power","The deadline countdown: every move should threaten or shorten it"),("Attitude","Smiles wider as health drops")]),
+ game=[("Walk","Even heel-to-toe strides, no bob"),("Dash / back-dash","Glides without moving the legs / one polite step with a raised finger"),("Getting hit","Leans only 3 to 6 degrees and snaps back upright, where Devin whips back"),("Fall","Stiff as a plank, one heavy thud, no bounce, papers settle afterwards"),("Getting up","Straightens the tie first"),("After-image","Gold glow one step behind, with torn-off calendar pages"),("Impact","Gold clock-face burst"),("Power","The deadline countdown: every move should threaten or shorten it"),("Attitude","Smiles wider as health drops")]),
 devin=dict(rule="Devin is loose, low and slippery. Weight always shifting, shortcuts everywhere, nothing by the book.",poses=[],
- game=[("Walk","Low prowl, stepping through the guard"),("Dash / back-dash","Diving lunge / tucked hop"),("Getting hit","Whips far backwards"),("Fall","Tumbles, bounces, lands face down on the laptop"),("Getting up","One hand on the floor, springs up"),("After-image","Teal ghost, or red for Night-Shift Devin"),("Impact","White and gold star, flying keycaps"),("Power","Bugs on the floor and a deployment that stalls at 99%"),("Attitude","Tired until it gets dangerous, then delighted")]),
+ game=[("Walk","Low prowl, stepping through the guard"),("Dash / back-dash","Diving lunge / tucked hop"),("Getting hit","Whips far backwards"),("Fall","Tumbles, bounces, lands face down on the laptop"),("Getting up","One hand on the floor, springs up"),("After-image","Teal glow, or red for Night-Shift Devin"),("Impact","White and gold star, flying keycaps"),("Power","Bugs on the floor and a deployment that stalls at 99%"),("Attitude","Tired until it gets dangerous, then delighted")]),
 polly=dict(rule="Polly barely moves. Feet stay close together, hands do everything, and she never looks surprised for long.",
  poses=["standing tall with feet together, hands folded over a blue ring binder, serene, no fists at all","slow elegant step, toe first, blazer hem swaying","mid-step, feet crossing on one line like a catwalk","other foot placed toe first, one hand turning a page","graceful curtsey-like crouch, one knee behind the other, binder on the knee","rising straight up with ankles crossed, trousers billowing, hands still folded","sliding forward with one open palm extended as if ushering someone to a chair","turning side-on to let an attack pass, one hand behind the back","one flat palm raised in a calm stop gesture, binder held behind","low curtsey guard, palm raised to the side","cheek turned, one lock of silver hair out of place, deeply offended","hand pressed to the brooch, mouth a small shocked circle","carried backward through the air as if fainting onto a sofa, back of the hand on the forehead, head on the LEFT and feet on the RIGHT","lying on her back with ankles neatly crossed, head on the LEFT and feet on the RIGHT, binder on the chest","rising smoothly to one knee, smoothing the blazer","one hand on a hip, hair undone, terrifyingly calm smile"],
- game=[("Walk","Glides at one speed"),("Dash / back-dash","Ushering slide / side-step that lets the attack pass"),("Getting hit","Turns the cheek, barely moves"),("Fall","Slow graceful faint"),("Getting up","Rises like a lift, already composed"),("After-image","Royal blue ribbon"),("Impact","Gold wax seal stamp"),("Power","Punishes repetition: the more a move is used, the more she has on file"),("Attitude","Politer the angrier she gets")]),
+ game=[("Walk","Glides at one speed"),("Dash / back-dash","Ushering slide / side-step that lets the attack pass"),("Getting hit","Turns the cheek, barely moves"),("Fall","Slow graceful faint"),("Getting up","Rises like a lift, already composed"),("After-image","Royal blue glow, drawn out like a ribbon"),("Impact","Gold wax seal stamp"),("Power","Punishes repetition: the more a move is used, the more she has on file"),("Attitude","Politer the angrier she gets")]),
 regina=dict(rule="Regina is still, then instant. She circles, studies, and hits one exact point.",
  poses=["side-on fencing stance, weight on the back foot, two fingers extended forward, other hand holding a magnifying glass near the eye","careful sideways creep, front foot testing the floor","creeping mid-step, head lowered, eyes fixed forward","back foot sliding in, braid swinging","deep squat with one hand touching the floor as if examining a footprint","light spring upward with one knee raised, braid flying straight up","explosive fencing lunge, front leg long, back arm straight behind","quick hop backward while writing on a small clipboard","forearms crossed with two fingers of each hand extended, eyes sharp over the glasses","low squat guard behind crossed forearms","glasses askew, head tipped back, still staring at the opponent","doubled over, one hand on the ribs, other hand already reaching for the pencil","spinning sideways through the air, braid wrapped around the body, head on the LEFT and feet on the RIGHT","lying on her side examining the floor, head on the LEFT and feet on the RIGHT","kneeling up while putting her glasses back on","breathing hard, braid loose, fascinated grin"],
- game=[("Walk","Uneven: creeps, stops, creeps"),("Dash / back-dash","Instant lunge / hop while taking notes"),("Getting hit","Small sharp recoil, eyes never leave the opponent"),("Fall","Spins sideways"),("Getting up","Puts her glasses on, then stands"),("After-image","Green scan line"),("Impact","Small precise target ring"),("Power","Files moves she has seen; filed moves are weaker against her"),("Attitude","More delighted the more goes wrong")]),
+ game=[("Walk","Uneven: creeps, stops, creeps"),("Dash / back-dash","Instant lunge / hop while taking notes"),("Getting hit","Small sharp recoil, eyes never leave the opponent"),("Fall","Spins sideways"),("Getting up","Puts her glasses on, then stands"),("After-image","Green glow with a scan line"),("Impact","Small precise target ring"),("Power","Files moves she has seen; filed moves are weaker against her"),("Attitude","More delighted the more goes wrong")]),
 rex=dict(rule="Rex is a building that walks. Slow to start, impossible to stop, and pleased with himself.",
  poses=["wide heavyweight stance, chest out, thumbs in the waistcoat pockets, no guard at all","heavy step, whole body tilting to one side, foot landing flat","mid-step, huge shoulders rolling, belly leading","heavy step onto the other foot, cufflinks flashing","half squat with hands on the knees like a wrestler","enormous body barely off the ground, arms out, surprised it worked","shoulder charge, head down, tie over the shoulder","leaning back on his heels, hands raised in mock surrender, laughing","arms folded across the chest, simply taking it","squatting behind two huge forearms","jowls shaking, moustache bent, more insulted than hurt","looking down at his stomach in disbelief","toppling backward like a felled tree, arms spread, head on the LEFT and feet on the RIGHT","lying on his back like a beached whale, belly up, head on the LEFT and feet on the RIGHT, coins around","pushing himself up with both fists, face red","jacket torn, hair wild, still grinning"],
- game=[("Walk","Heavy sway, the floor shakes with each step"),("Dash / back-dash","Shoulder charge / smug lean back"),("Getting hit","Light hits don't move him at all"),("Fall","Topples like a tree, the whole screen shakes"),("Getting up","Slow, but can't be stopped"),("After-image","Black marble shards"),("Impact","Shower of gold coins"),("Power","Spends and steals power bars like money"),("Attitude","Laughs at damage until he is losing")]),
+ game=[("Walk","Heavy sway, the floor shakes with each step"),("Dash / back-dash","Shoulder charge / smug lean back"),("Getting hit","Light hits don't move him at all"),("Fall","Topples like a tree, the whole screen shakes"),("Getting up","Slow, but can't be stopped"),("After-image","Black glow that breaks into marble shards"),("Impact","Shower of gold coins"),("Power","Spends and steals power bars like money"),("Attitude","Laughs at damage until he is losing")]),
 toby=dict(rule="Toby is always about to fall over. Every move starts as an accident and ends as an attack.",
  poses=["wobbly stance on tiptoe, arms out for balance, fists held wrongly with thumbs inside","skipping step, one knee too high","mid-step tripping over his own shoelace, arms windmilling","catching himself on the other foot, delighted","hiding in a ball with both hands on his head, peeking out","flailing jump, limbs in every direction","stumbling sprint, body far ahead of the feet","backpedalling in panic, arms waving","hiding behind his own backpack held up in front","curled up behind the backpack on the floor","spinning on one foot, eyes swirling, tongue out","bent double, cheeks puffed, holding a coffee cup safely upright","cartwheeling backward out of control through the air, head on the LEFT and feet on the RIGHT","lying star-shaped on his back, thumb up, head on the LEFT and feet on the RIGHT","rolling onto his knees, already smiling","panting with hands on knees, still smiling"],
- game=[("Walk","Trips every few steps and recovers"),("Dash / back-dash","Stumbling sprint / panicked backpedal"),("Getting hit","Spins right round"),("Fall","Cartwheels and bounces twice"),("Getting up","Kips up by accident"),("After-image","Orange blur with coffee drops"),("Impact","Coffee splash"),("Power","A visible list of random tasks"),("Attitude","Happier the worse it goes")]))
+ game=[("Walk","Trips every few steps and recovers"),("Dash / back-dash","Stumbling sprint / panicked backpedal"),("Getting hit","Spins right round"),("Fall","Cartwheels and bounces twice"),("Getting up","Kips up by accident"),("After-image","Orange glow with coffee drops"),("Impact","Coffee splash"),("Power","A visible list of random tasks"),("Attitude","Happier the worse it goes")]))
 
 # Wind-up, contact and follow-through for each strike. Only written out for the next fighter; the rest use their move text.
 STRIKES=dict(morgan={
@@ -179,12 +184,13 @@ for n,c in enumerate(C,1):
     lead=("Match the "+("left" if p=='morgan' else "right")+" character in the attached image exactly. ") if c['ref'] else "Match only the art style of the attached image, not its people. "
     s+=f"\n## 4. Image prompts\n\n### 4.1 Master figure → `{p}_master.png`\n\n{att} Portrait format. Everything else depends on this image, so regenerate until it is right.\n\n"
     s+=block(f"{lead}{STYLE}. {c['look'][0].upper()+c['look'][1:]}. Full body, exact front view, standing in a neutral A-pose: arms straight and 45 degrees away from the body, hands empty and open with fingers separated, feet shoulder width apart, mouth closed, neutral expression. Even soft studio lighting, no cast shadow, {bg}, no perspective distortion, whole figure visible with margin on all sides. One character only. {NO}.")
-    s+=f"\n### 4.2 Pose sheets\n\nThese drawings **are** the fighter in the game. Attach `{p}_master.png` to each. Landscape format, highest resolution available.\n"
+    s+=f"\n### 4.2 Pose sheets\n\nThese drawings **are** the fighter in the game. Attach `{p}_master.png` to each prompt. **One size, always:** {c['name']} is {he[3]} tall and is drawn exactly 1120 pixels tall in every file; the game then scales that to {round(float(he[3].split()[0])*260)} pixels beside the others.\n"
     bag=' The character wears an enormous overstuffed orange backpack in every pose.' if p=='toby' else ''
     def sheet(file,cols,rows,items,extra=''):
         body="; ".join(f"({i}) {t}" for i,t in enumerate(items,1))
         assert len(items)==cols*rows,(p,file,len(items))
-        return f"\n**`{p}_{file}.png`**\n\n"+block(f"{REF}. Pose sheet: a grid of {cols} columns and {rows} rows, {len(items)} full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all {len(items)} drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: {body}.{bag}{extra} Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. {STYLE}. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has {bg}, no gradient, no floor, no shadows. Clothes and body fully opaque. {NO}, no labels, no numbers, no brand marks.")
+        rows_note=f" The poses belong together in rows of {cols}." if rows>1 and extra.startswith(" Each row") else ""
+        return f"\n**`{p}_{file}.zip`**: {len(items)} pictures, `{p}_{file}_1.png` to `{p}_{file}_{len(items)}.png`\n\n"+block(f"{REF}. Create {len(items)} separate full-body pose pictures of this one character for a 2D fighting game. Deliver one ZIP named {p}_{file}.zip with {len(items)} PNG files, {p}_{file}_1.png to {p}_{file}_{len(items)}.png, each 1600x1600 pixels with a real transparent background, one pose per file.\n\n{SIZE}.\n\nThe character is seen from the side and faces and looks toward the RIGHT side of the image in every pose. Poses in file order: {body}.{bag}{rows_note}{extra}\n\n{STYLE}. Even neutral lighting on the body, no coloured light, no glow and no energy effects. No floor, no shadows, no soft halo or leftover background around the figure, no checkerboard pattern. Clothes and body fully opaque. {NO}, no labels, no numbers, no brand marks.\n\nBefore delivering, measure every file against the size rule and redraw any pose that is off by more than 2%.")
     pose=dict(c['poses']); mv={a:(b,d) for a,b,d in c['moves']}
     if p=='devin':
         s+="\n**Already done:** the first set is in the game and approved. Only this sheet is still needed.\n"
@@ -248,6 +254,8 @@ g+="".join(f"| {c['name']} | {c['stats'][3]} | {round(float(c['stats'][3].split(
 g+="""
 Devin is approved as drawn: 458 px, because of the bun.
 
+**In every image prompt**, for every fighter: one file per pose, 1600 x 1600, standing height exactly 1120 px from soles to hair, soles on y = 1500, hips on x = 800. The fighter's own height comes from the game, so a tall fighter is not drawn larger. The same rule goes into every ultimate pack: see `art_source/morgan/ULTIMATE_PACK_PROMPT.md`.
+
 - Measure **every drawing on its own**, never one for the whole sheet: drawings on one sheet differed by up to 35%.
 - Standing: from the soles to the top of the hair, ignoring raised hands. Lying down: along the floor. Both stay within 2.5% of the personal height, and within 1% when two drawings swap while standing still.
 - Bent, kneeling or in the air: compare the head with the head in the guard.
@@ -263,7 +271,7 @@ Devin and Morgan are in the game and approved. **Polly is next.**
 4. **Expression sheet (4.3).** These become the live portraits.
 5. **Voice (section 5).** Any time.
 
-Put everything in `art_source/<name>/`, for example `art_source/morgan/morgan_move.png`.
+Put everything in `art_source/<name>/`, for example `art_source/polly/polly_move.zip`.
 
 ## What we learned from Devin
 
@@ -271,8 +279,8 @@ Each of these went wrong once, and the prompts now ask for it. Check every sheet
 
 | Check | Because |
 |---|---|
-| **The head is the same size in every drawing**, on every sheet | Devin grew and shrank between moves; some heads were 30% bigger |
-| **Flat background in a colour the clothes don't have**, never dark, no gradient | Devin's black T-shirt vanished with the dark background |
+| **The head and body are the same size in every drawing.** Lay the standing poses over each other: soles, hips and hair line up | Devin grew and shrank between moves, some of Morgan's drawings were 35% too big, and even 3.4% was visible in a pose Morgan holds while standing still |
+| **Real transparency** for poses; for faces, effects and the master a flat background in a colour the clothes don't have, never dark, no gradient | Devin's black T-shirt vanished with the dark background |
 | **No glow or energy on the body.** Effects go on their own sheet | Glow is cut out as half see-through and can't be moved separately |
 | **At the moment of contact, the fist or foot is furthest right** and the eyes look at it | Devin's heavy attack faced away from the opponent |
 | **Wind-up, contact and follow-through** for each attack | One drawing per move makes the motion snap |
@@ -285,7 +293,8 @@ Each of these went wrong once, and the prompts now ask for it. Check every sheet
 
 - Always attach the master image. Text alone gives a different person each time.
 - If one drawing is wrong, attach the sheet and ask to change that drawing only.
-- If a tool can't manage 8 or 9 good drawings at once, ask for one row at a time, always with the master attached.
+- If a tool can't manage 8 or 9 good drawings at once, ask for two or three files at a time, always with the master and the first finished pose attached. That pose is the ruler for size.
+- If a tool can't make transparent files, ask for the plain background colour of the master instead. Keep one pose per file and the same measurements.
 - Don't add "Street Fighter" or an artist's name to a prompt. It pulls the design towards someone else's characters.
 - Use a plan that allows commercial use, and keep a note of the tool, plan and date for each file.
 """
@@ -296,3 +305,6 @@ for c in C:
 for k in range(9): # one of a kind: no two characters may share an entry
     v=[BODY[c['id']]['game'][k][1] for c in C]; assert len(set(v))==len(v),v
 allp=[x for c in C for x in BODY[c['id']]['poses']]; assert len(set(allp))==len(allp)
+for c in C: # the size rule reaches every pose prompt of every fighter
+    t=open(OUT+c['id']+'.md',encoding='utf-8').read(); n=1 if c['id']=='devin' else 7
+    assert t.count(SIZE)==n and t.count('1600x1600')==n,(c['id'],t.count(SIZE))

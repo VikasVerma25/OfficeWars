@@ -25,7 +25,7 @@ Brilliant, sleep-deprived and allergic to meetings. Devin fights the way they co
 | Getting hit | Whips far backwards |
 | Fall | Tumbles, bounces, lands face down on the laptop |
 | Getting up | One hand on the floor, springs up |
-| After-image | Teal ghost, or red for Night-Shift Devin |
+| After-image | Teal glow, or red for Night-Shift Devin |
 | Impact | White and gold star, flying keycaps |
 | Power | Bugs on the floor and a deployment that stalls at 99% |
 | Attitude | Tired until it gets dangerous, then delighted |
@@ -87,14 +87,22 @@ Match the right character in the attached image exactly. Stylized 3D video game 
 
 ### 4.2 Pose sheets
 
-These drawings **are** the fighter in the game. Attach `devin_master.png` to each. Landscape format, highest resolution available.
+These drawings **are** the fighter in the game. Attach `devin_master.png` to each prompt. **One size, always:** Devin Null is 1.72 m tall and is drawn exactly 1120 pixels tall in every file; the game then scales that to 447 pixels beside the others.
 
 **Already done:** the first set is in the game and approved. Only this sheet is still needed.
 
-**`devin_extra.png`**
+**`devin_extra.zip`**: 8 pictures, `devin_extra_1.png` to `devin_extra_8.png`
 
 ```text
-Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Pose sheet: a grid of 4 columns and 2 rows, 8 full-body drawings of the same character. IMPORTANT: identical scale everywhere, the head is exactly the same size in all 8 drawings, side view, no foreshortening, no zoom. The character faces and looks toward the RIGHT side of the image in every pose, as in a side-view fighting game. Poses in reading order: (1) swinging a plain unbranded closed silver laptop with both hands, laptop far out in front toward the right, eyes looking right at the target; (2) pulling one arm back for a quick palm strike; (3) crouching guard, forearms raised in front of the face; (4) knocked backwards through the air, body almost horizontal, face up, head on the LEFT and feet on the RIGHT; (5) tumbling upside down through the air, limbs loose; (6) pushing up from the floor on one hand and one knee; (7) being grabbed by the collar, off balance, startled; (8) exhausted fighting stance, shoulders dropped, breathing hard, manic grin. Wide empty space between poses; nothing touches or crosses into a neighbouring pose. Feet on a level line within each row. Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. The whole sheet has one plain flat light grey background, no gradient, no floor, no shadows. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+Use the attached image as the exact character reference: same face, hair, body shape, outfit and colors. Create 8 separate full-body pose pictures of this one character for a 2D fighting game. Deliver one ZIP named devin_extra.zip with 8 PNG files, devin_extra_1.png to devin_extra_8.png, each 1600x1600 pixels with a real transparent background, one pose per file.
+
+STRICT SIZE RULE: the character is exactly the same size in every file. Standing upright is exactly 1120 pixels from the soles to the top of the hair, with the soles on y=1500 and the hips centred on x=800. The head is the ruler: draw the first pose, measure its head, and give every other pose a head of exactly that size. Bent, kneeling and crouching poses are lower because the body bends, never because it is drawn smaller. Lying flat, the body is 1120 pixels long from hair to soles. Airborne poses keep the same head and body size and leave empty space below the feet. Raised hands and props may reach above the hair and do not count. Never enlarge a small pose to fill the canvas and never shrink a wide one to fit. No zoom, no foreshortening.
+
+The character is seen from the side and faces and looks toward the RIGHT side of the image in every pose. Poses in file order: (1) swinging a plain unbranded closed silver laptop with both hands, laptop far out in front toward the right, eyes looking right at the target; (2) pulling one arm back for a quick palm strike; (3) crouching guard, forearms raised in front of the face; (4) knocked backwards through the air, body almost horizontal, face up, head on the LEFT and feet on the RIGHT; (5) tumbling upside down through the air, limbs loose; (6) pushing up from the floor on one hand and one knee; (7) being grabbed by the collar, off balance, startled; (8) exhausted fighting stance, shoulders dropped, breathing hard, manic grin.
+
+Stylized 3D video game character, modern arcade fighting game quality, painterly semi-cartoon rendering, bold readable silhouette, slightly oversized hands, expressive face, crisp dark outlines, hand-painted fabric detail, original character design. Even neutral lighting on the body, no coloured light, no glow and no energy effects. No floor, no shadows, no soft halo or leftover background around the figure, no checkerboard pattern. Clothes and body fully opaque. No text, no letters, no logos, no watermark, no extra limbs, no extra fingers, no cropped body parts, not photorealistic, no labels, no numbers, no brand marks.
+
+Before delivering, measure every file against the size rule and redraw any pose that is off by more than 2%.
 ```
 
 ### 4.3 Expression sheet → `devin_faces.png`
