@@ -1,10 +1,12 @@
 class_name SpriteFigure extends MeshInstance3D
 ## Drawn fighter: one full-body picture per pose, moved by leaning, squashing, tumbling and after-images.
+## The drawing tables and _motion() here are Devin's. Every other fighter overrides them: see MorganFigure.
 ## Pictures share a 900x640 canvas at 215 px per metre, feet at (450, 590), facing right.
 
 const S := FighterState.S
 const DIR := "res://assets/characters/%s/"
 const PX_PER_METRE := 215.0
+const PROFILE_METRE := 260.0  ## canvas pixels for each metre of height in docs/characters: sets how tall fighters are beside each other
 const CANVAS := Vector2(900, 640)
 const FEET_Y := 590.0
 const WAIST := 0.85  ## metres; airborne fighters tumble around this point
@@ -77,6 +79,16 @@ void fragment() {
 }
 """
 
+## Where a pose wants the drawing to be. animate() eases towards it.
+class Motion:
+	var picture: StringName
+	var lean := 0.0  ## degrees around the feet, forwards is positive
+	var shift := 0.0
+	var tumble := 0.0  ## degrees, backwards is positive
+	var lift := 0.0
+	var pivot := WAIST
+	var speed := 18.0
+
 static var _shared: Shader  ## one for every drawing: browsers take long to prepare each shader
 
 var _textures: Dictionary[StringName, Texture2D] = {}
@@ -88,16 +100,14 @@ var _shift := 0.0
 var _tumble := 0.0
 var _hover := 0.0
 var _bounce := 1.0  ## 0 to 1 through the hop after hitting the floor
+var _lies_as_drawn := false  ## the fallen drawing already has its head on the side fighters fall towards
+var _softness := 1.0  ## how much of the squash on landing shows
 var _was_high := false
 var _was_down := false
 var _shader: ShaderMaterial
 var _ghost := MeshInstance3D.new()
 var _ghost_shader: ShaderMaterial
 var _ghost_life := 0.0
-
-
-static func exists_for(character: StringName) -> bool:
-	return ResourceLoader.exists(DIR % character + "idle.png")
 
 
 ## Material for any drawing that belongs to a fighter.
@@ -113,7 +123,7 @@ static func paint(art: Texture2D, alternate: bool) -> ShaderMaterial:
 
 
 func _init(character: StringName, alternate: bool) -> void:
-	for pose in DRAWN:
+	for pose in _feet():
 		_textures[pose] = load(DIR % character + pose + ".png")
 	var quad := QuadMesh.new()
 	quad.size = CANVAS / PX_PER_METRE
@@ -137,80 +147,96 @@ func corrupt(amount: float, energy: Color) -> void:
 	_shader.set_shader_parameter(&"glitch", amount)
 
 
-func animate(f: FighterState, pose: StringName, flash: float, delta: float, frozen: bool) -> void:
-	var moving := 0.0 if frozen else delta
-	_time += moving
-	var picture: StringName = BORROWED.get(pose, pose)
-	var lean := 0.0  # degrees around the feet, forwards is positive
-	var shift := 0.0
-	var tumble := 0.0  # degrees, backwards is positive
-	var lift := 0.0
-	var pivot := WAIST
-	var speed := 18.0
-	var down := pose == &"down"
+## Every drawing this fighter has, with its FOOTPRINT.
+func _feet() -> Dictionary[StringName, Vector2]:
+	return FOOTPRINT
+
+
+func _sizes() -> Dictionary[StringName, float]:
+	return RESIZE
+
+
+func draws(pose: StringName) -> bool:
+	return _textures.has(pose)
+
+
+func _motion(f: FighterState, pose: StringName, delta: float) -> Motion:
+	var m := Motion.new()
+	m.picture = BORROWED.get(pose, pose)
 	match pose:
 		&"idle":
-			lift = 0.0
-			lean = sin(_time * 3.2) * 0.4
+			m.lift = 0.0
+			m.lean = sin(_time * 3.2) * 0.4
 		&"walk_a", &"walk_b":
 			# Passing through the guard between strides doubles the number of steps shown.
 			var step := fposmod(_time * 7.5, 4.0)
-			picture = [&"walk_a", &"idle", &"walk_b", &"idle"][int(step)]
-			lift = absf(sin(step * PI / 2)) * 0.03
-			lean = 1.5 * signf(f.vel.x * f.facing)
+			m.picture = [&"walk_a", &"idle", &"walk_b", &"idle"][int(step)]
+			m.lift = absf(sin(step * PI / 2)) * 0.03
+			m.lean = 1.5 * signf(f.vel.x * f.facing)
 		&"dash":
 			if f.vel.x * f.facing < 0:
-				picture = &"jump"
-				lean = -6.0
-				lift = 0.08
+				m.picture = &"jump"
+				m.lean = -6.0
+				m.lift = 0.08
 		&"jump":
-			tumble = -clampf(f.vel.x * f.facing / 75.0, -1, 1) * (190 - f.vel.y) * 0.05
+			m.tumble = -clampf(f.vel.x * f.facing / 75.0, -1, 1) * (190 - f.vel.y) * 0.05
 		&"block", &"block_low":
-			lean = -4.0 if f.state == S.BLOCKSTUN else 0.0
-			shift = -0.06 if f.state == S.BLOCKSTUN else 0.0
+			m.lean = -4.0 if f.state == S.BLOCKSTUN else 0.0
+			m.shift = -0.06 if f.state == S.BLOCKSTUN else 0.0
 		&"hurt":
-			lean = -0.6 * minf(f.timer, 12)
-			shift = -0.006 * minf(f.timer, 12)
+			m.lean = -0.6 * minf(f.timer, 12)
+			m.shift = -0.006 * minf(f.timer, 12)
 		&"fall":
-			tumble = remap(clampf(f.vel.y, -160, 180), 180, -160, 25, 100)
-			speed = 14.0
+			m.tumble = remap(clampf(f.vel.y, -160, 180), 180, -160, 25, 100)
+			m.speed = 14.0
 	var floats := pose.begins_with("ult_") and not pose in [&"ult_open", &"ult_done"]
 	_hover = lerpf(_hover, FLOATING if floats else 0.0, 1.0 - exp(-11.0 * delta))
-	lift += _hover
+	m.lift += _hover
 	if floats:
-		speed = 30.0
+		m.speed = 30.0
 		match pose:
 			&"ult_float":
-				lift += sin(_time * 5.0) * 0.03
+				m.lift += sin(_time * 5.0) * 0.03
 			&"ult_type":
-				lift += sin(_time * 5.0) * 0.03
-				lean = 2.0 + sin(_time * 38.0) * 0.7  # hammering the keys
+				m.lift += sin(_time * 5.0) * 0.03
+				m.lean = 2.0 + sin(_time * 38.0) * 0.7  # hammering the keys
 			&"ult_windup":
-				lean = -7.0
-				shift = -0.08
+				m.lean = -7.0
+				m.shift = -0.08
 			&"ult_enter":
-				lean = 5.0
-				shift = 0.08
+				m.lean = 5.0
+				m.shift = 0.08
 			&"ult_punch":
-				lean = 9.0
-				shift = 0.18
-				speed = 60.0
+				m.lean = 9.0
+				m.shift = 0.18
+				m.speed = 60.0
 			# ult_stuck: perfectly still. That is the joke.
 	elif pose.ends_with("_wind"):
-		lean = -4.0
-		shift = -0.08
-		speed = 30.0
+		m.lean = -4.0
+		m.shift = -0.08
+		m.speed = 30.0
 	elif pose.ends_with("_hit"):
-		lean = 1.5
-		shift = 0.12
-		speed = 60.0
+		m.lean = 1.5
+		m.shift = 0.12
+		m.speed = 60.0
 		if pose == &"rising_hit":
 			var t := float(f.frame - f.attack.startup) / (f.attack.total() - f.attack.startup)
-			lift = sin(clampf(t * 1.6, 0, 1) * PI) * 0.35
+			m.lift = sin(clampf(t * 1.6, 0, 1) * PI) * 0.35
+	if pose == &"down":
+		m.lift = sin(_bounce * PI) * 0.2
+		m.tumble = (1.0 - _bounce) * 20.0
+		m.pivot = 0.25
+		m.speed = 60.0
+	return m
 
+
+func animate(f: FighterState, pose: StringName, flash: float, delta: float, frozen: bool) -> void:
+	var moving := 0.0 if frozen else delta
+	_time += moving
+	var down := pose == &"down"
 	var high := f.pos.y > 0
 	if _was_high and not high:
-		_squash = 0.1 if down else 0.05
+		_squash = (0.1 if down else 0.05) * _softness
 	if down and not _was_down:
 		_bounce = 0.0
 	elif not down:
@@ -218,12 +244,8 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 	_was_high = high
 	_was_down = down
 	_bounce = minf(_bounce + moving * 3.6, 1.0)
-	if down:
-		lift = sin(_bounce * PI) * 0.2
-		tumble = (1.0 - _bounce) * 20.0
-		pivot = 0.25
-		speed = 60.0
-
+	var m := _motion(f, pose, delta)
+	var picture := m.picture
 	if picture != _picture:
 		_leave_ghost(pose.ends_with("_hit") or pose in [&"dash", &"ult_enter", &"ult_punch"])
 		_picture = picture
@@ -231,25 +253,25 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 		if pose.ends_with("_hit"):
 			_squash = -0.02 if pose in [&"rising_hit", &"air_hit"] else 0.02
 		if down:
-			_tumble = tumble
-	var weight := 1.0 - exp(-speed * delta)
-	_lean = lerpf(_lean, lean, weight)
-	_shift = lerpf(_shift, shift, weight)
-	_tumble = lerpf(_tumble, tumble, weight)
+			_tumble = m.tumble
+	var weight := 1.0 - exp(-m.speed * delta)
+	_lean = lerpf(_lean, m.lean, weight)
+	_shift = lerpf(_shift, m.shift, weight)
+	_tumble = lerpf(_tumble, m.tumble, weight)
 	_squash = move_toward(_squash, 0.0, moving * 1.1)
 
 	# Fighters fall backwards, so the face-down drawing is mirrored to keep the head on that side.
-	var side := -f.facing if down else f.facing
+	var side := -f.facing if down and not _lies_as_drawn else f.facing
 	var tall := 1.0 - _squash + (sin(_time * 3.2) * 0.005 if pose in [&"idle", &"crouch", &"win"] else 0.0)
-	var size: float = RESIZE.get(picture, 1.0)
+	var size: float = _sizes().get(picture, 1.0)
 	scale = Vector3(side * (1.0 + _squash) * size, tall * size, 1)
 	# Tilted as a whole, never bent, so the drawing keeps its proportions.
 	var spin := deg_to_rad(_tumble) * f.facing
 	rotation.z = spin - deg_to_rad(_lean) * f.facing
-	var swing := Vector2(0, pivot) - Vector2(0, pivot).rotated(spin)
+	var swing := Vector2(0, m.pivot) - Vector2(0, m.pivot).rotated(spin)
 	# Drawn on top while attacking, without moving nearer to the camera and looking bigger.
 	sorting_offset = 1.0 if f.attack else 0.0
-	position = Vector3(_shift * f.facing + swing.x, swing.y + lift, 0.3)
+	position = Vector3(_shift * f.facing + swing.x, swing.y + m.lift, 0.3)
 	_shader.set_shader_parameter(&"flash", flash * 0.6)
 	_ghost_life = maxf(_ghost_life - moving, 0.0)
 	_ghost.visible = _ghost_life > 0.0
@@ -258,7 +280,7 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 
 ## Middle and half width of the floor under the current drawing, in metres from the fighter's position.
 func footprint() -> Vector2:
-	var feet := FOOTPRINT[_picture]
+	var feet := _feet()[_picture]
 	return Vector2(_shift * signf(scale.x) + feet.x * scale.x, feet.y * absf(scale.x))
 
 

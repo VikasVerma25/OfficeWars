@@ -14,6 +14,7 @@ hitstun = 22
 blockstun = 14
 hitstop = 9
 knockback = Vector2i(45, 0)
+hurry = 20
 
 [sub_resource type="Resource" id="Resource_m7k54"]
 script = ExtResource("1_evxo1")
@@ -31,6 +32,7 @@ hitstun = 24
 blockstun = 15
 hitstop = 11
 knockback = Vector2i(70, 0)
+hurry = 30
 
 [sub_resource type="Resource" id="Resource_htpof"]
 script = ExtResource("1_evxo1")
@@ -41,7 +43,7 @@ recovery = 20
 box = Rect2i(250, 800, 1200, 700)
 hit = SubResource("Resource_w3bio")
 lunge = 60
-cancel_into = Array[StringName]([&"ultimate", &"special"])
+cancel_into = Array[StringName]([&"ultimate", &"special_forward", &"special_down", &"special"])
 cancel_to = 20
 
 [sub_resource type="Resource" id="Resource_p3xa8"]
@@ -51,6 +53,7 @@ hitstun = 14
 blockstun = 10
 hitstop = 6
 knockback = Vector2i(40, 0)
+hurry = 10
 
 [sub_resource type="Resource" id="Resource_b5jqa"]
 script = ExtResource("1_evxo1")
@@ -60,7 +63,7 @@ active = 3
 recovery = 8
 box = Rect2i(250, 900, 850, 500)
 hit = SubResource("Resource_p3xa8")
-cancel_into = Array[StringName]([&"rising", &"heavy", &"special", &"light", &"low"])
+cancel_into = Array[StringName]([&"rising", &"heavy", &"special_forward", &"special_down", &"special", &"light", &"low"])
 cancel_to = 13
 
 [sub_resource type="Resource" id="Resource_hsj4h"]
@@ -71,6 +74,7 @@ hitstun = 14
 blockstun = 10
 hitstop = 6
 knockback = Vector2i(40, 0)
+hurry = 10
 
 [sub_resource type="Resource" id="Resource_wep08"]
 script = ExtResource("1_evxo1")
@@ -80,7 +84,7 @@ active = 3
 recovery = 9
 box = Rect2i(250, 0, 950, 450)
 hit = SubResource("Resource_hsj4h")
-cancel_into = Array[StringName]([&"rising", &"heavy", &"special", &"light", &"low"])
+cancel_into = Array[StringName]([&"rising", &"heavy", &"special_forward", &"special_down", &"special", &"light", &"low"])
 cancel_to = 14
 
 [sub_resource type="Resource" id="Resource_y4xjx"]
@@ -91,6 +95,7 @@ blockstun = 14
 hitstop = 11
 knockback = Vector2i(35, 170)
 launches = true
+hurry = 30
 
 [sub_resource type="Resource" id="Resource_2y7mk"]
 script = ExtResource("1_evxo1")
@@ -124,12 +129,13 @@ blockstun = 14
 hitstop = 7
 knockback = Vector2i(45, 0)
 status = SubResource("Resource_s7nas")
+hurry = 40
 
 [sub_resource type="Resource" id="Resource_55vjd"]
 script = ExtResource("4_vf201")
 id = &"sticky_note"
 box = Rect2i(-180, -150, 360, 300)
-spawn_offset = Vector2i(700, 1400)
+spawn_offset = Vector2i(700, 1550)
 velocity = Vector2i(110, 0)
 lifetime = 90
 hit = SubResource("Resource_x8e4s")
@@ -149,6 +155,7 @@ damage = 110
 hitstop = 8
 knockback = Vector2i(80, 130)
 launches = true
+hurry = 60
 
 [sub_resource type="Resource" id="Resource_yctbv"]
 script = ExtResource("1_evxo1")
@@ -171,16 +178,64 @@ launches = true
 [sub_resource type="Resource" id="Resource_ult"]
 script = ExtResource("1_evxo1")
 id = &"ultimate"
-startup = 8
-active = 5
-recovery = 46
-box = Rect2i(200, 0, 1400, 1800)
+startup = 14
+active = 10
+recovery = 42
+box = Rect2i(200, 0, 3000, 1300)
 hit = SubResource("Resource_ulthit")
 title = "QUARTERLY REVIEW APOCALYPSE"
 cost = 3000
 freeze = 45
 cinematic = 140
 beats = Array[Vector2i]([Vector2i(20, 25), Vector2i(40, 25), Vector2i(60, 25), Vector2i(80, 25)])
+
+[sub_resource type="Resource" id="Resource_stamp"]
+script = ExtResource("2_xr4ap")
+damage = 24
+hitstun = 26
+blockstun = 12
+hitstop = 5
+knockback = Vector2i(25, 0)
+hurry = 20
+
+[sub_resource type="Resource" id="Resource_barrage"]
+script = ExtResource("1_evxo1")
+id = &"special_forward"
+startup = 12
+active = 30
+recovery = 24
+rehit = 6
+box = Rect2i(150, 300, 1250, 1000)
+hit = SubResource("Resource_stamp")
+lunge = 105
+
+[sub_resource type="Resource" id="Resource_booked"]
+script = ExtResource("2_xr4ap")
+damage = 40
+hitstun = 34
+blockstun = 16
+hitstop = 8
+knockback = Vector2i(40, 0)
+hurry = 30
+
+[sub_resource type="Resource" id="Resource_invite"]
+script = ExtResource("4_vf201")
+id = &"invite"
+box = Rect2i(-200, -200, 400, 400)
+spawn_offset = Vector2i(1000, 700)
+count = 3
+spacing = Vector2i(750, 350)
+arm_frames = 24
+lifetime = 260
+hit = SubResource("Resource_booked")
+
+[sub_resource type="Resource" id="Resource_overload"]
+script = ExtResource("1_evxo1")
+id = &"special_down"
+startup = 18
+active = 2
+recovery = 24
+projectile = SubResource("Resource_invite")
 
 [resource]
 script = ExtResource("5_ci30o")
@@ -201,6 +256,8 @@ attacks = Dictionary[StringName, ExtResource("1_evxo1")]({
 &"low": SubResource("Resource_wep08"),
 &"rising": SubResource("Resource_2y7mk"),
 &"special": SubResource("Resource_t8v2g"),
+&"special_down": SubResource("Resource_overload"),
+&"special_forward": SubResource("Resource_barrage"),
 &"throw": SubResource("Resource_yctbv"),
 &"ultimate": SubResource("Resource_ult")
 })

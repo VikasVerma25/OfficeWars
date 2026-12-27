@@ -137,6 +137,10 @@ func back_bit() -> int:
 	return LEFT if facing > 0 else RIGHT
 
 
+func forward_bit() -> int:
+	return RIGHT if facing > 0 else LEFT
+
+
 func blocks(height: HitData.Height) -> bool:
 	if not holding_back() or not state in [S.IDLE, S.WALK, S.CROUCH, S.BLOCK, S.BLOCKSTUN]:
 		return false

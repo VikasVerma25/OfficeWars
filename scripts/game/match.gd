@@ -13,6 +13,7 @@ DASH   double-tap a direction, or Shift
 LIGHT   J or Z          HEAVY   K or X          SPECIAL   L or C          THROW   J+K
 ULTIMATE   U or V, when all three POWER bars are full. Hitting, blocking and getting hit fill them.
 Combo: light, light, heavy, special or ultimate.     S + heavy launches.     Throws beat guarding.
+MORGAN   toward + special: clipboard barrage          S + special: three meeting invites
 GAMEPAD   X light   Y heavy   B special   A jump   RB dash   LB throw   RT ultimate"""
 
 ## What the last blow of each ultimate announces.
@@ -24,6 +25,7 @@ var sim: CombatSim
 var screen := Screen.TITLE
 var training := false
 var player_is_dev := true
+var second_rival := false  ## the other choice of opponent for the chosen fighter
 var level := 1
 var dummy := 0
 
@@ -50,14 +52,7 @@ func _new_match() -> void:
 	for v in _views:
 		v.queue_free()
 	_views.clear()
-	# Night-Shift Devin is a permanent rival with Devin's moves in red and gold.
-	# shortcut: always faced when playing Devin, until Morgan has drawings; then offer a choice of rival.
-	var rival: CharacterData = load(DEV)
-	if player_is_dev:
-		rival = rival.duplicate()
-		rival.display_name = "NIGHT-SHIFT DEVIN"
-		rival.alternate = true
-	sim = CombatSim.new(load(DEV if player_is_dev else PM), rival)
+	sim = CombatSim.new(load(DEV if player_is_dev else PM), _rival())
 	_cpu = CpuPlayer.new(1, level, randi())
 	for f in sim.fighters:
 		var v := FighterView.new()
@@ -66,9 +61,21 @@ func _new_match() -> void:
 		_views.append(v)
 
 
+## Playing Devin: Night-Shift Devin, or Morgan. Playing Morgan: Devin, or Night-Shift Devin.
+func _rival() -> CharacterData:
+	if player_is_dev and second_rival:
+		return load(PM)
+	var rival: CharacterData = load(DEV)
+	if player_is_dev or second_rival:
+		rival = rival.duplicate()
+		rival.display_name = "NIGHT-SHIFT DEVIN"
+		rival.alternate = true
+	return rival
+
+
 func _show_title() -> void:
 	screen = Screen.TITLE
-	_hud.title(player_is_dev, CpuPlayer.LEVELS[level].name)
+	_hud.title(player_is_dev, CpuPlayer.LEVELS[level].name, _rival().display_name)
 	if _clocked_in:
 		_stage.music(&"title")
 	else:
@@ -146,6 +153,8 @@ func _menu_key(event: InputEvent) -> Key:
 	if event is InputEventJoypadButton and event.pressed:
 		if event.button_index == JOY_BUTTON_START:
 			return KEY_P if screen == Screen.FIGHT and sim.phase != CombatSim.Phase.MATCH_END else KEY_ENTER
+		if screen == Screen.TITLE and event.button_index == JOY_BUTTON_Y:
+			return KEY_R
 		if screen != Screen.FIGHT:
 			return {JOY_BUTTON_A: KEY_ENTER, JOY_BUTTON_DPAD_LEFT: KEY_LEFT, JOY_BUTTON_DPAD_RIGHT: KEY_RIGHT,
 				JOY_BUTTON_DPAD_UP: KEY_UP, JOY_BUTTON_DPAD_DOWN: KEY_DOWN}.get(event.button_index, KEY_NONE)
@@ -162,6 +171,8 @@ func _title_key(key: Key) -> void:
 			level = mini(level + 1, CpuPlayer.LEVELS.size() - 1)
 		KEY_DOWN, KEY_S:
 			level = maxi(level - 1, 0)
+		KEY_R:
+			second_rival = not second_rival
 		KEY_ENTER, KEY_SPACE:
 			_start(false)
 			return
@@ -264,7 +275,7 @@ func _on_event(e: Dictionary) -> void:
 			_stage.play(&"ult_beam", randf_range(0.95, 1.1))
 			_stage.shake(0.2)
 			if sim.fighters[1 - i].data.id != &"developer":  # Devin's scene draws its own impacts
-				_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]), 1.1)
+				_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]), 1.1, sim.fighters[1 - i].data.id)
 		&"ultimate_end":
 			_hud.whiteout()
 			_stage.play(&"ult_end")
@@ -282,7 +293,8 @@ func _on_event(e: Dictionary) -> void:
 			_hud.combo(1 - i, e.combo)
 			_stage.play(&"hit_heavy" if e.heavy else &"hit_light", randf_range(0.93, 1.07))
 			var unleashed := sim.fighters[1 - i].attack and sim.fighters[1 - i].attack.id == &"ultimate"
-			_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]) if unleashed else Color(1, 0.75, 0.25), 1.6 if e.heavy else 1.0)
+			_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]) if unleashed else Color(1, 0.75, 0.25),
+					1.6 if e.heavy else 1.0, sim.fighters[1 - i].data.id)
 			_stage.shake(0.32 if e.heavy else 0.16)
 		&"block":
 			_stage.play(&"block", randf_range(0.95, 1.05))
@@ -296,6 +308,8 @@ func _on_event(e: Dictionary) -> void:
 			_stage.play(&"place")
 		&"status_applied":
 			_stage.play(&"attach")
+		&"status_hurried":
+			_stage.play(&"tick", 1.5)
 		&"status_cleared":
 			_stage.play(&"cleared")
 			_hud.announce("DELIVERED ON TIME", 0.8, Color(0.5, 1, 0.6))

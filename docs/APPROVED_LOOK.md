@@ -7,6 +7,7 @@ Approved on 27 December 2026. Keep all of this in later work. `tests/test_look.g
 - Fighters are the drawings themselves (`SpriteFigure`).
 - **A drawing is never bent or stretched.** It tilts as a whole from the feet. Squash stays within about 10%.
 - **Size stays constant.** The head is the same size in every drawing (`RESIZE`), attackers don't step towards the camera, and the camera holds still until fighters are far apart.
+- **Each fighter has a personal height** and keeps it in every pose, within 5%: see "One size" in [characters/README.md](characters/README.md).
 - Bodies are solid: no see-through clothes left over from cutting out the background.
 
 ## Movement
@@ -48,7 +49,7 @@ Approved on 27 December 2026. New artwork follows [HUD_ASSETS.md](HUD_ASSETS.md)
 
 ## Ultimates
 
-Production Deployment was approved on 27 December 2026. Morgan's waits for Morgan's drawings.
+Production Deployment was approved on 27 December 2026. So was Morgan's Quarterly Review Apocalypse (`QuarterlyReview`).
 
 - The camera pushes in on the attacker while the fight holds still. This is the one exception to the steady camera.
 - **Production Deployment** (`ProductionDeployment`): a close-up of the eyes, Devin floats and types, the wave drags the fight into a broken world, everything stops at 99% while the camera leans in, then a punch forces it to 100% and the blast brings the arena back. The glitch effect appears only here: rows of the opponent slip and bands of energy run up the body. No black and magenta checkers: the owner rejected them.
@@ -57,7 +58,7 @@ Production Deployment was approved on 27 December 2026. Morgan's waits for Morga
 
 ## Every character is one of a kind
 
-Each fighter needs their own movement, abilities, actions, power and attitude. The rules above about size, stretching and solid bodies apply to everyone; **the movement table describes Devin only** and must not be copied to others. See [characters/README.md](characters/README.md).
+Each fighter needs their own movement, abilities, actions, power and attitude. The rules above about size, stretching and solid bodies apply to everyone; **the movement table describes Devin only** and must not be copied to others. Morgan moves in `MorganFigure`, checked by the `_morgan` tests; approved on 27 December 2026. See [characters/README.md](characters/README.md).
 
 ## Blue and red Devin
 

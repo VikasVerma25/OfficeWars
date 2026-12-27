@@ -237,9 +237,25 @@ Nobody may be a repaint of somebody else. Each fighter needs their own stance, w
 for k in range(len(BODY['devin']['game'])):
     g+=f"| **{BODY['devin']['game'][k][0]}** | "+" | ".join(BODY[c['id']]['game'][k][1] for c in C)+" |\n"
 g+="""
+## One size
+
+**A fighter is the same size in every drawing, whatever they are doing.** Each has a personal height, which also decides how tall they look beside the others: 260 canvas pixels for every metre.
+
+| Fighter | Height | On the canvas, sole to hair, standing up |
+|---|---|---|
+"""
+g+="".join(f"| {c['name']} | {c['stats'][3]} | {round(float(c['stats'][3].split()[0])*260)} px |\n" for c in C)
+g+="""
+Devin is approved as drawn: 458 px, because of the bun.
+
+- Measure **every drawing on its own**, never one for the whole sheet: drawings on one sheet differed by up to 35%.
+- Standing: from the soles to the top of the hair, ignoring raised hands. Lying down: along the floor. Both stay within 5% of the personal height.
+- Bent, kneeling or in the air: compare the head with the head in the guard.
+- Corrections go in the fighter's tool (`FIT` in `art_source/tools/morgan.py`), and a test in `tests/test_look.gd` measures the finished pictures.
+
 ## Order of work
 
-Devin is in the game and approved. **Morgan is next.**
+Devin and Morgan are in the game and approved. **Polly is next.**
 
 1. **Master figure (4.1).** Regenerate until the face, outfit and hands are right.
 2. **`move`, `react`, `strikes_1` and `strikes_2`** (4.2). With these four I can put the fighter in the game.

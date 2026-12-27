@@ -29,7 +29,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement, _shadows, _office,
-			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate]:
+			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate,
+			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _rivals]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -44,8 +45,8 @@ func check(ok: bool, message: String) -> void:
 
 
 ## A fresh training fight between blue and red Devin.
-func fight(gap := 1000) -> void:
-	game.player_is_dev = true
+func fight(gap := 1000, as_dev := true) -> void:
+	game.player_is_dev = as_dev
 	game._start(true)
 	play(130)
 	game.sim.fighters[0].pos.x = -gap / 2
@@ -81,7 +82,7 @@ func figure(i: int) -> SpriteFigure:
 
 ## Checked on every frame of every test: no stretching, no growing, no stepping towards the camera.
 func _keeps_proportions(s: SpriteFigure) -> void:
-	var size: float = SpriteFigure.RESIZE.get(s._picture, 1.0)
+	var size: float = s._sizes().get(s._picture, 1.0)
 	var wide := absf(s.scale.x) / size
 	var tall := s.scale.y / size
 	if absf(wide - 1) > 0.11 or absf(tall - 1) > 0.11:
@@ -480,3 +481,159 @@ func _portraits() -> void:
 		play(1, F.DOWN | F.HEAVY if t < 2 else 0)
 		seen.append_array([face.call(0), face.call(1)])
 	check("face_angry.png" in seen and "face_shocked.png" in seen, "portraits don't react to the fight")
+
+
+# --- Morgan: a different body, with none of Devin's motion ------------------
+
+func _morgan_drawings() -> void:
+	fight(1000, false)
+	check(figure(0) is MorganFigure and not figure(1) is MorganFigure, "Morgan shares Devin's figure")
+	for pose: StringName in FighterView.POSES + [&"special_forward_wind", &"special_forward_hit", &"special_down_wind", &"special_down_hit"]:
+		if not pose.begins_with("ultimate"):  # QuarterlyReview picks those
+			check(figure(0).draws(pose), "Morgan has no drawing for %s" % pose)
+	for picture: StringName in MorganFigure.FEET:
+		check(figure(0)._textures[picture] != null, "%s.png is missing" % picture)
+	var tall := func(file: String) -> float:
+		var image := Image.load_from_file(ProjectSettings.globalize_path("res://assets/characters/" + file))
+		return float(image.get_used_rect().size.y) / image.get_height()
+	var taller: float = tall.call("project_manager/idle.png") / tall.call("developer/ult_done.png")
+	check(taller > 1.0 and taller < 1.08, "Morgan is %.2f times as tall as Devin standing up" % taller)
+
+
+## The size rule: whatever Morgan does, sole to hair is always the same. Lying down, it is measured along the floor.
+func _morgan_keeps_one_size() -> void:
+	var standing: Array[StringName] = [&"idle", &"walk_a", &"walk_pass", &"walk_b", &"jump", &"dash", &"back_dash", &"block", &"hurt",
+		&"light_wind", &"light_hit", &"light_end", &"low_wind", &"low_hit", &"low_end", &"rising_hit", &"rising_end", &"throw_wind", &"throw_end",
+		&"special_wind", &"special_down_wind", &"special_down_hit", &"ult_glasses", &"ult_raise", &"ult_sky", &"intro", &"win"]
+	for picture: StringName in standing + [&"down", &"lose"]:
+		var image := Image.load_from_file(ProjectSettings.globalize_path("res://assets/characters/project_manager/%s.png" % picture))
+		var size := float(image.get_used_rect().size.x)
+		if picture in standing:
+			size = SpriteFigure.FEET_Y - _hair(image)
+		check(absf(size / MorganFigure.HEIGHT - 1) < 0.05, "%s is %.0f pixels tall, Morgan is %.0f" % [picture, size, MorganFigure.HEIGHT])
+	# Bent and airborne poses have no full height to measure. These were matched to the guard's head.
+	var bent := {&"crouch": 366, &"block_low": 331, &"get_up": 374, &"tired": 454, &"hurt_body": 423, &"fall": 266,
+		&"heavy_wind": 428, &"heavy_hit": 401, &"heavy_end": 388, &"rising_wind": 376, &"air_wind": 426, &"air_hit": 294,
+		&"air_end": 299, &"throw_hit": 398, &"special_hit": 444, &"special_forward_wind": 432, &"special_forward_hit": 376, &"ult_point": 364,
+		&"taunt": 450}
+	for picture: StringName in bent:
+		var image := Image.load_from_file(ProjectSettings.globalize_path("res://assets/characters/project_manager/%s.png" % picture))
+		check(absf(image.get_used_rect().size.y / float(bent[picture]) - 1) < 0.02, "%s changed size" % picture)
+	for picture: StringName in MorganFigure.FEET:
+		check(picture in standing or bent.has(picture) or picture in [&"down", &"lose"], "nobody measured %s" % picture)
+
+
+## Topmost row with hair in it, so that raised hands don't count.
+func _hair(image: Image) -> int:
+	for y in image.get_height():
+		var brown := 0
+		for x in range(330, 600):
+			var c := image.get_pixel(x, y)
+			brown += int(c.a > 0.8 and c.r < 0.5 and c.r > c.b * 1.15 and c.g > c.r * 0.5)
+		if brown >= 5:
+			return y
+	return image.get_height()
+
+
+func _morgan_moves() -> void:
+	var moves := {
+		&"light": [F.LIGHT, [&"light_wind", &"light_hit", &"light_end", &"idle"]],
+		&"heavy": [F.HEAVY, [&"heavy_wind", &"heavy_hit", &"heavy_end", &"idle"]],
+		&"low": [F.DOWN | F.LIGHT, [&"low_wind", &"low_hit", &"low_end", &"idle"]],
+		&"rising": [F.DOWN | F.HEAVY, [&"rising_wind", &"rising_hit", &"rising_end", &"idle"]],
+		&"throw": [F.LIGHT | F.HEAVY, [&"throw_wind", &"throw_hit", &"throw_end", &"idle"]],
+		&"special": [F.SPECIAL, [&"special_wind", &"special_hit", &"idle"]],
+		&"special_forward": [F.SPECIAL | F.RIGHT, [&"special_forward_wind", &"special_forward_hit", &"special_forward_wind", &"special_forward_hit", &"idle"]],
+		&"special_down": [F.SPECIAL | F.DOWN, [&"special_down_wind", &"special_down_hit", &"idle"]],
+	}
+	for id: StringName in moves:
+		fight(1000, false)
+		check(in_order(play(140, moves[id][0]), moves[id][1]), "Morgan's %s doesn't show %s" % [id, moves[id][1]])
+	fight(3400, false)
+	check(in_order(play(110, F.RIGHT, 0, 110), [&"walk_a", &"walk_pass", &"walk_b"]), "Morgan doesn't stride heel to toe")
+	fight(3000, false)
+	check(shows(play(12, F.DASH), &"dash"), "no glide forward")
+	fight(3000, false)
+	check(shows(play(12, F.DASH | F.LEFT), &"back_dash"), "no polite step back")
+	fight(3000, false)
+	check(shows(play(300), &"light_end"), "Morgan never checks the watch")
+
+
+func _morgan_stays_upright() -> void:
+	fight(3400, false)
+	for bits: int in [F.RIGHT, F.UP, F.DASH]:
+		var seen := play(60, bits, 0, 30)
+		check(most(seen, func(l: Look) -> float: return absf(l.tilt)) < 0.5 and most(seen, func(l: Look) -> float: return l.lift) < 0.01,
+				"Morgan bobs or leans while moving (input %d)" % bits)
+	fight(1000, false)
+	game.sim._start_attack(1, &"light")
+	var seen := play(60)
+	var back := most(seen, func(l: Look) -> float: return l.tilt)
+	check(back >= 3.0 and back <= 6.0, "Morgan leans back %.1f degrees when hit" % back)
+	check(absf(seen[-1].tilt) < 0.5, "Morgan doesn't straighten up")
+
+
+func _morgan_falls_like_a_plank() -> void:
+	fight(1000, false)
+	game.sim._start_attack(1, &"rising")
+	var seen := play(170)
+	check(in_order(seen, [&"fall", &"down", &"get_up", &"idle"]), "Morgan doesn't fall, lie and straighten the tie")
+	check(most(seen, func(l: Look) -> float: return absf(l.tilt)) < 15.0, "Morgan tumbles like Devin")
+	var floored := seen.filter(func(l: Look) -> bool: return l.picture == &"down")
+	check(most(floored, func(l: Look) -> float: return absf(l.lift)) < 0.1, "Morgan bounces")
+	fight(1000, false)
+	game.sim.fighters[0].health = 5
+	game.sim._start_attack(1, &"heavy")
+	check(shows(play(150), &"lose"), "a beaten Morgan doesn't check the watch")
+
+
+func _morgan_effects() -> void:
+	fight(1000, false)
+	var stage: StageView = game._stage
+	var pages := false
+	var clock := false
+	for t in 25:
+		play(1, F.HEAVY if t < 2 else 0)
+		pages = pages or figure(0)._pages.any(func(p: MorganFigure.Page) -> bool: return p.node.visible)
+		for s in stage._sparks:
+			clock = clock or not s.get_child(0).visible
+	check(pages, "no calendar pages behind Morgan's attack")
+	check(clock, "Morgan's hits don't show the clock")
+	fight(5000, false)
+	play(60, F.SPECIAL | F.DOWN)
+	check(stage._shots.filter(func(n: Node3D) -> bool: return n != null).size() == 3, "three invites aren't on screen")
+	fight(1000, false)
+	game.sim.fighters[0].health = 200
+	play(1)
+	check(game._hud._portraits[0].texture.resource_path.get_file() == "face_fake_smile.png", "Morgan doesn't smile wider near defeat")
+
+
+func _morgan_ultimate() -> void:
+	fight(1000, false)
+	game.sim._start_attack(0, &"ultimate")
+	var review: QuarterlyReview = game._stage._ultimate.review
+	var seen: Array[Look] = []
+	var most_columns := 0
+	var parts := {}
+	for t in 330:
+		seen.append_array(play(1))
+		most_columns = maxi(most_columns, review._columns.filter(func(c: MeshInstance3D) -> bool: return c.visible).size())
+		if review._world.visible:
+			parts.boardroom = true
+		if review._arrow.visible and review._arrow.position.y < game._stage._look.y + game._stage._distance * 0.36:
+			parts.arrow = true  # and most of it is on screen
+		if game._hud._cutin.visible and game._hud._scene.visible:
+			parts.eyes = true
+	check(in_order(seen, [&"ult_glasses", &"ult_raise", &"ult_sky", &"ult_point", &"throw_end", &"idle"]), "the review is acted out wrongly")
+	check(most_columns == 5, "only %d of 5 columns rose" % most_columns)
+	for part: String in ["boardroom", "arrow", "eyes"]:
+		check(parts.has(part), "Morgan's ultimate: no %s" % part)
+	check(not review._world.visible and game._stage._mood.length() < 0.05, "the office doesn't return after the review")
+
+
+func _rivals() -> void:
+	for row: Array in [[true, false, "NIGHT-SHIFT DEVIN"], [true, true, "MORGAN GANTT"], [false, false, "DEVIN NULL"], [false, true, "NIGHT-SHIFT DEVIN"]]:
+		game.second_rival = row[1]
+		fight(1000, row[0])
+		check(game.sim.fighters[1].data.display_name == row[2], "wrong rival: %s" % [row])
+	game.second_rival = false

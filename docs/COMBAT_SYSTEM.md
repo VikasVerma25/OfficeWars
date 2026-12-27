@@ -88,10 +88,10 @@ The classes in `scripts/combat/` are the reference:
 
 | Class | Holds |
 |---|---|
-| `CharacterData` | Health, movement, hurtboxes, and attacks by slot: `light`, `heavy`, `low`, `rising`, `air`, `throw`, `special` |
-| `AttackData` | Startup, active, recovery, hitbox, lunge, cancel list, and a hit and/or a projectile |
-| `HitData` | Height, damage, stun, hit-stop, knockback, launch, status applied. Shared by strikes, throws, projectiles and expiring statuses |
-| `ProjectileData` | Box, speed, arming time, lifetime, hit. A trap is a projectile with no speed |
+| `CharacterData` | Health, movement, hurtboxes, and attacks by slot: `light`, `heavy`, `low`, `rising`, `air`, `throw`, `special`, and optionally `special_forward` and `special_down` (without them, every direction gives `special`) |
+| `AttackData` | Startup, active, recovery, hitbox, lunge, cancel list, `rehit` for moves that strike several times, and a hit and/or a projectile |
+| `HitData` | Height, damage, stun, hit-stop, knockback, launch, status applied, and `hurry`: frames taken off a countdown the victim already carries. Shared by strikes, throws, projectiles and expiring statuses |
+| `ProjectileData` | Box, speed, arming time, lifetime, hit. A trap is a projectile with no speed. `count` and `spacing` place several at once |
 | `StatusData` | Duration, whether landing a hit clears it, and the hit delivered on expiry |
 
 Matchup rows and general effect operations are added in Stage 2, when a move first needs them.
@@ -105,6 +105,7 @@ Views look up poses, sounds and projectile pictures by id. A missing one logs an
 | `deadline_notice` | Spawns the `sticky_note` projectile |
 | `sticky_note` hit | `APPLY_STATUS deadline` |
 | `deadline` status | 240 frames, one stack, cleared when the holder lands a hit, 120 damage on expiry |
+| `hurry` on every PM attack | A clean hit takes 10 to 60 frames off the countdown. At zero it goes off |
 | PM vs Developer row (Stage 2) | Adds a longer stun when it expires |
 
 If a signature mechanic fits badly as data (HR reading move history is a likely case), it gets a small named function rather than a scripting language hidden inside data.

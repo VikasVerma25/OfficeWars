@@ -1,6 +1,6 @@
 # OfficeWars
 
-A corporate 2D fighting game with hand-drawn style fighters, made in Godot 4.8. Current state: one player against the CPU. Devin is finished; Morgan is still a placeholder figure.
+A corporate 2D fighting game with hand-drawn style fighters, made in Godot 4.8. Current state: one player against the CPU. Devin and Morgan are playable, each with their own drawings, movement, powers and ultimate. On the title screen, R changes your rival.
 
 ## Play
 

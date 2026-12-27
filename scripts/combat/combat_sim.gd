@@ -210,7 +210,7 @@ func _act(i: int) -> void:
 	if phase != Phase.FIGHT:
 		return
 
-	for id: StringName in [&"ultimate", &"throw", &"special", &"rising", &"heavy", &"low", &"light"]:
+	for id: StringName in [&"ultimate", &"throw", &"special_down", &"special_forward", &"special", &"rising", &"heavy", &"low", &"light"]:
 		if _wants(f, id):
 			_start_attack(i, id)
 			return
@@ -242,6 +242,8 @@ func _wants(f: FighterState, id: StringName) -> bool:
 		&"ultimate": return f.buffered(FighterState.ULTIMATE) and f.data.attacks.has(id) and f.meter >= f.data.attacks[id].cost
 		&"throw": return f.pressed_both(THROW_INPUT) and (f.buffered(FighterState.LIGHT) or f.buffered(FighterState.HEAVY))
 		&"special": return f.buffered(FighterState.SPECIAL)
+		&"special_down": return f.buffered(FighterState.SPECIAL) and down and f.data.attacks.has(id)
+		&"special_forward": return f.buffered(FighterState.SPECIAL) and f.held & f.forward_bit() and f.data.attacks.has(id)
 		&"heavy": return f.buffered(FighterState.HEAVY) and not down
 		&"rising": return f.buffered(FighterState.HEAVY) and down
 		&"light": return f.buffered(FighterState.LIGHT) and not down
@@ -264,7 +266,7 @@ func _start_attack(i: int, id: StringName, cancelling := false) -> void:
 		f.meter -= f.attack.cost
 		f.invulnerable = f.attack.startup + f.attack.active
 		hitstop = maxi(hitstop, f.attack.freeze)
-	elif id == &"special":
+	elif id.begins_with("special"):
 		f.used[FighterState.SPECIAL] = true
 	else:
 		f.used[FighterState.LIGHT] = true
@@ -283,10 +285,12 @@ func _advance_attack(i: int) -> void:
 				return
 	# Two buttons rarely land on the same frame, so a fresh strike can still become a throw.
 	if f.pos.y == 0 and not f.contact and f.frame < THROW_INPUT and not f.attack.is_throw() \
-			and not f.attack.id in [&"special", &"ultimate"] and f.pressed_both(THROW_INPUT):
+			and f.attack.id != &"ultimate" and not f.attack.id.begins_with("special") and f.pressed_both(THROW_INPUT):
 		_start_attack(i, &"throw")
 		return
 	f.frame += 1
+	if f.attack.rehit and f.is_active() and (f.frame - f.attack.startup) % f.attack.rehit == 0:
+		f.contact = false
 	if f.frame == f.attack.startup and f.attack.projectile:
 		_spawn(i, f.attack.projectile)
 	if f.frame >= f.attack.total():
@@ -363,13 +367,15 @@ func _land(i: int) -> void:
 func _spawn(i: int, data: ProjectileData) -> void:
 	projectiles = projectiles.filter(func(p: Projectile) -> bool: return p.owner != i)
 	var f := fighters[i]
-	var p := Projectile.new()
-	p.data = data
-	p.owner = i
-	p.facing = f.facing
-	p.pos = f.pos + Vector2i(data.spawn_offset.x * f.facing, data.spawn_offset.y)
-	projectiles.append(p)
-	_emit(&"spawn", i, {id = data.id, pos = p.pos})
+	for n in data.count:
+		var p := Projectile.new()
+		p.data = data
+		p.owner = i
+		p.facing = f.facing
+		var at := data.spawn_offset + data.spacing * n
+		p.pos = f.pos + Vector2i(at.x * f.facing, at.y)
+		projectiles.append(p)
+	_emit(&"spawn", i, {id = data.id, pos = projectiles[-1].pos})
 
 
 func _step_projectiles() -> void:
@@ -470,6 +476,9 @@ func _hurt(i: int, hit: HitData, dir: int, scaled: bool) -> void:
 	if not (foe.attack and foe.attack.id == &"ultimate"):
 		foe.gain(damage * METER_DEALT)
 	f.combo += 1
+	if hit.hurry and f.status:
+		f.status_left = maxi(f.status_left - hit.hurry, 1)
+		_emit(&"status_hurried", i)
 	f.attack = null
 	if hit.launches or f.pos.y > 0 or f.health == 0:
 		f.state = S.LAUNCHED

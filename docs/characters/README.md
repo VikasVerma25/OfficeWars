@@ -27,9 +27,29 @@ Nobody may be a repaint of somebody else. Each fighter needs their own stance, w
 | **Power** | The deadline countdown: every move should threaten or shorten it | Bugs on the floor and a deployment that stalls at 99% | Punishes repetition: the more a move is used, the more she has on file | Files moves she has seen; filed moves are weaker against her | Spends and steals power bars like money | A visible list of random tasks |
 | **Attitude** | Smiles wider as health drops | Tired until it gets dangerous, then delighted | Politer the angrier she gets | More delighted the more goes wrong | Laughs at damage until he is losing | Happier the worse it goes |
 
+## One size
+
+**A fighter is the same size in every drawing, whatever they are doing.** Each has a personal height, which also decides how tall they look beside the others: 260 canvas pixels for every metre.
+
+| Fighter | Height | On the canvas, sole to hair, standing up |
+|---|---|---|
+| Morgan Gantt | 1.80 m | 468 px |
+| Devin Null | 1.72 m | 447 px |
+| Polly Cee | 1.78 m | 463 px |
+| Regina Ression | 1.68 m | 437 px |
+| Rex Structure | 2.05 m | 533 px |
+| Toby Hired | 1.70 m | 442 px |
+
+Devin is approved as drawn: 458 px, because of the bun.
+
+- Measure **every drawing on its own**, never one for the whole sheet: drawings on one sheet differed by up to 35%.
+- Standing: from the soles to the top of the hair, ignoring raised hands. Lying down: along the floor. Both stay within 5% of the personal height.
+- Bent, kneeling or in the air: compare the head with the head in the guard.
+- Corrections go in the fighter's tool (`FIT` in `art_source/tools/morgan.py`), and a test in `tests/test_look.gd` measures the finished pictures.
+
 ## Order of work
 
-Devin is in the game and approved. **Morgan is next.**
+Devin and Morgan are in the game and approved. **Polly is next.**
 
 1. **Master figure (4.1).** Regenerate until the face, outfit and hands are right.
 2. **`move`, `react`, `strikes_1` and `strikes_2`** (4.2). With these four I can put the fighter in the game.

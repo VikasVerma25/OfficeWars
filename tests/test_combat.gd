@@ -10,7 +10,7 @@ var failures := 0
 
 
 func _init() -> void:
-	for test: Callable in [_data, _advantage, _combo, _guard, _chain, _highlow, _throws, _deadline, _trap, _meter, _ultimate, _rounds, _after_the_round, _walls, _determinism, _mirror, _no_infinites]:
+	for test: Callable in [_data, _advantage, _combo, _guard, _chain, _highlow, _throws, _deadline, _hurry, _barrage, _invites, _trap, _meter, _ultimate, _rounds, _after_the_round, _walls, _determinism, _mirror, _no_infinites]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -171,6 +171,58 @@ func _deadline() -> void:
 	check(not &"status_cleared" in run(sim, 20, F.LEFT), "a blocked hit should not clear it")
 
 
+## Morgan 900 mm from Devin, who has a full deadline running.
+func overdue() -> CombatSim:
+	var sim := fight(900)
+	sim.fighters[1].status = pm.attacks[&"special"].projectile.hit.status
+	sim.fighters[1].status_left = 240
+	return sim
+
+
+func _hurry() -> void:
+	for id: StringName in pm.attacks:
+		var a := pm.attacks[id]
+		var hit := a.hit if a.hit else a.projectile.hit
+		check(hit.hurry > 0 or id == &"ultimate", "Morgan's %s ignores the deadline" % id)
+	var idle := overdue()
+	run(idle, 20)
+	var sim := overdue()
+	sim.step(F.HEAVY, 0)
+	run(sim, 19 + 11)  # 11 frames of hit-stop
+	check(idle.fighters[1].status_left - sim.fighters[1].status_left == 30, "a heavy should take 30 frames off the deadline")
+	sim = overdue()
+	sim.fighters[1].status_left = 25
+	sim.step(F.HEAVY, 0)
+	check(&"status_expired" in run(sim, 30), "hurrying past zero should set the deadline off")
+	sim = overdue()
+	sim.step(F.HEAVY, F.RIGHT)
+	check(not &"status_hurried" in run(sim, 30, 0, F.RIGHT), "a blocked hit should not hurry the deadline")
+
+
+func _barrage() -> void:
+	var sim := overdue()
+	sim.step(F.SPECIAL | F.RIGHT, 0)
+	var seen := run(sim, 110)
+	check(seen.count(&"hit") == 5 and seen.count(&"status_hurried") == 5, "the barrage should land five times: %s" % [seen])
+	sim = fight(900)
+	sim.step(F.SPECIAL | F.RIGHT, F.RIGHT)
+	seen = run(sim, 110, 0, F.RIGHT)
+	check(seen.count(&"block") == 5 and not &"hit" in seen, "holding guard should stop the whole barrage: %s" % [seen])
+	sim = fight(3000, dev)
+	sim.step(F.SPECIAL | F.RIGHT, 0)
+	check(sim.fighters[0].attack.id == &"special", "Devin keeps one special in every direction")
+
+
+func _invites() -> void:
+	var sim := fight(5000)
+	sim.step(F.SPECIAL | F.DOWN, 0)
+	run(sim, 60)
+	check(sim.projectiles.size() == 3, "three invites should hang in the air")
+	check(&"hit" in run(sim, 80, 0, F.LEFT) and sim.projectiles.size() == 2, "walking into an invite should cost one")
+	run(sim, 260)
+	check(sim.projectiles.is_empty(), "invites should expire")
+
+
 func _trap() -> void:
 	var sim := fight(3000)
 	sim.step(0, F.SPECIAL)
@@ -226,6 +278,18 @@ func _ultimate() -> void:
 	sim.fighters[1].status_left = 200
 	seen = run(sim, 280)
 	check(&"status_expired" in seen and sim.fighters[1].health == 1000 - 310 - 120, "the review should set off the deadline")
+	check(&"ultimate_hit" in run(ultimate(pm, 3300), 100), "the review should reach as far as a deployment")
+	sim = ultimate(pm, 3000, F.RIGHT)
+	check(&"block" in run(sim, 100, 0, F.RIGHT), "guarding should stop the review")
+	sim = ultimate(pm, 3000)
+	run(sim, 44)
+	check(not &"ultimate_hit" in run(sim, 40, 0, F.UP), "jumping should avoid the review")
+	sim = fight(1000, pm)
+	sim.fighters[0].meter = F.METER_MAX
+	sim.step(F.HEAVY, 0)
+	run(sim, 14)
+	sim.step(F.ULTIMATE, 0)
+	check(&"ultimate_hit" in run(sim, 90, 0, F.RIGHT), "Morgan's heavy into ultimate should be a true combo")
 	# Confirmed from a heavy hit, the main way to land it.
 	sim = fight(1000, dev)
 	sim.fighters[0].meter = F.METER_MAX

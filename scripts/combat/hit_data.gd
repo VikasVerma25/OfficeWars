@@ -12,3 +12,4 @@ enum Height { MID, LOW, OVERHEAD, THROW }
 @export var knockback: Vector2i
 @export var launches: bool
 @export var status: StatusData
+@export var hurry: int  ## frames taken off a countdown the victim already carries

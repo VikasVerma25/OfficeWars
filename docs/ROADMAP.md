@@ -49,13 +49,13 @@ HR and QA come first in Stage 5 because they reuse statuses and counters already
 
 **A good public demo is the end of Stage 4:** two characters, one arena, fully polished.
 
-**Stage 2 so far:** power meter and both ultimates are playable. Still to do: upgraded specials, combo escape, parry, Stress, the other two specials each, and matchup rules.
+**Stage 2 so far:** power meter and both ultimates are playable. Still to do: upgraded specials, combo escape, parry, Stress, Devin's other two specials (Morgan has all three), and matchup rules.
 
 ### Current choice: drawn fighters
 
 Fighters are the drawings themselves, one per pose, moved by `SpriteFigure` (leaning, squashing, tumbling, bouncing, after-images). More drawings per move make it smoother.
 
-- Night-Shift Devin (red and gold) is a permanent second version. Until Morgan has drawings, playing Devin always faces them.
+- Night-Shift Devin (red and gold) is a permanent second version. R on the title screen chooses between them and the other fighter.
 - The approved look is described in [APPROVED_LOOK.md](APPROVED_LOOK.md) and protected by `tests/test_look.gd`.
 
 ## 3. Risks and experiments

@@ -34,10 +34,11 @@ const BAR_FILL := preload(DEPLOY + "bar_fill.png")
 const BAR_BROKEN := preload(DEPLOY + "bar_broken.png")
 const BAR_WIDTH := 633.6
 const CUTIN := """
+uniform vec3 rim : source_color = vec3(1.0);
 void fragment() {
 	float slant = (UV.x - 0.5) * 0.12;
 	float edge = min(UV.y - 0.07 - slant, 0.93 - slant - UV.y);
-	COLOR.rgb = mix(recolour(vec3(0.1, 0.95, 0.82)), recolour(COLOR.rgb), step(0.018, edge));
+	COLOR.rgb = mix(recolour(rim), recolour(COLOR.rgb), step(0.018, edge));
 	COLOR.a *= step(0.0, edge);
 }
 """
@@ -225,6 +226,7 @@ func _build_scene() -> void:
 	back.offset_top = 660
 	back.offset_bottom = 688
 	_scene_fill = ColorRect.new()
+	_scene.move_child(_scene_text, -1)
 	_scene_fill.position = Vector2(4, 4)
 	_scene_fill.size = Vector2(0, 20)
 	back.add_child(_scene_fill)
@@ -290,7 +292,7 @@ func _draw_scene(sim: CombatSim) -> void:
 	var part := float(done) / f.attack.beats.size()
 	_scene_title.text = f.attack.title
 	_scene_title.modulate = energy(f)
-	_scene_title.visible = t < 60 or f.data.id != &"developer"  # leaves the wait at 99% to the picture
+	_scene_title.visible = t < 60  # then the picture has the screen
 	_scene_fill.color = energy(f)
 	_scene_fill.get_parent().visible = t > 0 and f.data.id != &"developer"
 	_deploy_bar.visible = t > 0 and f.data.id == &"developer"
@@ -326,6 +328,7 @@ func _draw_cutin(sim: CombatSim, by: int, f: FighterState) -> void:
 		_cutin.position = Vector2(side * (WIDTH * (leave - enter) + (passed - 16.0) * 1.2), 200)
 		_cutin.flip_h = by == 1
 		_cutin.material.set_shader_parameter(&"alternate", f.data.alternate)
+		_cutin.material.set_shader_parameter(&"rim", Color(0.1, 0.95, 0.82) if f.data.id == &"developer" else energy(f))
 		beside = passed < 26
 	_scene_title.position = Vector2((20.0 if by == 0 else WIDTH - 420.0) if beside else 0.0, 290.0 if beside else 136.0)
 	_scene_title.size = Vector2(400.0 if beside else WIDTH, 150.0 if beside else 70.0)
@@ -363,14 +366,14 @@ func _title_text(text: String, size: int, at: Vector2, width: float, color: Colo
 	return l
 
 
-func title(right_side: bool, level: String) -> void:
+func title(right_side: bool, level: String, rival: String) -> void:
 	_art.visible = true
 	_panel.visible = false
 	_hint.text = ""
 	_big_time = 0.0
 	_picks[0].modulate.a = 0.35 if right_side else 1.0
 	_picks[1].modulate.a = 1.0 if right_side else 0.35
-	_menu.text = "CPU:  %s\n\nLeft / Right  fighter     Up / Down  difficulty\nEnter  FIGHT     T  training" % level
+	_menu.text = "AGAINST  %s     CPU  %s\n\nLeft / Right  fighter     R  rival     Up / Down  difficulty\nEnter  FIGHT     T  training" % [rival, level]
 
 
 func clock_in() -> void:
@@ -468,8 +471,10 @@ func _mood(sim: CombatSim, i: int) -> StringName:
 		return &"hurt"
 	if sim.phase in [CombatSim.Phase.ROUND_END, CombatSim.Phase.MATCH_END] and sim.winner == i:
 		return &"triumphant"
-	if (f.attack and f.attack.id in [&"heavy", &"rising", &"throw"]) or f.health < 250:
+	if f.attack and f.attack.id in [&"heavy", &"rising", &"throw"]:
 		return &"angry"
+	if f.health < 250:
+		return &"fake_smile" if f.data.id == &"project_manager" else &"angry"  # Morgan smiles wider as it gets worse
 	return &"smug" if f.health - sim.fighters[1 - i].health > 200 else &"neutral"
 
 

@@ -28,6 +28,13 @@ void fragment() {
 }
 """
 
+## Pictures of what a fighter throws or places: file, size in metres, height above its position.
+const SHOTS := {
+	&"known_issue": ["developer/known_issue.png", 0.75, 0.36],
+	&"sticky_note": ["project_manager/sticky_note.png", 0.42, 0.0],
+	&"invite": ["project_manager/invite.png", 0.62, 0.0],
+}
+
 var show_boxes := false
 
 var _camera: Camera3D
@@ -36,6 +43,7 @@ var _distance := 5.5
 var _shake := 0.0
 var _sparks: Array[CPUParticles3D] = []
 var _next_spark := 0
+var _clocks: Array[MeshInstance3D] = []  ## Morgan's impact: a clock face struck by its own hands
 var _streams: Dictionary[StringName, AudioStream] = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next_player := 0
@@ -78,6 +86,12 @@ func _ready() -> void:
 		s.scale_amount_min = 0.5
 		add_child(s)
 		_sparks.append(s)
+	for i in 3:
+		var clock := _picture("project_manager/clock.png", 1.0, 2.0)
+		clock.add_child(_picture("project_manager/clock_hands.png", 1.35, 2.1))
+		clock.scale = Vector3.ONE * 0.001
+		add_child(clock)
+		_clocks.append(clock)
 	for id in SOUNDS:
 		_streams[id] = load("res://assets/audio/%s.wav" % id)
 	for i in 12:
@@ -128,7 +142,7 @@ func pause_music(paused: bool) -> void:
 	_music.stream_paused = paused
 
 
-func spark(at: Vector2i, dir: int, color: Color, strength: float) -> void:
+func spark(at: Vector2i, dir: int, color: Color, strength: float, by := &"") -> void:
 	var s := _sparks[_next_spark]
 	_next_spark = (_next_spark + 1) % _sparks.size()
 	s.position = Vector3(at.x / 1000.0, at.y / 1000.0, 0.35)
@@ -137,11 +151,36 @@ func spark(at: Vector2i, dir: int, color: Color, strength: float) -> void:
 	s.scale_amount_max = strength
 	s.restart()
 	var burst: MeshInstance3D = s.get_child(0)
+	burst.visible = by != &"project_manager"
 	burst.rotation.z = randf() * TAU
 	burst.set_instance_shader_parameter(&"tint", color)
 	var pop := create_tween()
 	pop.tween_property(burst, ^"scale", Vector3.ONE * strength, 0.07).from(Vector3.ONE * 0.3 * strength)
 	pop.tween_property(burst, ^"scale", Vector3.ONE * 0.001, 0.13)
+	if not burst.visible:
+		_strike_clock(s.position, strength)
+
+
+func _strike_clock(at: Vector3, strength: float) -> void:
+	var clock := _clocks[_next_spark % _clocks.size()]
+	clock.position = at
+	var hands: Node3D = clock.get_child(0)
+	var pop := clock.create_tween()
+	pop.tween_property(clock, ^"scale", Vector3.ONE * 0.45 * strength, 0.06).from(Vector3.ONE * 0.2 * strength)
+	pop.parallel().tween_property(hands, ^"rotation:z", -PI / 2, 0.16).from(0.0)
+	pop.tween_property(clock, ^"scale", Vector3.ONE * 0.001, 0.12)
+
+
+## A flat picture from a fighter's folder, `size` metres across.
+func _picture(file: String, size: float, order: float) -> MeshInstance3D:
+	var art: Texture2D = load("res://assets/characters/" + file)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(art.get_size()) / art.get_width() * size
+	var node := MeshInstance3D.new()
+	node.mesh = quad
+	node.material_override = SpriteFigure.paint(art, false)
+	node.sorting_offset = order
+	return node
 
 
 ## Star-shaped impact flash, drawn by a shader.
@@ -178,7 +217,8 @@ func react(e: Dictionary, sim: CombatSim) -> void:
 
 ## The drawing a fighter needs at this moment of their ultimate, or nothing.
 func act(sim: CombatSim, i: int) -> StringName:
-	return _ultimate.deployment.act(sim, i)
+	var by_devin := _ultimate.deployment.act(sim, i)
+	return by_devin if by_devin != &"" else _ultimate.review.act(sim, i)
 
 
 func shake(amount: float) -> void:
@@ -197,6 +237,8 @@ func draw(delta: float, views: Array[FighterView], sim: CombatSim) -> void:
 		distance = 4.1
 		focus = Vector2(views[star].position.x + sim.fighters[star].facing * 0.4, 1.5)
 	var close := _ultimate.deployment.camera(sim)
+	if close == Vector3.ZERO:
+		close = _ultimate.review.camera(sim)
 	if close != Vector3.ZERO:
 		focus = Vector2(close.x, close.y)
 		distance = close.z
@@ -235,49 +277,50 @@ func _ground(i: int, view: FighterView, delta: float) -> void:
 
 
 func _draw_projectiles(delta: float, sim: CombatSim) -> void:
-	while _shots.size() < 2:
+	var found: Array[Array] = [[], []]
+	for p in sim.projectiles:
+		found[p.owner].append(p)
+	while _shots.size() < 2 * maxi(maxi(found[0].size(), found[1].size()), 1):
 		_shots.append(null)
-	for i in 2:
-		var found: CombatSim.Projectile = null
-		for p in sim.projectiles:
-			if p.owner == i:
-				found = p
-		if _shots[i] and (found == null or _shots[i].get_meta(&"id") != found.data.id):
-			_shots[i].queue_free()
-			_shots[i] = null
-		if found == null:
+	for slot in _shots.size():  # the fighters take turns: 0, 1, 0, 1...
+		var i := slot % 2
+		@warning_ignore("integer_division")
+		var p: CombatSim.Projectile = found[i][slot / 2] if slot / 2 < found[i].size() else null
+		if _shots[slot] and (p == null or _shots[slot].get_meta(&"id") != p.data.id):
+			_shots[slot].queue_free()
+			_shots[slot] = null
+		if p == null:
 			continue
-		if _shots[i] == null:
-			_shots[i] = _projectile(found.data.id, sim.fighters[i].data.alternate)
-		var node := _shots[i]
-		node.position = Vector3(found.pos.x / 1000.0, found.pos.y / 1000.0, 0.1)
-		if found.data.id == &"sticky_note":
-			node.rotation.x += delta * 14.0
+		if _shots[slot] == null:
+			_shots[slot] = _projectile(p.data.id, sim.fighters[i].data.alternate)
+		var node := _shots[slot]
+		node.position = Vector3(p.pos.x / 1000.0, p.pos.y / 1000.0, 0.1)
+		if p.data.velocity.x != 0:
+			node.rotation.z -= delta * 13.0 * p.facing
+			continue
+		var armed := p.age >= p.data.arm_frames
+		node.scale = Vector3.ONE * (1.0 + 0.06 * sin(p.age * 0.35 + slot) if armed else 0.55)
+		if p.data.id == &"invite":  # nobody should have to read a mirrored calendar
+			node.rotation.z = sin(p.age * 0.07 + slot) * 0.1
+			node.position.y += sin(p.age * 0.09 + slot) * 0.04
 		else:
-			var armed := found.age >= found.data.arm_frames
-			node.scale = Vector3.ONE * (1.0 + 0.06 * sin(found.age * 0.35) if armed else 0.55)
-			node.scale.x *= found.facing
+			node.scale.x *= p.facing
 
 
 func _projectile(id: StringName, alternate: bool) -> Node3D:
 	var node := Node3D.new()
 	node.set_meta(&"id", id)
 	add_child(node)
-	match id:
-		&"sticky_note":
-			_block(node, Vector3(0.36, 0.36, 0.03), Vector3.ZERO, Color(1, 0.9, 0.25), true)
-			_block(node, Vector3(0.24, 0.05, 0.04), Vector3(0, 0.06, 0), Color(0.8, 0.1, 0.1), true)
-			_block(node, Vector3(0.24, 0.05, 0.04), Vector3(0, -0.06, 0), Color(0.8, 0.1, 0.1), true)
-		&"known_issue":
-			var beetle := Sprite3D.new()
-			beetle.texture = load("res://assets/characters/developer/known_issue.png")
-			beetle.material_override = SpriteFigure.paint(beetle.texture, alternate)
-			beetle.pixel_size = 0.75 / 256
-			beetle.position = Vector3(0, 0.36, 0.3)
-			node.add_child(beetle)
-		_:
-			push_error("No view for projectile '%s'" % id)
-			_block(node, Vector3.ONE * 0.5, Vector3.ZERO, Color.MAGENTA, true)
+	if not SHOTS.has(id):
+		push_error("No view for projectile '%s'" % id)
+		_block(node, Vector3.ONE * 0.5, Vector3.ZERO, Color.MAGENTA, true)
+		return node
+	var picture := Sprite3D.new()
+	picture.texture = load("res://assets/characters/" + SHOTS[id][0])
+	picture.material_override = SpriteFigure.paint(picture.texture, alternate)
+	picture.pixel_size = SHOTS[id][1] / picture.texture.get_width()
+	picture.position = Vector3(0, SHOTS[id][2], 0.3)
+	node.add_child(picture)
 	return node
 
 

@@ -81,10 +81,10 @@ Each has one **signature mechanic**, which defines how they play and how opponen
 | Move | Effect |
 |---|---|
 | Light: Quick Ping | Watch-hand jab |
-| Heavy: Scope Creep Punch | Each use in the same combo adds one more hit and longer recovery |
+| Heavy: Scope Creep Punch | Not built yet: each use in the same combo adds one more hit and longer recovery |
 | L: Deadline Notice | Flying sticky note that attaches a countdown |
 | Forward + L: Deadline Barrage | Five-hit rush. If a deadline is active, each hit takes time off it |
-| Down + L: Meeting Overload | Three floating invites block space. Touching one seats you briefly in a tiny chair |
+| Down + L: Meeting Overload | Three floating invites block space. Touching one stuns you for a moment (a tiny chair needs a drawing) |
 | Ultimate: **Quarterly Review Apocalypse** | The arena becomes a colossal boardroom. A bar chart bursts through the floor and the final red arrow points down, through the opponent. Active deadlines all detonate |
 
 - Intro: checks watch. "You're already late."

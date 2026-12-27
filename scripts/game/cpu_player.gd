@@ -84,6 +84,8 @@ func _follow_up(me: FighterState, foe: FighterState) -> void:
 			return
 		if me.attack.id == &"heavy":
 			_press = F.ULTIMATE if me.meter >= F.METER_MAX and foe.state == S.HITSTUN else F.SPECIAL
+			if foe.status and me.data.attacks.has(&"special_forward"):
+				_move(TOWARD, 16)  # a countdown is running: shorten it
 		elif me.chain < 2 and _chance(0.5):
 			_press = F.LIGHT
 			_followed = false
@@ -133,6 +135,8 @@ func _decide(sim: CombatSim, me: FighterState, foe: FighterState, gap: int) -> v
 		return
 	if not has_shot and not urgent and gap > 1500 and _chance(_level.special * (2.0 if gap > 2800 else 1.0)):
 		_press = F.SPECIAL
+		if foe.status and me.data.attacks.has(&"special_down"):
+			_press |= F.DOWN  # a countdown is running: get in the way
 		return
 	if gap > 1500:
 		var roll := _rng.randf()
