@@ -76,6 +76,8 @@ var _pages: Array[Page] = []
 var _next_page := 0
 var _waited := 0.0
 var _introduced := 0.0
+var _pose := &""
+var _glowed := false  ## one glow for each move, however many stamps it has
 var _calendar: Texture2D = load(DIR % "project_manager" + "invite.png")
 var _paper: Texture2D = load(DIR % "project_manager" + "paper.png")
 
@@ -149,7 +151,7 @@ func _motion(f: FighterState, pose: StringName, delta: float) -> Motion:
 				m.shift = 0.1
 		&"special_forward_hit":
 			# Up between two stamps, down on each of them.
-			if posmod(f.frame - f.attack.startup, f.attack.rehit) >= f.attack.rehit - 2:
+			if posmod(f.frame - f.attack.startup, f.attack.rehit) >= f.attack.rehit - 4:
 				m.picture = &"special_forward_wind"
 			m.shift = 0.1
 			m.speed = 60.0
@@ -172,6 +174,9 @@ func _motion(f: FighterState, pose: StringName, delta: float) -> Motion:
 
 func animate(f: FighterState, pose: StringName, flash: float, delta: float, frozen: bool) -> void:
 	var was_down := _was_down
+	if pose != _pose:
+		_pose = pose
+		_glowed = false
 	super(f, pose, flash, delta, frozen)
 	if pose == &"down" and not was_down:
 		for i in 6:
@@ -196,11 +201,15 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 
 ## Fast moves leave a gold glow a step behind, which lingers, and tear pages off the calendar.
 func _leave_ghost(strong: bool) -> void:
-	super(strong)
-	if not strong or not is_inside_tree():
+	if not strong:
+		super(false)
+	if not strong or not is_inside_tree() or _picture == &"special_forward_hit":  # lifting the clipboard for the next stamp
 		return
-	_ghost.global_position.x -= 0.2 * signf(scale.x)  # upright poses would hide it
-	_ghost_life = 0.3
+	if not _glowed:
+		_glowed = true
+		super(true)
+		_ghost.global_position.x -= 0.2 * signf(scale.x)  # upright poses would hide it
+		_ghost_life = 0.3
 	for i in 4:
 		_throw_page(_calendar, Vector2(-0.15 - i * 0.16, 0.75 + i * 0.27), Vector2(-0.9 - i * 0.3, 0.5), 0.45)
 

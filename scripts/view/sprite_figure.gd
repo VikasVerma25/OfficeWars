@@ -91,6 +91,8 @@ class Motion:
 
 static var _shared: Shader  ## one for every drawing: browsers take long to prepare each shader
 
+static var _front := 0  ## id of the figure drawn over the other one: the last to attack
+
 var _textures: Dictionary[StringName, Texture2D] = {}
 var _picture := &""
 var _time := 0.0
@@ -104,6 +106,7 @@ var _lies_as_drawn := false  ## the fallen drawing already has its head on the s
 var _softness := 1.0  ## how much of the squash on landing shows
 var _was_high := false
 var _was_down := false
+var _was_attacking := false
 var _shader: ShaderMaterial
 var _ghost := MeshInstance3D.new()
 var _ghost_shader: ShaderMaterial
@@ -139,6 +142,7 @@ func _init(character: StringName, alternate: bool) -> void:
 	_ghost.material_override = _ghost_shader
 	_ghost_shader.set_shader_parameter(&"tint", Color(1, 0.35, 0.3, 0.7) if alternate else Color(0.1, 0.9, 0.85, 0.7))
 	position.z = 0.3
+	_front = get_instance_id()
 
 
 ## Breaks the picture up, for an opponent caught in a corrupted world. 0 is off.
@@ -269,8 +273,12 @@ func animate(f: FighterState, pose: StringName, flash: float, delta: float, froz
 	var spin := deg_to_rad(_tumble) * f.facing
 	rotation.z = spin - deg_to_rad(_lean) * f.facing
 	var swing := Vector2(0, m.pivot) - Vector2(0, m.pivot).rotated(spin)
-	# Drawn on top while attacking, without moving nearer to the camera and looking bigger.
-	sorting_offset = 1.0 if f.attack else 0.0
+	# Drawn on top without moving nearer to the camera and looking bigger. Attackers take the front and keep it:
+	# two fighters at the same depth would swap places at random whenever they overlap.
+	if f.attack and not _was_attacking:
+		_front = get_instance_id()
+	_was_attacking = f.attack != null
+	sorting_offset = 1.0 if _front == get_instance_id() else 0.0
 	position = Vector3(_shift * f.facing + swing.x, swing.y + m.lift, 0.3)
 	_shader.set_shader_parameter(&"flash", flash * 0.6)
 	_ghost_life = maxf(_ghost_life - moving, 0.0)
