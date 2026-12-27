@@ -1,6 +1,7 @@
 extends Node3D
 ## Title, pause and match flow: feeds player and CPU input to CombatSim and passes its events to the views.
 
+const ULTIMATE_SPEED := 0.75  ## of normal, so that there is time to enjoy it
 const F = preload("res://scripts/combat/fighter_state.gd")
 const PM := "res://data/characters/project_manager.tres"
 const DEV := "res://data/characters/developer.tres"
@@ -34,7 +35,7 @@ var _cpu: CpuPlayer
 var _views: Array[FighterView] = []
 var _stage := StageView.new()
 var _hud := Hud.new()
-var _skip := 0
+var _due := 0.0  ## part of the next simulation step that has already passed
 var _clocked_in := not OS.has_feature("web")  ## browsers stay silent until the first key or click
 
 
@@ -188,13 +189,12 @@ func _title_key(key: Key) -> void:
 func _physics_process(_delta: float) -> void:
 	if screen != Screen.FIGHT:
 		return
-	# K.O. plays in slow motion by running one simulation step in three.
-	if _slow():
-		_skip = (_skip + 1) % 3
-		if _skip != 0:
-			return
-	else:
-		_skip = 0
+	# Slow motion runs fewer simulation steps, so the rules never notice.
+	var speed := _speed()
+	_due = _due + speed if speed < 1.0 else 1.0
+	if _due < 1.0:
+		return
+	_due -= 1.0
 	var opponent := _dummy_bits() if training else _cpu.think(sim)
 	sim.step(_controls.read(), opponent)
 	if training:
@@ -214,28 +214,37 @@ func _physics_process(_delta: float) -> void:
 				_stage.play(&"ult_start", 1.3)
 				_stage.shake(0.35)
 				_stage.pause_music(false)
+	if sim.cinematic_by >= 0 and sim.fighters[sim.cinematic_by].data.id == &"project_manager":
+		var t := sim.cinematic_frame
+		if t >= QuarterlyReview.QUESTIONS and t < QuarterlyReview.SKY and (QuarterlyReview.SKY - 4 - t) % QuarterlyReview.TICK == 0:
+			_stage.play(&"tick", remap(t, QuarterlyReview.QUESTIONS, QuarterlyReview.SKY, 0.9, 1.4))
+		elif t == QuarterlyReview.SKY:
+			_stage.play(&"ult_start", 0.8)
 	for f in sim.fighters:
 		if f.status and f.status_left <= 180 and f.status_left % 30 == 0 and sim.hitstop == 0 and sim.cinematic_by < 0:
 			_stage.play(&"tick", 1.0 + (180 - f.status_left) / 300.0)
 
 
-func _slow() -> bool:
-	return sim.phase == CombatSim.Phase.ROUND_END and sim.phase_timer > CombatSim.ROUND_END_FRAMES - 25
+func _speed() -> float:
+	if sim.phase == CombatSim.Phase.ROUND_END and sim.phase_timer > CombatSim.ROUND_END_FRAMES - 25:
+		return 1.0 / 3.0
+	# Only while nobody can act: the attack still travels at full speed, so it is as hard to avoid as ever.
+	if sim.cinematic_by >= 0 or (sim.ultimate_by() >= 0 and sim.hitstop > 0):
+		return ULTIMATE_SPEED
+	return 1.0
 
 
 func _process(delta: float) -> void:
 	if screen == Screen.PAUSED:
 		return
-	var alpha := Engine.get_physics_interpolation_fraction()
-	if _slow():
-		alpha = (_skip + alpha) / 3.0
+	var alpha := _due + _speed() * Engine.get_physics_interpolation_fraction()
 	for v in _views:
 		v.introducing = screen == Screen.FIGHT and sim.phase == CombatSim.Phase.INTRO and sim.phase_timer > 25
 		v.act = _stage.act(sim, _views.find(v))
 		var star := sim.ultimate_by()
 		# Whoever is unleashing an ultimate keeps moving while the fight holds still.
 		v.draw(delta, alpha, sim.hitstop > 0 and not (star >= 0 and v.fighter == sim.fighters[star]))
-	_stage.draw(delta, _views, sim)
+	_stage.draw(delta, _views, sim, alpha)
 	_hud.draw(delta, sim)
 
 
@@ -274,8 +283,6 @@ func _on_event(e: Dictionary) -> void:
 			_views[i].flash()
 			_stage.play(&"ult_beam", randf_range(0.95, 1.1))
 			_stage.shake(0.2)
-			if sim.fighters[1 - i].data.id != &"developer":  # Devin's scene draws its own impacts
-				_stage.spark(e.pos, -sim.fighters[i].facing, Hud.energy(sim.fighters[1 - i]), 1.1, sim.fighters[1 - i].data.id)
 		&"ultimate_end":
 			_hud.whiteout()
 			_stage.play(&"ult_end")

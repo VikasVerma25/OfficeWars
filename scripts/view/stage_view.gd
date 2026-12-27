@@ -225,7 +225,8 @@ func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
 
 
-func draw(delta: float, views: Array[FighterView], sim: CombatSim) -> void:
+## `alpha` is how much of the next simulation step has passed.
+func draw(delta: float, views: Array[FighterView], sim: CombatSim, alpha: float) -> void:
 	var a := views[0].position
 	var b := views[1].position
 	# Holds still at normal range, so fighters keep their size. Pulls back only when they'd leave the screen.
@@ -248,7 +249,7 @@ func draw(delta: float, views: Array[FighterView], sim: CombatSim) -> void:
 	_shake = maxf(_shake - delta * 0.9, 0.0)
 	var jolt := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * _shake * 2.0
 	_camera.position = Vector3(_look.x + jolt.x, _look.y + jolt.y, _distance)
-	_mood = _mood.lerp(_ultimate.draw(delta, sim, views, _look.x), 1.0 - exp(-12.0 * delta))
+	_mood = _mood.lerp(_ultimate.draw(delta, sim, views, _look.x, alpha), 1.0 - exp(-12.0 * delta))
 	_office.draw(delta, _look.x, _distance, _mood, sim)
 	for i in 2:
 		views[i].corrupt(_mood.y * 0.4 if star == 1 - i else 0.0, Hud.energy(sim.fighters[1 - i]))

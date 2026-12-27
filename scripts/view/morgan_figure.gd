@@ -4,7 +4,7 @@ class_name MorganFigure extends SpriteFigure
 
 const HEIGHT := 1.80 * PROFILE_METRE  ## pixels from sole to hair, standing up
 
-## Printed by art_source/tools/morgan.py, which also makes every drawing the same size, so there is no RESIZE.
+## Printed by art_source/tools/morgan.py and morgan_ultimate.py, which also make every drawing the same size, so there is no RESIZE.
 const FEET: Dictionary[StringName, Vector2] = {
 	&"idle": Vector2(0.05, 0.59),
 	&"walk_a": Vector2(0.04, 0.76),
@@ -46,10 +46,14 @@ const FEET: Dictionary[StringName, Vector2] = {
 	&"special_forward_hit": Vector2(-0.18, 0.75),
 	&"special_down_wind": Vector2(-0.00, 0.40),
 	&"special_down_hit": Vector2(-0.00, 0.47),
-	&"ult_glasses": Vector2(-0.01, 0.32),
-	&"ult_raise": Vector2(-0.02, 0.34),
-	&"ult_sky": Vector2(0.00, 0.38),
-	&"ult_point": Vector2(0.13, 0.88),
+	&"ult_glasses": Vector2(0.02, 0.45),
+	&"ult_lift": Vector2(0.00, 0.41),
+	&"ult_raise": Vector2(0.04, 0.45),
+	&"ult_present": Vector2(0.02, 0.45),
+	&"ult_questions": Vector2(-0.00, 0.43),
+	&"ult_watch": Vector2(0.01, 0.44),
+	&"ult_sky": Vector2(-0.06, 0.49),
+	&"ult_point": Vector2(-0.03, 1.11),
 	&"intro": Vector2(0.01, 0.21),
 	&"taunt": Vector2(-0.08, 0.67),
 	&"win": Vector2(-0.05, 0.65),

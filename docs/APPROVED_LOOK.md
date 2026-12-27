@@ -49,7 +49,7 @@ Approved on 27 December 2026. New artwork follows [HUD_ASSETS.md](HUD_ASSETS.md)
 
 ## Ultimates
 
-Production Deployment was approved on 27 December 2026. So was Morgan's Quarterly Review Apocalypse (`QuarterlyReview`).
+Production Deployment was approved on 27 December 2026. Morgan's Quarterly Review Apocalypse (`QuarterlyReview`) was approved the same day in a simpler form; the version made from the full art pack was approved on 27 December 2026. Both play at 75% speed (`ULTIMATE_SPEED` in `match.gd`), except while the attack travels. Both build on `UltimateScene`: a change there must leave Devin's scene as it is.
 
 - The camera pushes in on the attacker while the fight holds still. This is the one exception to the steady camera.
 - **Production Deployment** (`ProductionDeployment`): a close-up of the eyes, Devin floats and types, the wave drags the fight into a broken world, everything stops at 99% while the camera leans in, then a punch forces it to 100% and the blast brings the arena back. The glitch effect appears only here: rows of the opponent slip and bands of energy run up the body. No black and magenta checkers: the owner rejected them.

@@ -13,11 +13,13 @@ func _ready() -> void:
 
 
 ## Returns how dark and how corrupted the office should look, both 0 to 1.
-func draw(delta: float, sim: CombatSim, views: Array[FighterView], look: float) -> Vector2:
+func draw(delta: float, sim: CombatSim, views: Array[FighterView], look: float, alpha: float) -> Vector2:
 	if _warming > 0:
 		_warming -= 1
 		deployment.warm_up(_warming > 0)
 		review.warm_up(_warming > 0)
 		return Vector2.ZERO
+	if sim.hitstop > 0:
+		alpha = 0.0  # nothing moves on until the hit has sunk in
 	var by := sim.ultimate_by()
-	return deployment.draw(delta, sim, by, views, look).max(review.draw(delta, sim, by, views, look))
+	return deployment.draw(delta, sim, by, views, look, alpha).max(review.draw(delta, sim, by, views, look, alpha))

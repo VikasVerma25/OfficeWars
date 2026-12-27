@@ -1,12 +1,13 @@
 """Turns Morgan's sheets into the game's files. Run from the project folder, then `godot_console --headless --import`.
 
 The blue background is subtracted, so no cut-out model is needed. Every drawing is scaled to Morgan's own height: no RESIZE in the game.
-Prints the FOOTPRINT table for scripts/view/morgan_figure.gd. An argument names a folder for a check picture.
+The ultimate has a pack and a tool of its own: morgan_ultimate.py.
+Prints the FEET table for scripts/view/morgan_figure.gd. An argument names a folder for a check picture.
 """
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 SHEETS = Path("art_source/morgan")
@@ -41,7 +42,6 @@ POSES = {
     "specials": (1.2, [("special_wind", 380, 0), ("special_hit", 1085, 0),
                        ("special_forward_wind", 385, 0), ("special_forward_hit", 1085, 0),
                        ("special_down_wind", 390, 0), ("special_down_hit", 1102, 0)]),
-    "ultimate": (0.815, [("ult_glasses", 398, 0), ("ult_raise", 1090, 0), ("ult_sky", 412, 0), ("ult_point", 1050, 0)]),
     "story": (0.795, [("intro", 363, 0), ("taunt", 1110, 0), ("win", 402, 0), ("lose", 1130, 0)]),
 }
 # The drawings on a sheet are not equally big. This corrects each one, from its head and its body measured against the guard.
@@ -52,10 +52,10 @@ FIT = {
     "low_wind": 0.98, "low_hit": 0.96, "low_end": 0.98, "rising_wind": 0.985, "rising_hit": 1.145, "rising_end": 1.025,
     "air_wind": 0.95, "air_hit": 0.915, "air_end": 0.965, "throw_wind": 0.94, "throw_hit": 0.915, "throw_end": 0.95,
     "special_wind": 0.98, "special_hit": 0.93, "special_forward_wind": 0.93, "special_forward_hit": 0.87,
-    "special_down_wind": 0.93, "special_down_hit": 0.935, "ult_glasses": 1.02, "ult_raise": 1.03, "ult_sky": 1.025, "ult_point": 0.955,
+    "special_down_wind": 0.93, "special_down_hit": 0.935,
     "intro": 1.02, "taunt": 0.945, "win": 1.0, "lose": 0.73,
 }
-EFFECTS = ["sticky_note", None, "clock", "arrow", "columns", "papers", "invite", "clock_hands"]
+EFFECTS = ["sticky_note", None, "clock", None, None, "papers", "invite", "clock_hands"]
 FACES = ["neutral", "smug", "angry", "hurt", "shocked", "triumphant", "fake_smile"]
 
 
@@ -130,10 +130,7 @@ for sheet, (sheet_scale, poses) in POSES.items():
 ROWS = 2
 effects = key("effects")
 for name, piece in zip(EFFECTS, [np.where(np.indices(effects.shape[:2])[0][..., None] // 444 * 4 + np.indices(effects.shape[:2])[1][..., None] // 444 == i, effects, 0).astype("uint8") for i in range(8)]):
-    if name == "columns":  # one picture each, so they can rise one after another
-        for i, (x0, x1) in enumerate([(38, 107), (109, 176), (178, 245), (247, 315), (317, 398)]):
-            save(crop(piece[:, x0:x1]), f"column_{i + 1}")
-    elif name == "papers":  # the sheet at the top is the best single one
+    if name == "papers":  # the sheet at the top is the best single one
         label, _ = ndimage.label(piece[..., 3] > 90)
         one = piece.copy()
         one[..., 3] = np.where(ndimage.binary_dilation(label == np.argmax(np.bincount(label.ravel())[1:]) + 1, iterations=2), one[..., 3], 0)
@@ -142,7 +139,7 @@ for name, piece in zip(EFFECTS, [np.where(np.indices(effects.shape[:2])[0][..., 
         save(art, "paper")
     elif name:
         art = crop(piece)
-        art.thumbnail((400, 400) if name == "arrow" else (256, 256), Image.LANCZOS)
+        art.thumbnail((256, 256), Image.LANCZOS)
         save(art, name)
 
 faces = Image.fromarray(key("faces"))
@@ -153,63 +150,6 @@ for i, name in enumerate(FACES):
     card.alpha_composite(head)
     card = card.convert("RGB")
     card.save(OUT / f"face_{name}.png")
-
-# Close-up for the start of the ultimate: the face with the lenses flashing gold, and a quiet side for the title.
-W, H = 1400, 361
-x, y = np.meshgrid(np.linspace(0, 1, W), np.linspace(0, 1, H))
-rays = (np.sin(np.arctan2(y - 0.45, (x - 0.72) * 3.9) * 26) > 0.35) * 0.35 * np.clip(np.hypot((x - 0.72) * 3.9, y - 0.45) - 0.25, 0, 1)
-glow = np.clip(1.15 - np.hypot((x - 0.72) * 2.6, y - 0.45), 0, 1)
-back = np.array([44, 12, 22]) + glow[..., None] * np.array([150, 78, 18]) + rays[..., None] * np.array([120, 66, 12])
-strip = Image.fromarray(np.clip(back, 0, 255).astype("uint8")).convert("RGBA")
-head = faces.crop((443, 0, 887, 430))
-shine = Image.new("L", (head.width * 4, head.height * 4))
-draw = ImageDraw.Draw(shine)
-for lens in ([(163, 178), (229, 181), (225, 209), (216, 216), (177, 215), (169, 207)], [(249, 181), (314, 177), (311, 205), (303, 214), (264, 216), (254, 208)]):
-    draw.polygon([(px * 4, py * 4) for px, py in lens], fill=255)
-shine = shine.resize(head.size, Image.LANCZOS)
-gold = Image.fromarray(np.broadcast_to(np.array([[255, 250, 200]] * 178 + list(np.linspace([255, 246, 170], [255, 160, 10], 40)) + [[255, 160, 10]] * (head.height - 218))[:, None], (head.height, head.width, 3)).astype("uint8"))
-head.paste(gold, (0, 0), shine)
-head = head.resize((round(head.width * 1.75), round(head.height * 1.75)), Image.LANCZOS)
-strip.alpha_composite(head, (round(W * 0.72 - head.width / 2), 0), (0, 165))
-save(strip.convert("RGB"), "cutin")
-
-# The world of the ultimate: a boardroom too big for the building, with the whole board watching.
-W, H, FLOOR = 1400, 788, 441  # the floor line matches ProductionDeployment's world
-room = Image.new("RGB", (W * 2, H * 2), (30, 11, 18))
-draw = ImageDraw.Draw(room)
-for row in range(FLOOR * 2):
-    draw.line((0, row, W * 2, row), fill=tuple(int(a + (b - a) * row / FLOOR / 2) for a, b in zip((26, 9, 18), (84, 34, 32))))
-for n in range(15):  # wooden panels
-    left = n * 200 - 100
-    draw.rectangle((left + 14, 40, left + 186, 780), outline=(112, 58, 40), width=4)
-    draw.rectangle((left + 26, 52, left + 174, 768), outline=(48, 18, 20), width=4)
-draw.rectangle((560, 60, 2240, 700), fill=(24, 18, 34), outline=(214, 158, 52), width=14)  # the screen
-for n in range(1, 12):
-    draw.line((560 + n * 140, 76, 560 + n * 140, 686), fill=(62, 46, 62), width=3)
-for n in range(1, 6):
-    draw.line((576, 60 + n * 107, 2226, 60 + n * 107), fill=(62, 46, 62), width=3)
-trend = [(600, 180), (800, 150), (980, 230), (1200, 200), (1400, 330), (1640, 360), (1850, 520), (2180, 640)]
-draw.line(trend, fill=(190, 36, 48), width=16, joint="curve")
-for row in range(FLOOR * 2, H * 2):  # polished floor
-    near = (row - FLOOR * 2) / (H - FLOOR) / 2
-    draw.line((0, row, W * 2, row), fill=tuple(int(a + (b - a) * near) for a, b in zip((104, 46, 34), (40, 14, 22))))
-for n in range(-24, 25):
-    draw.line((W + n * 60, FLOOR * 2, W + n * 330, H * 2), fill=(98, 44, 34), width=3)
-for n in range(1, 7):
-    row = FLOOR * 2 + (H - FLOOR) * 2 * (n / 7) ** 2
-    draw.line((0, row, W * 2, row), fill=(98, 44, 34), width=3)
-draw.rectangle((0, FLOOR * 2 - 60, W * 2, FLOOR * 2 + 6), fill=(58, 24, 22))  # the table
-draw.rectangle((0, FLOOR * 2 - 66, W * 2, FLOOR * 2 - 56), fill=(226, 170, 66))
-for n in range(13):
-    x0, top = 100 + n * 217, 610 + (n * 37) % 30
-    draw.rounded_rectangle((x0 - 74, top - 30, x0 + 74, 816), 34, fill=(40, 14, 20), outline=(88, 38, 34), width=5)
-    draw.rounded_rectangle((x0 - 62, top + 84, x0 + 62, 816), 40, fill=(14, 8, 16))
-    draw.ellipse((x0 - 32, top, x0 + 32, top + 86), fill=(14, 8, 16))
-    for side in (-1, 1):
-        draw.rounded_rectangle((x0 + side * 14 - 10, top + 34, x0 + side * 14 + 10, top + 46), 3, fill=(255, 205, 84))
-room = room.resize((W, H), Image.LANCZOS)
-halo = room.filter(ImageFilter.GaussianBlur(14))
-save(Image.fromarray(np.clip(np.asarray(room).astype(float) + np.asarray(halo).astype(float) * 0.35, 0, 255).astype("uint8")), "boardroom")
 
 if len(sys.argv) > 1:
     sheet = Image.new("RGB", (6 * 330, 8 * 235), (120, 90, 130))

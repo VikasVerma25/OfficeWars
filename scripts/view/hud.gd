@@ -32,6 +32,10 @@ const DEPLOY := "res://assets/characters/developer/deployment/"
 const BAR_FRAME := preload(DEPLOY + "bar_frame.png")
 const BAR_FILL := preload(DEPLOY + "bar_fill.png")
 const BAR_BROKEN := preload(DEPLOY + "bar_broken.png")
+const REVIEW := "res://assets/characters/project_manager/review/"
+const REVIEW_BAR := preload(REVIEW + "bar_frame.png")
+const REVIEW_FILL := preload(REVIEW + "bar_fill.png")
+const REVIEW_FULL := preload(REVIEW + "bar_full.png")
 const BAR_WIDTH := 633.6
 const CUTIN := """
 uniform vec3 rim : source_color = vec3(1.0);
@@ -80,8 +84,8 @@ var _white: ColorRect
 var _scene: Control  ## title and progress of an ultimate
 var _scene_title: Label
 var _scene_text: Label
-var _scene_fill: ColorRect
-var _deploy_bar: TextureRect  ## Devin's progress bar
+var _slide: TextureRect  ## frames the screen while Morgan presents
+var _deploy_bar: TextureRect  ## progress of an ultimate, in its owner's style
 var _deploy_fill: ColorRect
 var _cutin: TextureRect  ## close-up that crosses the screen as an ultimate begins
 var _cutins := {}
@@ -192,6 +196,11 @@ func _build_scene() -> void:
 	_scene = Control.new()
 	_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_scene)
+	_slide = TextureRect.new()
+	_slide.texture = preload(REVIEW + "slide_frame.png")
+	_slide.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_slide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_scene.add_child(_slide)
 	_cutin = TextureRect.new()
 	_cutin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cutin.size = Vector2(WIDTH, WIDTH * 361.0 / 1400.0)
@@ -217,19 +226,6 @@ func _build_scene() -> void:
 		l.offset_bottom = row[1] + row[2]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_scene_title.set_anchors_preset(Control.PRESET_TOP_LEFT)  # it moves beside the close-up
-	var back := ColorRect.new()
-	back.color = Color(0.03, 0.04, 0.08, 0.9)
-	_scene.add_child(back)
-	back.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	back.offset_left = -185
-	back.offset_right = 185
-	back.offset_top = 660
-	back.offset_bottom = 688
-	_scene_fill = ColorRect.new()
-	_scene.move_child(_scene_text, -1)
-	_scene_fill.position = Vector2(4, 4)
-	_scene_fill.size = Vector2(0, 20)
-	back.add_child(_scene_fill)
 
 
 func whiteout() -> void:
@@ -293,9 +289,8 @@ func _draw_scene(sim: CombatSim) -> void:
 	_scene_title.text = f.attack.title
 	_scene_title.modulate = energy(f)
 	_scene_title.visible = t < 60  # then the picture has the screen
-	_scene_fill.color = energy(f)
-	_scene_fill.get_parent().visible = t > 0 and f.data.id != &"developer"
-	_deploy_bar.visible = t > 0 and f.data.id == &"developer"
+	_slide.visible = t > 0 and f.data.id == &"project_manager"
+	_deploy_bar.visible = t > 0
 	_deploy_fill.visible = _deploy_bar.visible
 	_draw_cutin(sim, by, f)
 	match f.data.id:
@@ -307,12 +302,26 @@ func _draw_scene(sim: CombatSim) -> void:
 			if t > ProductionDeployment.STALL + 20 and not forced:
 				_scene_text.text += "  ..."
 			_deploy_bar.texture = BAR_BROKEN if forced else BAR_FRAME
-			_deploy_fill.size.x = BAR_WIDTH * part
-			for bar: CanvasItem in [_deploy_bar, _deploy_fill.get_child(0)]:
-				(bar.material as ShaderMaterial).set_shader_parameter(&"alternate", f.data.alternate)
+			_deploy_fill.get_child(0).texture = BAR_FILL
 		&"project_manager":
-			_scene_text.text = "Let's review... your quarter." if t == 0 else ("Next slide." if done == f.attack.beats.size() else "Q%d results" % (done + 1))
-	_scene_fill.size.x = 362 * part
+			var falling := t >= QuarterlyReview.FALL
+			_deploy_bar.texture = REVIEW_FULL if falling else REVIEW_BAR
+			_deploy_fill.get_child(0).texture = REVIEW_FILL
+			_scene_text.text = "Q%d results" % mini(done + 1, 4)
+			if t == 0:
+				_scene_text.text = "Let's review... your quarter."
+			elif falling:
+				_scene_text.text = "Forecast: down."
+			elif t >= QuarterlyReview.SKY:
+				_scene_text.text = "Next slide."
+			elif t >= QuarterlyReview.WATCH:
+				_scene_text.text = "We're out of time."
+			elif t >= QuarterlyReview.QUESTIONS:
+				_scene_text.text = "Any questions?"
+	_deploy_fill.size.x = BAR_WIDTH * part
+	_deploy_fill.z_index = -1 if f.data.id == &"project_manager" else 0  # behind the four sections of Morgan's bar
+	for bar: CanvasItem in [_deploy_bar, _deploy_fill.get_child(0)]:
+		(bar.material as ShaderMaterial).set_shader_parameter(&"alternate", f.data.alternate)
 
 
 ## The close-up rushes in from behind the attacker, drifts, and leaves ahead of them. The title sits in its quiet side.

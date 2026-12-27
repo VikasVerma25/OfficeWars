@@ -30,7 +30,7 @@ func _initialize() -> void:
 func _run() -> void:
 	for test: Callable in [_drawings, _solid_body, _head_sizes, _attacks, _hit_reaction, _launch, _knockout, _movement, _shadows, _office,
 			_impact, _camera, _blue_and_red, _portraits, _power_meter, _hud_states, _every_fighter_fits_the_hud, _sounds, _ultimate,
-			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _rivals]:
+			_morgan_drawings, _morgan_keeps_one_size, _morgan_moves, _morgan_stays_upright, _morgan_falls_like_a_plank, _morgan_effects, _morgan_ultimate, _ultimates_take_their_time, _rivals]:
 		var before := failures
 		test.call()
 		print("%s %s" % ["ok  " if failures == before else "FAIL", test.get_method()])
@@ -435,7 +435,7 @@ func _ultimate() -> void:
 		var drawn := {}
 		var scene: ProductionDeployment = game._stage._ultimate.deployment
 		var hud: Hud = game._hud
-		for t in 330:
+		for t in 420:
 			play(1)
 			var sim: CombatSim = game.sim
 			if sim.ultimate_by() == by:
@@ -504,9 +504,10 @@ func _morgan_drawings() -> void:
 func _morgan_keeps_one_size() -> void:
 	var standing: Array[StringName] = [&"idle", &"walk_a", &"walk_pass", &"walk_b", &"jump", &"dash", &"back_dash", &"block", &"hurt",
 		&"light_wind", &"light_hit", &"light_end", &"low_wind", &"low_hit", &"low_end", &"rising_hit", &"rising_end", &"throw_wind", &"throw_end",
-		&"special_wind", &"special_down_wind", &"special_down_hit", &"ult_glasses", &"ult_raise", &"ult_sky", &"intro", &"win"]
+		&"special_wind", &"special_down_wind", &"special_down_hit", &"intro", &"win",
+		&"ult_glasses", &"ult_lift", &"ult_raise", &"ult_present", &"ult_questions", &"ult_watch", &"ult_sky"]
 	for picture: StringName in standing + [&"down", &"lose"]:
-		var image := Image.load_from_file(ProjectSettings.globalize_path("res://assets/characters/project_manager/%s.png" % picture))
+		var image := _on_canvas(picture)
 		var size := float(image.get_used_rect().size.x)
 		if picture in standing:
 			size = SpriteFigure.FEET_Y - _hair(image)
@@ -514,13 +515,20 @@ func _morgan_keeps_one_size() -> void:
 	# Bent and airborne poses have no full height to measure. These were matched to the guard's head.
 	var bent := {&"crouch": 366, &"block_low": 331, &"get_up": 374, &"tired": 454, &"hurt_body": 423, &"fall": 266,
 		&"heavy_wind": 428, &"heavy_hit": 401, &"heavy_end": 388, &"rising_wind": 376, &"air_wind": 426, &"air_hit": 294,
-		&"air_end": 299, &"throw_hit": 398, &"special_hit": 444, &"special_forward_wind": 432, &"special_forward_hit": 376, &"ult_point": 364,
+		&"air_end": 299, &"throw_hit": 398, &"special_hit": 444, &"special_forward_wind": 432, &"special_forward_hit": 376, &"ult_point": 254,
 		&"taunt": 450}
 	for picture: StringName in bent:
-		var image := Image.load_from_file(ProjectSettings.globalize_path("res://assets/characters/project_manager/%s.png" % picture))
+		var image := _on_canvas(picture)
 		check(absf(image.get_used_rect().size.y / float(bent[picture]) - 1) < 0.02, "%s changed size" % picture)
 	for picture: StringName in MorganFigure.FEET:
 		check(picture in standing or bent.has(picture) or picture in [&"down", &"lose"], "nobody measured %s" % picture)
+
+
+## Close-up drawings have more pixels; all are measured on the same canvas.
+func _on_canvas(picture: StringName) -> Image:
+	var image := Image.load_from_file(ProjectSettings.globalize_path("res://assets/characters/project_manager/%s.png" % picture))
+	image.resize(int(SpriteFigure.CANVAS.x), int(SpriteFigure.CANVAS.y))
+	return image
 
 
 ## Topmost row with hair in it, so that raised hands don't count.
@@ -615,20 +623,44 @@ func _morgan_ultimate() -> void:
 	var seen: Array[Look] = []
 	var most_columns := 0
 	var parts := {}
-	for t in 330:
+	for t in 420:
 		seen.append_array(play(1))
 		most_columns = maxi(most_columns, review._columns.filter(func(c: MeshInstance3D) -> bool: return c.visible).size())
-		if review._world.visible:
-			parts.boardroom = true
+		for part: String in ["world", "wave", "aura_back", "face", "hand", "trail", "cracks", "hit", "blast", "ring"]:
+			if review.get("_" + part).visible:
+				parts[part] = true
+		if game._hud._scene.visible and game._hud._slide.visible and game._hud._deploy_bar.texture == Hud.REVIEW_FULL:
+			parts.bar = true
+		if game._hud._scene_text.text == "Any questions?" and figure(0)._picture == &"ult_questions":
+			parts.questions = true
 		if review._arrow.visible and review._arrow.position.y < game._stage._look.y + game._stage._distance * 0.36:
 			parts.arrow = true  # and most of it is on screen
 		if game._hud._cutin.visible and game._hud._scene.visible:
 			parts.eyes = true
-	check(in_order(seen, [&"ult_glasses", &"ult_raise", &"ult_sky", &"ult_point", &"throw_end", &"idle"]), "the review is acted out wrongly")
+	check(in_order(seen, [&"ult_glasses", &"ult_lift", &"ult_raise", &"ult_lift", &"ult_present", &"ult_questions",
+		&"ult_watch", &"ult_sky", &"ult_point", &"throw_end", &"idle"]), "the review is acted out wrongly")
 	check(most_columns == 5, "only %d of 5 columns rose" % most_columns)
-	for part: String in ["boardroom", "arrow", "eyes"]:
+	for part: String in ["world", "wave", "aura_back", "face", "hand", "trail", "cracks", "hit", "blast", "ring", "arrow", "eyes", "bar", "questions"]:
 		check(parts.has(part), "Morgan's ultimate: no %s" % part)
 	check(not review._world.visible and game._stage._mood.length() < 0.05, "the office doesn't return after the review")
+
+
+## The show is slower than the fight, but the attack itself isn't, or it would be easier to avoid.
+func _ultimates_take_their_time() -> void:
+	for dev: bool in [true, false]:
+		fight(1600, dev)
+		game.sim._start_attack(0, &"ultimate")
+		var attack: AttackData = game.sim.fighters[0].attack
+		var ticks := {gathering = 0, travelling = 0, scene = 0}
+		for t in 420:
+			var sim: CombatSim = game.sim
+			if sim.cinematic_by == 0:
+				ticks.scene += int(sim.hitstop == 0)
+			elif sim.ultimate_by() == 0 and ticks.scene == 0:
+				ticks["gathering" if sim.hitstop > 0 else "travelling"] += 1
+			play(1)
+		check(absf(ticks.gathering * 0.75 - attack.freeze) < 2 and absf(ticks.scene * 0.75 - attack.cinematic) < 2, "wrong pace: %s" % ticks)
+		check(ticks.travelling <= attack.startup + attack.active, "the attack travels in slow motion: %s" % ticks)
 
 
 func _rivals() -> void:
